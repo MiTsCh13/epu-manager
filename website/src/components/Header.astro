@@ -1,0 +1,88 @@
+---
+import Logo from './Logo.astro';
+import { LOGIN_URL, REGISTER_URL } from '../consts';
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <Logo />
+    <nav aria-label="Hauptnavigation" class="nav">
+      <a href="/#funktionen" class="hide-sm">Funktionen</a>
+      <a href="/#fuer-wen" class="hide-sm">Für wen</a>
+      <a href="/blog" class="hide-sm">Blog</a>
+      <a href={LOGIN_URL} class="login">Anmelden</a>
+      <a href={REGISTER_URL} class="btn btn-primary cta"><span class="long">Kostenlos starten</span><span class="short">Loslegen</span></a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .nav a:not(.btn) {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .nav a:not(.btn):hover {
+    color: var(--primary);
+  }
+  .cta {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 0.95rem;
+    box-shadow: none;
+  }
+  @media (max-width: 760px) {
+    .hide-sm {
+      display: none;
+    }
+    .nav {
+      gap: 12px;
+    }
+  }
+  .cta {
+    white-space: nowrap;
+  }
+  .short {
+    display: none;
+  }
+  @media (max-width: 520px) {
+    .long {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
+  }
+  /* Sehr kleine Handys: Beta-Hinweis im Kopf und „Anmelden“ ausblenden (Anmelden geht auch über „Loslegen“) */
+  @media (max-width: 400px) {
+    .bar :global(.badge) {
+      display: none;
+    }
+  }
+  @media (max-width: 360px) {
+    .login {
+      display: none;
+    }
+  }
+</style>

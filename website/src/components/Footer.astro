@@ -1,0 +1,75 @@
+---
+import Logo from './Logo.astro';
+import { LOGIN_URL, OPERATOR, REGISTER_URL } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container cols">
+    <div>
+      <Logo />
+      <p class="note">
+        Buchhaltung für Ein-Personen-Unternehmen in Österreich – verständlich und ohne Fachchinesisch. Klaro ist keine
+        Steuerberatung.
+      </p>
+    </div>
+    <nav aria-label="Klaro">
+      <h2>Klaro</h2>
+      <a href="/#funktionen">Funktionen</a>
+      <a href="/#fragen">Häufige Fragen</a>
+      <a href="/blog">Blog</a>
+    </nav>
+    <nav aria-label="App">
+      <h2>App</h2>
+      <a href={REGISTER_URL}>Kostenlos registrieren</a>
+      <a href={LOGIN_URL}>Anmelden</a>
+    </nav>
+    <nav aria-label="Rechtliches">
+      <h2>Rechtliches</h2>
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
+    </nav>
+  </div>
+  <div class="container bottom note">© {year} {OPERATOR.name} · Gemacht in Linz</div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    background: var(--bg-soft);
+    padding: 48px 0 24px;
+  }
+  .cols {
+    display: grid;
+    gap: 28px;
+  }
+  @media (min-width: 720px) {
+    .cols {
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+  }
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: var(--primary);
+  }
+  .bottom {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+</style>

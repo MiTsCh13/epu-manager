@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alles-klaro.at/sitemap-index.xml

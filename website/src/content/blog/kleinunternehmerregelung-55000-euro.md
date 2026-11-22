@@ -1,0 +1,38 @@
+---
+title: 'Kleinunternehmerregelung 2026: die 55.000-Euro-Grenze einfach erklärt'
+description: 'Bis zu welchem Umsatz du keine Umsatzsteuer verrechnen musst, was die 10-%-Toleranz bedeutet und was passiert, wenn du die Grenze mitten im Jahr überschreitest.'
+date: 2026-11-22
+checked: 'November 2026'
+---
+
+Als Kleinunternehmer:in verrechnest du **keine Umsatzsteuer** auf deinen Rechnungen. Das macht deine Angebote für Privatkund:innen günstiger und erspart dir die Umsatzsteuer-Voranmeldung (die regelmäßige Meldung der Umsatzsteuer ans Finanzamt). Dafür darfst du dir auch keine Vorsteuer zurückholen – also nicht die Umsatzsteuer, die du selbst beim Einkauf bezahlt hast.
+
+## Die Grenze: 55.000 Euro im Jahr
+
+Die Kleinunternehmerregelung gilt, solange dein Umsatz **55.000 Euro netto pro Kalenderjahr** nicht überschreitet (bis Ende 2024 waren es 35.000 Euro). Wichtig dabei:
+
+- Die Grenze darf **weder im laufenden noch im vorangegangenen Jahr** überschritten worden sein.
+- Gezählt werden deine Umsätze (netto) – nicht dein Gewinn.
+- Die Regelung gilt automatisch. Wer trotzdem Umsatzsteuer verrechnen will (z. B. weil viel Vorsteuer anfällt), kann darauf verzichten – ist dann aber fünf Jahre daran gebunden.
+
+## Die 10-%-Toleranz
+
+Überschreitest du die 55.000 Euro im Laufe eines Jahres **um höchstens 10 %** – also bis 60.500 Euro –, bleibst du **in diesem Jahr noch Kleinunternehmer:in**. Im **Folgejahr** ist die Regelung dann aber jedenfalls vorbei, weil die Grenze im Vorjahr überschritten wurde.
+
+## Was passiert bei mehr als 10 % mitten im Jahr?
+
+Überschreitest du die Grenze um **mehr als 10 %**, endet die Befreiung **sofort**: ab genau dem Umsatz, mit dem die Grenze überschritten wird. Für diese und alle folgenden Rechnungen musst du Umsatzsteuer ausweisen.
+
+> **Beispiel:** Du hast bis Ende Oktober 54.800 Euro umgesetzt. Am 1. November stellst du eine Rechnung über 7.000 Euro. Damit kommst du auf 61.800 Euro – das sind mehr als 60.500 Euro. Schon diese Rechnung über 7.000 Euro ist umsatzsteuerpflichtig.
+
+## Worauf du achten solltest
+
+- **Behalte deinen Umsatz im Blick**, besonders gegen Jahresende und bei großen Aufträgen.
+- **Plan voraus:** Wenn absehbar ist, dass du über die Grenze kommst, überleg mit deiner Steuerberatung, ab wann du Umsatzsteuer verrechnest – und wie sich das auf deine Preise auswirkt.
+- **Auf der Rechnung** braucht es als Kleinunternehmer:in einen Hinweis, warum keine Umsatzsteuer ausgewiesen ist.
+
+## So hilft dir Klaro
+
+Klaro zählt deine Umsätze mit und warnt dich in Stufen: wenn du dich der Grenze näherst, wenn du in der 10-%-Toleranz bist und wenn du darüber liegst. Den Kleinunternehmer-Hinweis setzt Klaro automatisch auf deine Rechnungen.
+
+**Offizielle Quelle:** [Unternehmensserviceportal (USP) – Kleinunternehmen](https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/weitere-steuertatbestaende-und-befreiungen/kleinunternehmen.html)

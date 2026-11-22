@@ -1,0 +1,36 @@
+---
+// Wie KlaroLogo in der App: „K“-Kachel, Name, Beta-Hinweis
+---
+
+<a href="/" class="logo" aria-label="Klaro – zur Startseite">
+  <span class="mark" aria-hidden="true">K</span>
+  <span class="name">Klaro</span>
+  <span class="badge">Beta</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #fff;
+  }
+  .name {
+    font-size: 1.25rem;
+  }
+  .badge {
+    font-size: 0.62rem;
+  }
+</style>

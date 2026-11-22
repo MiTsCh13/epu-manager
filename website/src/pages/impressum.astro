@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { OPERATOR } from '../consts';
+---
+
+<Base title="Impressum" description="Impressum von Klaro (alles-klaro.at).">
+  <article class="container prose page">
+    <h1>Impressum</h1>
+    <h2>Medieninhaber und Betreiber</h2>
+    <p>
+      {OPERATOR.name}<br />
+      {OPERATOR.street}<br />
+      {OPERATOR.city}, {OPERATOR.country}<br />
+      E-Mail: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+    </p>
+    <p>Klaro ist derzeit ein privates, nicht gewerbliches Projekt in der Testphase (Beta) und kostenlos nutzbar.</p>
+    <p class="note">Angaben nach § 5 E-Commerce-Gesetz und Offenlegung nach § 25 Mediengesetz.</p>
+
+    <h2>Grundlegende Richtung</h2>
+    <p>
+      Information über Klaro, ein Werkzeug für Ein-Personen-Unternehmen in Österreich: Rechnungen schreiben, Ausgaben
+      erfassen und abschätzen, wie viel für Sozialversicherung (SVS) und Einkommensteuer zurückgelegt werden sollte, sowie
+      Beiträge zu Buchhaltung, Steuern und Sozialversicherung für Selbständige.
+    </p>
+
+    <h2>Keine Steuerberatung</h2>
+    <p>
+      Die Inhalte dieser Website und die Ergebnisse von Klaro sind allgemeine Informationen bzw. Schätzungen und dienen nur
+      der Orientierung. Sie sind keine Steuer- oder Rechtsberatung und ersetzen keine Steuerberatung.
+    </p>
+
+    <h2>Links zu anderen Seiten</h2>
+    <p>
+      Für Inhalte externer Seiten, auf die diese Website verlinkt (z. B. SVS, BMF, USP), sind ausschließlich deren
+      Betreiber verantwortlich.
+    </p>
+  </article>
+</Base>
+
+<style>
+  .page {
+    padding: 48px 20px 72px;
+  }
+</style>

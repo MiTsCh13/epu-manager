@@ -1,0 +1,67 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { REGISTER_URL } from '../../consts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const fmt = new Intl.DateTimeFormat('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base title={post.data.title} description={post.data.description} article>
+  <article class="container prose">
+    <p class="back"><a href="/blog">← Alle Beiträge</a></p>
+    <h1>{post.data.title}</h1>
+    <p class="note">{fmt.format(post.data.date)} · Rechtsstand: {post.data.checked}</p>
+    <Content />
+    <aside class="disclaimer">
+      <p>
+        <strong>Hinweis:</strong> Dieser Beitrag erklärt die Grundlagen und ersetzt keine Steuerberatung. Regeln und
+        Werte ändern sich – maßgeblich sind die verlinkten offiziellen Quellen.
+      </p>
+    </aside>
+    <div class="cta card">
+      <h2>Klaro rechnet das für dich mit</h2>
+      <p>Rechnungen, Ausgaben, SVS und Einkommensteuer an einem Ort – verständlich und kostenlos in der Testphase.</p>
+      <a href={REGISTER_URL} class="btn btn-primary">Kostenlos starten</a>
+    </div>
+  </article>
+</Base>
+
+<style>
+  article {
+    padding: 48px 20px 72px;
+  }
+  .back {
+    margin: 0 0 24px;
+  }
+  .back a {
+    text-decoration: none;
+    font-weight: 600;
+  }
+  h1 {
+    margin: 0 0 8px;
+  }
+  .disclaimer {
+    margin-top: 40px;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .cta {
+    margin-top: 24px;
+    background: var(--primary-50);
+    border-color: var(--primary-100);
+  }
+  .cta h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+  }
+  .cta p {
+    margin: 0 0 16px;
+  }
+</style>

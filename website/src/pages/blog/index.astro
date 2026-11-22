@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const fmt = new Intl.DateTimeFormat('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base title="Blog" description="Verständlich erklärt: SVS, Steuern, Rechnungen und Buchhaltung für Ein-Personen-Unternehmen in Österreich.">
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Blog</p>
+        <h1>Verständlich erklärt</h1>
+        <p>SVS, Steuern und Rechnungen für Ein-Personen-Unternehmen in Österreich – ohne Fachchinesisch.</p>
+      </div>
+      <div class="grid grid-2">
+        {
+          posts.map((p) => (
+            <a href={`/blog/${p.id}`} class="card post">
+              <p class="note">{fmt.format(p.data.date)}</p>
+              <h2>{p.data.title}</h2>
+              <p>{p.data.description}</p>
+              <span class="more">Weiterlesen →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    margin: 0 0 12px;
+  }
+  .post {
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  .post:hover {
+    border-color: var(--primary);
+    box-shadow: 0 10px 30px rgb(15 23 42 / 0.06);
+  }
+  .post .note {
+    margin: 0 0 6px;
+  }
+  .post h2 {
+    font-size: 1.25rem;
+    margin: 0 0 8px;
+  }
+  .more {
+    display: inline-block;
+    margin-top: 12px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+</style>

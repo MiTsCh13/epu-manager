@@ -1,0 +1,626 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { REGISTER_URL } from '../consts';
+
+const usps = [
+  {
+    icon: 'piggy',
+    title: 'Du weißt immer, was dir bleibt',
+    text: 'Klaro schätzt laufend, wie viel du für die SVS und die Einkommensteuer zurücklegen solltest – auch die Nachzahlung, die in den ersten Jahren gerne überrascht. Neue Selbständige und Gewerbetreibende rechnet Klaro jeweils nach ihren eigenen Regeln.',
+  },
+  {
+    icon: 'file',
+    title: 'Rechnungen, die einfach passen',
+    text: 'Pflichtangaben nach § 11 UStG setzt Klaro selbst und prüft sie vor dem Ausstellen. Fortlaufende Nummern, Kleinunternehmer-Hinweis, Honorarnote und Stornorechnung inklusive – im eigenen Design und direkt per E-Mail verschickt.',
+  },
+  {
+    icon: 'sparkles',
+    title: 'Weniger tippen dank KI',
+    text: 'Beleg hochladen oder fotografieren – Klaro liest Betrag, Datum und Kategorie aus. Mit der Sprachsteuerung sagst du einfach „Fahrt von Linz nach Wien“ oder „Rechnung für Café Sonne mit 3 Stunden Beratung“ – Klaro füllt das Formular aus. Eigene Rechnung hochladen – Klaro übernimmt dein Design als Vorlage. Du prüfst, Klaro füllt aus.',
+  },
+  {
+    icon: 'chat',
+    title: 'Verständlich statt Fachchinesisch',
+    text: 'Klaro redet mit dir per du und erklärt jeden Fachbegriff dort, wo er auftaucht. Du musst kein Steuerprofi sein, um deine Zahlen zu verstehen.',
+  },
+  {
+    icon: 'flag',
+    title: 'Gemacht für Österreich',
+    text: 'Kleinunternehmergrenze samt 10-%-Toleranz, Basispauschalierung, Kilometergeld, Tagesgeld, Arbeitsplatzpauschale, SVS nach GSVG – Klaro kennt die österreichischen Regeln statt deutscher Begriffe.',
+  },
+  {
+    icon: 'receipt',
+    title: 'Vorbereitet für FinanzOnline',
+    text: 'Jede Ausgabe landet in einer verständlichen Kategorie – und Klaro zeigt dir, zu welcher Kennzahl im Formular E1a sie gehört. Das erleichtert dir die Einkommensteuererklärung in FinanzOnline.',
+  },
+] as const;
+
+const features = [
+  'Rechnungen und Honorarnoten mit fortlaufender Nummer',
+  'Vorlagen mit Logo, Farbe und Schrift – auch aus deiner bisherigen Rechnung',
+  'Rechnung per E-Mail senden, als bezahlt markieren, stornieren',
+  'Kunden sowie Leistungen & Produkte mit Preisen',
+  'Ausgaben in verständlichen Kategorien, Belege hochladen',
+  'Kilometergeld und Tagesgeld für Dienstreisen',
+  'Anlagen mit Abschreibung (AfA) und geringwertige Wirtschaftsgüter',
+  'Wiederkehrende Ausgaben, die sich selbst buchen',
+  'SVS-Beiträge, Nachzahlung und Rücklage im Blick',
+  'Gewinn und geschätzte Einkommensteuer fürs ganze Jahr',
+  'Warnung vor der Kleinunternehmergrenze',
+  'Übernahme deiner bisherigen Zahlen aus Excel',
+  'Sprachsteuerung für Fahrten und Rechnungen',
+  'Ausgaben mit Kennzahl fürs Formular E1a (FinanzOnline)',
+  'Am Computer und am Handy – ohne Installation',
+];
+
+const faqs = [
+  {
+    q: 'Was kostet Klaro?',
+    a: 'Während der Testphase (Beta) ist Klaro kostenlos. Bevor sich daran etwas ändert, erfährst du es rechtzeitig – und entscheidest selbst, ob du bleibst.',
+  },
+  {
+    q: 'Ersetzt Klaro meine Steuerberatung?',
+    a: 'Nein. Klaro rechnet mit den gesetzlichen Werten und hilft dir, den Überblick zu behalten – die Ergebnisse sind aber Schätzungen und keine Steuerberatung. Bei Fragen zu deiner persönlichen Situation ist eine Steuerberatung die richtige Adresse.',
+  },
+  {
+    q: 'Für wen ist Klaro gedacht?',
+    a: 'Für Ein-Personen-Unternehmen in Österreich mit Einnahmen-Ausgaben-Rechnung: Neue Selbständige (z. B. Fotograf:innen, Trainer:innen, Designer:innen), Gewerbetreibende ohne Angestellte und alle, die nebenberuflich selbständig sind.',
+  },
+  {
+    q: 'Wofür ist Klaro (noch) nicht geeignet?',
+    a: 'Wenn du doppelte Buchführung (Bilanz) brauchst, Mitarbeiter:innen beschäftigst oder eine Registrierkasse brauchst. Klaro ist keine Registrierkasse und übermittelt nichts an FinanzOnline.',
+  },
+  {
+    q: 'Wo liegen meine Daten?',
+    a: 'In einer Datenbank von Supabase in einem Rechenzentrum in Irland (EU). Für einzelne Funktionen – KI, Routenplaner, Spracheingabe, E-Mail – gehen nur die dafür nötigen Daten an Dienstleister. Welche das sind, steht in der Datenschutzerklärung der App.',
+  },
+  {
+    q: 'Muss ich etwas installieren?',
+    a: 'Nein. Klaro läuft im Browser – am Computer, Tablet und Handy. Du registrierst dich mit deiner E-Mail-Adresse und kannst sofort loslegen.',
+  },
+];
+---
+
+<Base
+  fullTitle
+  title="Klaro – Buchhaltung für EPUs in Österreich, verständlich erklärt"
+  description="Rechnungen schreiben, Belege erfassen und immer wissen, wie viel du für SVS und Finanzamt zurücklegen solltest. Die Buchhaltungs-App für Ein-Personen-Unternehmen in Österreich – ohne Fachchinesisch."
+>
+  <!-- Einstieg -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">Für Ein-Personen-Unternehmen in Österreich</p>
+        <h1>Wie viel bleibt dir <span class="hl">wirklich</span>?</h1>
+        <p class="lead">
+          Klaro schreibt deine Rechnungen, sammelt deine Belege – und sagt dir jederzeit, wie viel du für die SVS und das
+          Finanzamt zurücklegen solltest. Ohne Fachchinesisch, ohne böse Überraschungen.
+        </p>
+        <div class="actions">
+          <a href={REGISTER_URL} class="btn btn-primary">Kostenlos starten</a>
+          <a href="#funktionen" class="btn btn-secondary">Was Klaro kann</a>
+        </div>
+        <p class="note">Kostenlos in der Testphase · keine Installation · Daten in der EU</p>
+      </div>
+
+      <!-- Beispielansicht (vereinfacht, Beispielwerte) -->
+      <figure class="mock" aria-label="Beispiel: Übersicht Gewinn und Rücklagen in Klaro">
+        <div class="mock-head">
+          <span>Gewinn &amp; Rücklagen 2026</span>
+          <span class="mock-tag">Beispiel</span>
+        </div>
+        <dl class="mock-rows">
+          <div><dt>Einnahmen bisher</dt><dd>€ 31.400</dd></div>
+          <div><dt>Ausgaben bisher</dt><dd>− € 4.820</dd></div>
+          <div><dt>Schon an die SVS bezahlt</dt><dd>− € 2.640</dd></div>
+          <div class="strong"><dt>Gewinn bisher</dt><dd>€ 23.940</dd></div>
+        </dl>
+        <div class="mock-box">
+          <p class="mock-label">Solltest du noch zurücklegen</p>
+          <div class="mock-split">
+            <div><span>SVS-Nachzahlung</span><strong>ca. € 3.900</strong></div>
+            <div><span>Einkommensteuer</span><strong>ca. € 2.100</strong></div>
+          </div>
+        </div>
+        <div class="mock-free">
+          <span>Frei verfügbar</span>
+          <strong>ca. € 17.940</strong>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Probleme -->
+  <section class="soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Kennst du das?</p>
+        <h2>Selbständig sein ist schön. Die Zahlen drumherum oft nicht.</h2>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="icon"><Icon name="alert" /></div>
+          <h3>Wie kommt mein SVS-Beitrag eigentlich zustande?</h3>
+          <p>
+            Vorläufige Beitragsgrundlage, Mindestbeitrag, Nachbemessung – kaum jemand erklärt dir, wie deine Beiträge
+            berechnet werden. Oft merkst du es erst, wenn Jahre später eine Nachzahlung über mehrere Tausend Euro kommt.
+          </p>
+        </div>
+        <div class="card">
+          <div class="icon"><Icon name="piggy" /></div>
+          <h3>Wie viel von meinem Geld gehört mir?</h3>
+          <p>
+            Am Konto ist Geld – aber wie viel davon gehört eigentlich der SVS und dem Finanzamt? Ohne klare Zahlen bleibt
+            nur ein ungutes Bauchgefühl.
+          </p>
+        </div>
+        <div class="card">
+          <div class="icon"><Icon name="file" /></div>
+          <h3>Ist auf der Rechnung alles drauf?</h3>
+          <p>UID-Nummer, Leistungszeitraum, Kleinunternehmer-Hinweis, fortlaufende Nummer … Was muss eigentlich auf eine Rechnung?</p>
+        </div>
+        <div class="card">
+          <div class="icon"><Icon name="receipt" /></div>
+          <h3>Die Steuererklärung ist jedes Jahr mühsam</h3>
+          <p>
+            Belege zusammensuchen, Summen bilden, herausfinden, welcher Betrag in welche Kennzahl gehört – und hoffen, dass
+            nichts fehlt. Das kostet Zeit und Nerven.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Was Klaro anders macht -->
+  <section id="funktionen">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Was Klaro anders macht</p>
+        <h2>Buchhaltung, die du verstehst – und die mitdenkt</h2>
+        <p>Viele Buchhaltungsprogramme sind für Steuerprofis gebaut. Klaro ist für dich gebaut: Es beantwortet die Fragen, die dich als EPU wirklich beschäftigen.</p>
+      </div>
+      <div class="grid grid-3">
+        {
+          usps.map((u) => (
+            <div class="card">
+              <div class="icon">
+                <Icon name={u.icon} />
+              </div>
+              <h3>{u.title}</h3>
+              <p>{u.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="trust">
+        <span class="trust-icon"><Icon name="shield" /></span>
+        Deine Daten liegen in einem Rechenzentrum in Irland (EU) – kein Tracking, keine Werbung, kein Verkauf von Daten.
+      </p>
+    </div>
+  </section>
+
+  <!-- So funktioniert's -->
+  <section class="soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">So funktioniert's</p>
+        <h2>In drei Schritten zum Überblick</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Registrieren und ein paar Fragen beantworten</h3>
+          <p>Was machst du beruflich, bist du Kleinunternehmer:in, seit wann bist du selbständig? Daraus rechnet Klaro mit den richtigen Regeln.</p>
+        </li>
+        <li>
+          <h3>Rechnungen schreiben und Ausgaben erfassen</h3>
+          <p>Rechnung in wenigen Minuten ausstellen, Belege hochladen oder abfotografieren, Fahrten per Sprache eintragen.</p>
+        </li>
+        <li>
+          <h3>Jederzeit sehen, was dir bleibt</h3>
+          <p>Klaro zeigt Gewinn, SVS-Beiträge und Einkommensteuer fürs ganze Jahr – und wie viel du davon zurücklegen solltest.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Funktionen im Überblick -->
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Alles an einem Ort</p>
+        <h2>Was Klaro kann</h2>
+      </div>
+      <ul class="checklist">
+        {
+          features.map((f) => (
+            <li>
+              <span class="check"><Icon name="check" /></span>
+              {f}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Für wen -->
+  <section id="fuer-wen" class="soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Für wen</p>
+        <h2>Für alle, die allein selbständig sind</h2>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Neue Selbständige</h3>
+          <p>Fotograf:innen, Trainer:innen, Designer:innen, Vortragende – mit Honorarnoten und den SVS-Regeln für Neue Selbständige.</p>
+        </div>
+        <div class="card">
+          <h3>Gewerbetreibende EPUs</h3>
+          <p>Mit Gewerbeschein und ohne Angestellte – inklusive der besonderen SVS-Regeln in den ersten Jahren.</p>
+        </div>
+        <div class="card">
+          <h3>Nebenberuflich Selbständige</h3>
+          <p>Neben Job oder Pension selbständig? Klaro berücksichtigt dein Gehalt bzw. deine Pension bei der Einkommensteuer.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wer hinter Klaro steht -->
+  <section>
+    <div class="container narrow">
+      <div class="about">
+        <div class="avatar" aria-hidden="true">M</div>
+        <div>
+          <p class="eyebrow">Wer hinter Klaro steht</p>
+          <h2>Hallo, ich bin Michael.</h2>
+          <p>
+            Ich bin selbst selbständig und kenne das Gefühl: Rechnungen schreiben geht ja noch – aber wie viel ich der SVS und
+            dem Finanzamt schulde, war mir lange ein Rätsel. Die Infos dazu sind über viele Seiten verstreut und voller
+            Fachbegriffe.
+          </p>
+          <p>
+            Deshalb baue ich in Linz Klaro: eine App, die die österreichischen Regeln kennt, sie verständlich erklärt und dir
+            zeigt, was dir wirklich bleibt. Klaro ist gerade in der Testphase – deine Rückmeldungen machen es jeden Tag besser.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fragen -->
+  <section id="fragen">
+    <div class="container narrow">
+      <div class="section-head">
+        <p class="eyebrow">Häufige Fragen</p>
+        <h2>Gut zu wissen</h2>
+      </div>
+      <div class="faq">
+        {
+          faqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Abschluss -->
+  <section class="final">
+    <div class="container final-box">
+      <h2>Bereit für mehr Klarheit?</h2>
+      <p>Probier Klaro kostenlos aus – in wenigen Minuten weißt du, wo du stehst.</p>
+      <a href={REGISTER_URL} class="btn btn-primary light">Kostenlos starten</a>
+      <p class="note light-note">Klaro ist in der Testphase und keine Steuerberatung. Prüf wichtige Zahlen bitte nach.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding: 64px 0 80px;
+    background: linear-gradient(180deg, var(--primary-50), #fff);
+  }
+  .hero-grid {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+  h1 {
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    margin: 0 0 18px;
+  }
+  .hl {
+    color: var(--primary);
+  }
+  .lead {
+    font-size: 1.2rem;
+    margin: 0 0 28px;
+    max-width: 560px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .mock {
+    margin: 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgb(15 23 42 / 0.08);
+  }
+  .mock-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .mock-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  .mock-rows {
+    margin: 0 0 16px;
+  }
+  .mock-rows div {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.95rem;
+  }
+  .mock-rows dt {
+    color: var(--muted);
+  }
+  .mock-rows dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .mock-rows .strong dt,
+  .mock-rows .strong dd {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .mock-box {
+    background: var(--amber-100);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .mock-label {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--amber-800);
+  }
+  .mock-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mock-split div {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    color: var(--amber-800);
+  }
+  .mock-split strong {
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+  .mock-free {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    background: var(--primary-50);
+    border-radius: 14px;
+    padding: 14px;
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+  .mock-free strong {
+    font-size: 1.5rem;
+    color: var(--primary);
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 20px;
+    counter-reset: step;
+  }
+  @media (min-width: 720px) {
+    .steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .steps li {
+    counter-increment: step;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .steps li::before {
+    content: counter(step);
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .steps h3 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+  }
+  .steps p {
+    margin: 0;
+  }
+
+  .checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px 32px;
+  }
+  @media (min-width: 720px) {
+    .checklist {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .checklist li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .check {
+    flex-shrink: 0;
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: var(--primary-100);
+    color: var(--primary);
+    align-items: center;
+    justify-content: center;
+  }
+  .check :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+
+  .narrow {
+    max-width: 800px;
+  }
+  .trust {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 28px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .trust-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    color: var(--primary);
+  }
+  .trust-icon :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .about {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    background: var(--primary-50);
+    border: 1px solid var(--primary-100);
+    border-radius: 20px;
+    padding: 28px;
+  }
+  .about h2 {
+    margin: 0 0 12px;
+    font-size: 1.6rem;
+  }
+  .about p:not(.eyebrow) {
+    margin: 0 0 12px;
+  }
+  .avatar {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 1.6rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  @media (max-width: 560px) {
+    .about {
+      flex-direction: column;
+      padding: 22px;
+    }
+  }
+  .faq details {
+    border-bottom: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  .faq summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 1.05rem;
+  }
+  .faq details p {
+    margin: 10px 0 0;
+  }
+
+  .final {
+    padding: 72px 0 88px;
+  }
+  .final-box {
+    text-align: center;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 24px;
+    padding: 48px 24px;
+    max-width: 900px;
+  }
+  .final-box h2 {
+    color: #fff;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    margin: 0 0 10px;
+  }
+  .final-box p {
+    margin: 0 0 24px;
+    font-size: 1.1rem;
+  }
+  .btn.light {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: none;
+  }
+  .btn.light:hover {
+    background: var(--primary-50);
+  }
+  .light-note {
+    color: rgb(255 255 255 / 0.92) !important;
+    margin: 18px 0 0 !important;
+    font-size: 0.85rem !important;
+  }
+</style>
