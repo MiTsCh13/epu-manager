@@ -208,7 +208,7 @@ describe('buildSvsTracker – Varianten', () => {
     expect(basis.ytd.expenses).toBe(8350); // 15 % von 29.000 € + 4.000 €
   });
 
-  it('Neue Selbständige unter der Versicherungsgrenze: nicht versichert, keine SVS-Nachzahlung in der Rücklage', () => {
+  it('Neue Selbstständige unter der Versicherungsgrenze: nicht versichert, keine SVS-Nachzahlung in der Rücklage', () => {
     const m = buildSvsTracker({
       ...base,
       businessType: 'neue_selbstaendige',
@@ -220,7 +220,7 @@ describe('buildSvsTracker – Varianten', () => {
     expect(m.reserve.items.some((i) => i.id === 'svs-current')).toBe(false);
   });
 
-  it('Neue Selbständige Jahr 2 über der Grenze: KV wird nachbemessen', () => {
+  it('Neue Selbstständige Jahr 2 über der Grenze: KV wird nachbemessen', () => {
     const gt = buildSvsTracker(base);
     const ns = buildSvsTracker({ ...base, businessType: 'neue_selbstaendige' });
     expect(gt.svs.kvFixed).toBe(true);

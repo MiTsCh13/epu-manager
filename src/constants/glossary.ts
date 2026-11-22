@@ -44,8 +44,8 @@ export const GLOSSARY = {
     text: 'Du hast ein Gewerbe angemeldet und bist damit Mitglied der Wirtschaftskammer (z. B. IT-Dienstleistung, Fotografie, Grafikdesign, Handel). Bei der SVS bist du ab dem ersten Euro versichert.',
   },
   neueSelbstaendige: {
-    term: 'Neue Selbständige',
-    text: `Du arbeitest selbständig ohne Gewerbe (z. B. Vortragende, Psychotherapeut:innen, Journalist:innen, Künstler:innen). Bei der SVS bist du erst ab ${formatEuro(SVS_2026.registrationThreshold)} Einkünften im Jahr versichert.`,
+    term: 'Neue Selbstständige',
+    text: `Du arbeitest selbstständig ohne Gewerbe (z. B. Vortragende, Psychotherapeut:innen, Journalist:innen, Künstler:innen). Bei der SVS bist du erst ab ${formatEuro(SVS_2026.registrationThreshold)} Einkünften im Jahr versichert.`,
   },
   iban: {
     term: 'IBAN',

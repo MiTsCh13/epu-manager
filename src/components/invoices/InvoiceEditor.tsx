@@ -136,7 +136,7 @@ export function InvoiceEditor({ invoice, prefill }: { invoice: Invoice | null; p
     initialState(invoice, kuIn(invoice?.service_date_to ?? invoice?.service_date_from ?? invoice?.invoice_date ?? prefill?.serviceDate), prefill),
   );
   const isKU = kuIn((form.isPeriod && form.serviceTo) || form.serviceFrom || form.invoiceDate);
-  // Neue Selbständige stellen Honorarnoten aus, Gewerbetreibende Rechnungen. Entwürfe folgen dem aktuellen Profil.
+  // Neue Selbstständige stellen Honorarnoten aus, Gewerbetreibende Rechnungen. Entwürfe folgen dem aktuellen Profil.
   const isHonorarnote = profile?.business_type === 'neue_selbstaendige';
   const expired = !!profile && getAccessState(profile).kind === 'expired';
   const { clients, loading: clientsLoading, create: createClient } = useClients();
@@ -487,7 +487,7 @@ export function InvoiceEditor({ invoice, prefill }: { invoice: Invoice | null; p
         <section className="space-y-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:p-6">
           {isHonorarnote && (
             <p className="text-xs text-slate-500">
-              Als Neue:r Selbständige:r heißt dein Dokument <strong className="font-medium text-slate-700">Honorarnote</strong>.
+              Als Neue:r Selbstständige:r heißt dein Dokument <strong className="font-medium text-slate-700">Honorarnote</strong>.
               Rechtlich ist es eine Rechnung, es gelten dieselben Regeln.
             </p>
           )}

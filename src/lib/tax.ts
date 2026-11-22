@@ -24,7 +24,7 @@ export function calculateIncomeTax(taxableIncome: number): number {
 }
 
 /**
- * Einkommensteuer, die durch die Selbständigkeit dazukommt: Steuer auf alles minus Steuer auf die anderen
+ * Einkommensteuer, die durch die Selbstständigkeit dazukommt: Steuer auf alles minus Steuer auf die anderen
  * Einkünfte allein (Gehalt/Pension sind über die Lohnsteuer schon versteuert). Vereinfacht, ohne Absetzbeträge.
  */
 export function calculateAdditionalIncomeTax(taxableIncome: number, otherIncome: number): number {

@@ -180,7 +180,7 @@ function Welcome({ data }: { data: OnboardingData }) {
   });
   const rows: [string, string][] = [
     ['Name', [data.full_name, data.business_name].filter(Boolean).join(' · ')],
-    ['Tätigkeit', data.business_type === 'gewerbetreibend' ? 'Gewerbetreibend (GSVG)' : 'Neue Selbständige'],
+    ['Tätigkeit', data.business_type === 'gewerbetreibend' ? 'Gewerbetreibend (GSVG)' : 'Neue Selbstständige'],
     ['SVS-Anmeldung', new Date(data.svs_registration_date).toLocaleDateString('de-AT')],
     ['Umsatzsteuer', data.is_kleinunternehmer ? 'Kleinunternehmer (keine USt)' : 'USt-pflichtig'],
     [

@@ -116,7 +116,7 @@ describe('describeSvsChange', () => {
     expect(describeSvsChange(saved, saved, today)).toEqual([]);
   });
 
-  it('Wechsel zu Neuen Selbständigen: Versicherungsgrenze', () => {
+  it('Wechsel zu Neuen Selbstständigen: Versicherungsgrenze', () => {
     const [n] = describeSvsChange(saved, with_({ business_type: 'neue_selbstaendige' }), today);
     expect(n?.id).toBe('business-type');
     expect(n?.text).toContain('6.613,20');

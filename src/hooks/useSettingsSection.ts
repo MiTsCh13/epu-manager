@@ -36,7 +36,7 @@ export function useSettingsSection(section: SettingsSection) {
   const patch = sectionPatch(section, data);
   const taxNext = { ...current } as Record<string, unknown>;
   for (const [key, value] of Object.entries(patch)) if (isTaxField(key)) taxNext[key] = value;
-  // Neue Selbständige haben keine Kleinstunternehmer-Ausnahme – das erzwungene „nein“ ist keine Änderung pro Jahr
+  // Neue Selbstständige haben keine Kleinstunternehmer-Ausnahme – das erzwungene „nein“ ist keine Änderung pro Jahr
   // (die Berechnung beachtet die Ausnahme nur bei Gewerbetreibenden)
   if (section === 'identity' && data.business_type !== 'gewerbetreibend') taxNext.svs_exempt = current.svs_exempt;
   const taxChanged = !sameTaxSettings(current, taxNext as TaxSettings);

@@ -4,7 +4,7 @@
 // Einkommensteuerbescheid vorliegt, wird nachbemessen – die Differenz wird nachverrechnet.
 // Neugründer zahlen in den ersten 3 Jahren vorläufig nur auf Basis der Mindestbeitragsgrundlage.
 // Gewerbetreibende (WKO-Mitglieder): In den ersten 2 Jahren ist die Krankenversicherung endgültig
-// auf Mindestbasis (keine KV-Nachbemessung). Bei Neuen Selbständigen wird die KV ab Jahr 1
+// auf Mindestbasis (keine KV-Nachbemessung). Bei Neuen Selbstständigen wird die KV ab Jahr 1
 // nachbemessen (SVS). Die Selbständigenvorsorge wird nie nachbemessen (WKO).
 // Endgültige Basis = Einkünfte laut Steuerbescheid (nach Grundfreibetrag)
 //                    + im Jahr vorgeschriebene PV- und KV-Beiträge (Hinzurechnung).
@@ -39,14 +39,14 @@ export function getSVSPhase(registrationDate: Date, today: Date = new Date()): S
 
 /** Phase eines Versicherungsjahres (Anmeldejahr = 1). */
 export function phaseOfYear(year: number): SVSPhase {
-  if (year <= 2) return 'year1_2'; // Mindestbeiträge, KV-Nachbemessung nur bei Neuen Selbständigen
+  if (year <= 2) return 'year1_2'; // Mindestbeiträge, KV-Nachbemessung nur bei Neuen Selbstständigen
   if (year === 3) return 'year3'; // Erste Nachbemessung (für Jahr 1) trifft ein
   return 'year4plus'; // Volle Nachbemessung KV + PV
 }
 
 /**
  * Bleibt die KV endgültig beim Mindestbeitrag?
- * Nur für Gewerbetreibende (WKO-Mitglieder) in Jahr 1–2 – Neue Selbständige werden ab Jahr 1 nachbemessen.
+ * Nur für Gewerbetreibende (WKO-Mitglieder) in Jahr 1–2 – Neue Selbstständige werden ab Jahr 1 nachbemessen.
  */
 export function isKvFixed(phase: SVSPhase, businessType?: BusinessType): boolean {
   return phase === 'year1_2' && businessType !== 'neue_selbstaendige';
@@ -81,7 +81,7 @@ export function calculateSVSContributions(
   total: number; // Gesamt
   basisGrundlage: number; // Verwendete Beitragsgrundlage
 } {
-  // Neue Selbständige unter der Versicherungsgrenze sind nicht pflichtversichert
+  // Neue Selbstständige unter der Versicherungsgrenze sind nicht pflichtversichert
   if (options.businessType === 'neue_selbstaendige' && annualProfit < SVS_2026.registrationThreshold) {
     return { health: 0, pension: 0, provision: 0, accident: 0, total: 0, basisGrundlage: 0 };
   }
@@ -249,7 +249,7 @@ export interface SvsYearResult {
   minBasis: number;
   maxBasis: number;
   difference: number; // > 0 Nachzahlung, < 0 Gutschrift
-  notInsured: boolean; // Neue Selbständige unter der Versicherungsgrenze bzw. Ausnahme
+  notInsured: boolean; // Neue Selbstständige unter der Versicherungsgrenze bzw. Ausnahme
   kvFixed: boolean; // KV bleibt beim Mindestbeitrag (Gewerbetreibende Jahr 1–2)
 }
 

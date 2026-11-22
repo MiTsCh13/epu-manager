@@ -1,11 +1,11 @@
 ---
 title: 'SVS-Nachzahlung: Warum sie kommt und wie du sie nicht fürchten musst'
-description: 'Warum Selbständige in Österreich oft Jahre später SVS-Beiträge nachzahlen, wie die Berechnung funktioniert und wie du rechtzeitig vorsorgst.'
+description: 'Warum Selbstständige in Österreich oft Jahre später SVS-Beiträge nachzahlen, wie die Berechnung funktioniert und wie du rechtzeitig vorsorgst.'
 date: 2026-11-21
 checked: 'November 2026'
 ---
 
-Viele Selbständige erleben es nach ein paar Jahren: Die Sozialversicherung der Selbständigen (SVS) schickt eine **Nachzahlung über mehrere Tausend Euro**. Das ist kein Fehler – es liegt daran, wie die Beiträge berechnet werden.
+Viele Selbstständige erleben es nach ein paar Jahren: Die Sozialversicherung der Selbständigen (SVS) schickt eine **Nachzahlung über mehrere Tausend Euro**. Das ist kein Fehler – es liegt daran, wie die Beiträge berechnet werden.
 
 ## Erst vorläufig, dann endgültig
 
@@ -22,7 +22,7 @@ Liegen deine tatsächlichen Einkünfte über der vorläufigen Basis, ist die Dif
 
 Die Beiträge zur **Pensionsversicherung (18,5 %)** und zur **Krankenversicherung (6,8 %)** werden nachbemessen – also im Nachhinein mit deinen echten Einkünften neu berechnet. Die Unfallversicherung und die Selbständigenvorsorge dagegen nicht.
 
-> **Gut zu wissen:** Für **Gewerbetreibende** gilt in den ersten beiden Jahren eine Ausnahme bei der Krankenversicherung: Sie bleibt auf Basis der Mindestbeitragsgrundlage, auch wenn du mehr verdienst. Für **Neue Selbständige** (ohne Gewerbeschein) gibt es diese Ausnahme nicht.
+> **Gut zu wissen:** Für **Gewerbetreibende** gilt in den ersten beiden Jahren eine Ausnahme bei der Krankenversicherung: Sie bleibt auf Basis der Mindestbeitragsgrundlage, auch wenn du mehr verdienst. Für **Neue Selbstständige** (ohne Gewerbeschein) gibt es diese Ausnahme nicht.
 
 Nachzahlungen werden in der Regel auf mehrere Quartale verteilt vorgeschrieben. Für die ersten drei Jahre kannst du auf Antrag eine Verteilung über einen längeren Zeitraum bekommen.
 
@@ -34,7 +34,7 @@ Nachzahlungen werden in der Regel auf mehrere Quartale verteilt vorgeschrieben. 
 
 ## So hilft dir Klaro
 
-Klaro rechnet aus deinen Rechnungen und Ausgaben laufend mit, wie hoch deine SVS-Beiträge für das Jahr voraussichtlich sind, was du schon bezahlt hast und **wie viel du für die Nachzahlung zurücklegen solltest** – getrennt nach den Regeln für Neue Selbständige und Gewerbetreibende.
+Klaro rechnet aus deinen Rechnungen und Ausgaben laufend mit, wie hoch deine SVS-Beiträge für das Jahr voraussichtlich sind, was du schon bezahlt hast und **wie viel du für die Nachzahlung zurücklegen solltest** – getrennt nach den Regeln für Neue Selbstständige und Gewerbetreibende.
 
 **Offizielle Quellen:**
 

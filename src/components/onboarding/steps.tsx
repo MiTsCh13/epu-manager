@@ -37,7 +37,7 @@ export function StepIdentity({ data, errors, update }: StepProps) {
       />
       <div className="space-y-2">
         <ChoiceCards<BusinessType>
-          legend="Wie bist du selbständig?"
+          legend="Wie bist du selbstständig?"
           name="business_type"
           value={data.business_type}
           error={errors.business_type}
@@ -62,7 +62,7 @@ export function StepIdentity({ data, errors, update }: StepProps) {
               title: <Term k="neueSelbstaendige" />,
               description: (
                 <>
-                  Du bist ohne Gewerbe selbständig: kein Eintrag im Gewerberegister, keine Post von der WKO.
+                  Du bist ohne Gewerbe selbstständig: kein Eintrag im Gewerberegister, keine Post von der WKO.
                   <span className="mt-1 block text-xs">
                     Typisch: Vortragende, Trainer:innen in der Erwachsenenbildung, Psychotherapeut:innen,
                     Journalist:innen, Autor:innen, Künstler:innen.
@@ -265,7 +265,7 @@ function HomeOfficeAndOtherIncome({ data, errors, update }: StepProps) {
           columns={3}
           onChange={(other_income_kind) => update({ other_income_kind })}
           options={[
-            { value: 'none', title: 'Nein', description: 'Nur meine Selbständigkeit' },
+            { value: 'none', title: 'Nein', description: 'Nur meine Selbstständigkeit' },
             { value: 'employment', title: 'Ja, ein Gehalt', description: 'Ich bin auch angestellt' },
             { value: 'pension', title: 'Ja, eine Pension', description: 'Ich bin in Pension' },
           ]}

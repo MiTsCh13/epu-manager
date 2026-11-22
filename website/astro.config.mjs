@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://alles-klaro.at',
+  site: 'https://www.alles-klaro.at',
   trailingSlash: 'never',
   build: { format: 'file' },
   integrations: [sitemap()],

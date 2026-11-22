@@ -61,7 +61,7 @@ export function IncomeTaxSection({ model }: { model: SvsTrackerModel }) {
         {otherIncome > 0 ? (
           <>
             Mitgerechnet: dein {otherKind === 'pension' ? 'Pension' : 'Gehalt'} mit ca. {formatEuro(otherIncome, true)} im Jahr – es nutzt
-            den steuerfreien Teil schon, deshalb zahlst du auf jeden Euro aus der Selbständigkeit mehr.{' '}
+            den steuerfreien Teil schon, deshalb zahlst du auf jeden Euro aus der Selbstständigkeit mehr.{' '}
             <Link to="/einstellungen#steuer" className="font-semibold text-primary hover:underline">
               Ändern
             </Link>

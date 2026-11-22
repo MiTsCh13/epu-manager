@@ -66,7 +66,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
       Krankenversicherung 6,8 %: {formatEuro(svs.final.kv)}
       {svs.kvFixed
         ? ' (als Gewerbetreibende:r bleibt es in Jahr 1 und 2 beim Mindestbeitrag)'
-        : model.svsYear <= 2 && ' (als Neue:r Selbständige:r wird sie schon ab dem 1. Jahr nachberechnet)'}
+        : model.svsYear <= 2 && ' (als Neue:r Selbstständige:r wird sie schon ab dem 1. Jahr nachberechnet)'}
       <br />
       Selbständigenvorsorge 1,53 %: {formatEuro(svs.final.sv)} (wird nie nachverrechnet)
       <br />
@@ -142,7 +142,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         <p className="flex gap-2 rounded-lg bg-primary-50 p-3 text-sm text-primary-900">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            <strong>Unter der Versicherungsgrenze.</strong> Als Neue:r Selbständige:r bist du erst ab{' '}
+            <strong>Unter der Versicherungsgrenze.</strong> Als Neue:r Selbstständige:r bist du erst ab{' '}
             {formatEuro(SVS_2026.registrationThreshold)} Berechnungsbasis im Jahr versichert. Bereits bezahlte Beiträge bekommst du zurück.
           </span>
         </p>

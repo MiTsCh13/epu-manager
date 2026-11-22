@@ -136,7 +136,7 @@ export default function Import() {
     if (guess === 'auto') return guess;
     const cat = findCategoryById(targetCategoryId(guess) ?? '');
     if (!cat || isCategoryOffered(cat, context)) return guess;
-    // Steckt bei Pauschalierung im Pauschalsatz; sonst (z. B. WKO bei Neuen Selbständigen) die Beschreibung entscheiden lassen
+    // Steckt bei Pauschalierung im Pauschalsatz; sonst (z. B. WKO bei Neuen Selbstständigen) die Beschreibung entscheiden lassen
     return context.profitMethod === 'pauschal' ? 'skip' : 'auto';
   }
 

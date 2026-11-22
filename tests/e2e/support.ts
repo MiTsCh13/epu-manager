@@ -92,7 +92,7 @@ export async function emailLink(
 
 type ProfileUpdate = Database['public']['Tables']['profiles']['Update'];
 
-/** Onboarding per API überspringen (Kleinunternehmer, Neue Selbständige seit Vorjahr). */
+/** Onboarding per API überspringen (Kleinunternehmer, Neue Selbstständige seit Vorjahr). */
 export async function completeProfile(client: Client, overrides: ProfileUpdate = {}) {
   const { data: auth } = await client.auth.getUser();
   const { error } = await client

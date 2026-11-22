@@ -108,7 +108,7 @@ export const EXPENSE_CATEGORIES: readonly ExpenseCategory[] = [
   },
   {
     id: 'subauftraege', kz: '9110', label: 'Subaufträge & Freelancer', icon: 'users', pauschal: BASIS_PAUSCH,
-    hint: 'Wenn du andere Selbständige für einen Teil deines Auftrags bezahlst, z. B. Texter:in, Entwickler:in, Assistenz.',
+    hint: 'Wenn du andere Selbstständige für einen Teil deines Auftrags bezahlst, z. B. Texter:in, Entwickler:in, Assistenz.',
   },
   {
     id: 'lizenzen', kz: '9190', label: 'Lizenzen & Provisionen', icon: 'key',

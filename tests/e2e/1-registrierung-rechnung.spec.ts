@@ -50,7 +50,7 @@ test('neue:r Nutzer:in stellt die erste Rechnung aus und lädt das PDF herunter'
 
   // Schritt 1 – Wer bist du?
   await expect(page.getByRole('heading', { name: 'Wer bist du?' })).toBeVisible();
-  await page.getByText('Du bist ohne Gewerbe selbständig').click();
+  await page.getByText('Du bist ohne Gewerbe selbstständig').click();
   await page.getByLabel(/Seit wann bist du/).fill(`${new Date().getFullYear() - 1}-03-01`);
   await page.getByRole('button', { name: 'Weiter' }).click();
 
@@ -59,7 +59,7 @@ test('neue:r Nutzer:in stellt die erste Rechnung aus und lädt das PDF herunter'
   await page.getByText(/Bis .*55\.000.* Umsatz, keine USt/).click();
   await page.getByText('Du erfasst jede Ausgabe einzeln.').click();
   await page.getByText('Ich habe kein Büro, Atelier und keine Praxis außer Haus.').click();
-  await page.getByText('Nur meine Selbständigkeit').click();
+  await page.getByText('Nur meine Selbstständigkeit').click();
   await expect(page.getByText(/1\.200 pro Jahr/)).toBeVisible();
   await page.getByRole('button', { name: 'Weiter' }).click();
 
@@ -75,7 +75,7 @@ test('neue:r Nutzer:in stellt die erste Rechnung aus und lädt das PDF herunter'
   await expect(page.getByRole('heading', { name: 'Willkommen bei Klaro!' })).toBeVisible();
   await page.getByRole('link', { name: 'Erste Rechnung erstellen' }).click();
   await expect(page).toHaveURL(/\/rechnungen\/neu/);
-  // Neue Selbständige stellen Honorarnoten aus – ohne Auswahl
+  // Neue Selbstständige stellen Honorarnoten aus – ohne Auswahl
   await expect(page.getByRole('heading', { name: 'Neue Honorarnote' })).toBeVisible();
 
   // Kunde anlegen

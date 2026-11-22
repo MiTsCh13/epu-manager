@@ -107,11 +107,11 @@ describe('calculateSVSContributions – Testfälle svs-validator', () => {
     expect(atMax.total).toBe(26185.87);
   });
 
-  it('Neue Selbständige unter der Versicherungsgrenze zahlen nichts', () => {
+  it('Neue Selbstständige unter der Versicherungsgrenze zahlen nichts', () => {
     expect(calculateSVSContributions(6000, { businessType: 'neue_selbstaendige' }).total).toBe(0);
   });
 
-  it('Neue Selbständige ab der Versicherungsgrenze zahlen regulär', () => {
+  it('Neue Selbstständige ab der Versicherungsgrenze zahlen regulär', () => {
     expect(calculateSVSContributions(20000, { businessType: 'neue_selbstaendige' }).total).toBe(5521.4);
   });
 
@@ -158,7 +158,7 @@ describe('calculateReserveRecommendation', () => {
     expect(r.perInvoiceRate).toBe(0.34);
   });
 
-  it('andere Einkünfte: nur die zusätzliche Steuer durch die Selbständigkeit', () => {
+  it('andere Einkünfte: nur die zusätzliche Steuer durch die Selbstständigkeit', () => {
     // 24.745,71 € zu versteuern; Steuer(42.745,71) − Steuer(18.000) = 8.545,48 − 892,20
     const r = calculateReserveRecommendation(40000, { otherIncome: 18000 });
     expect(r.svsAmount).toBe(10887.4);
@@ -216,7 +216,7 @@ describe('getNachzahlungsWarning', () => {
     expect(w.message).toContain('Erwartete Nachzahlung');
   });
 
-  it('Neue Selbständige Jahr 1–2: auch die KV wird nachbemessen', () => {
+  it('Neue Selbstständige Jahr 1–2: auch die KV wird nachbemessen', () => {
     const w = getNachzahlungsWarning({ phase: 'year1_2', projectedProfit: 20000, businessType: 'neue_selbstaendige' });
     // (20.000 − 6.613,20) × (18,5 % + 6,8 %)
     expect(w.estimatedNachzahlung).toBe(3386.86);
@@ -257,7 +257,7 @@ describe('calculateSvsYear', () => {
     expect(r.difference).toBe(4384.53);
   });
 
-  it('Neue Selbständige: KV wird schon in Jahr 1–2 nachbemessen', () => {
+  it('Neue Selbstständige: KV wird schon in Jahr 1–2 nachbemessen', () => {
     const r = calculateSvsYear({ einkuenfte: 20000, provisionalBasis: 6613.2, svsYear: 1, options: { businessType: 'neue_selbstaendige' } });
     expect(r.kvFixed).toBe(false);
     expect(r.basis).toBe(21673.14);
@@ -295,7 +295,7 @@ describe('calculateSvsYear', () => {
     expect(r.provisional.uv).toBe(129.5);
   });
 
-  it('Neue Selbständige unter der Versicherungsgrenze: nicht versichert', () => {
+  it('Neue Selbstständige unter der Versicherungsgrenze: nicht versichert', () => {
     const r = calculateSvsYear({ einkuenfte: 3000, provisionalBasis: 6613.2, svsYear: 2, options: { businessType: 'neue_selbstaendige' } });
     expect(r.notInsured).toBe(true);
     expect(r.final.total).toBe(0);

@@ -36,7 +36,7 @@ export function YearBreakdown({ model }: { model: SvsTrackerModel }) {
   const c = isYtd ? model.ytd : model.full;
   const base = c.revenue > 0 ? c.revenue : 1;
   const ns = profile?.business_type === 'neue_selbstaendige';
-  const einkLabel = ns ? 'Einkünfte aus selbständiger Arbeit' : 'Einkünfte aus Gewerbebetrieb';
+  const einkLabel = ns ? 'Einkünfte aus selbstständiger Arbeit' : 'Einkünfte aus Gewerbebetrieb';
   const year = model.year;
 
   // Wasserfall: jeder Abzug beginnt dort, wo der vorige aufgehört hat

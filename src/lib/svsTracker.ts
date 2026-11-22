@@ -78,7 +78,7 @@ export interface YearColumn {
   svs: number; // im Jahr bezahlt (steuerlich zählt die Zahlung)
   gewinn: number;
   grundfreibetrag: number;
-  einkuenfte: number; // Einkünfte aus Gewerbebetrieb bzw. selbständiger Arbeit
+  einkuenfte: number; // Einkünfte aus Gewerbebetrieb bzw. selbstständiger Arbeit
   incomeTax: number; // bis heute: anteilig mit dem Jahres-Durchschnittssteuersatz
 }
 

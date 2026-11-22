@@ -5,7 +5,7 @@ export const SVS_2026 = {
   year: 2026,
 
   // Versicherungsgrenzen
-  registrationThreshold: 6613.2, // Versicherungsgrenze Neue Selbständige (= 12 × Mindestbeitragsgrundlage)
+  registrationThreshold: 6613.2, // Versicherungsgrenze Neue Selbstständige (= 12 × Mindestbeitragsgrundlage)
   incomeTaxThreshold: 13539.0, // Ab hier Einkommensteuer (Tarifstufe 1, Wert 2026)
 
   // Beitragsgrenzen
