@@ -1,11 +1,13 @@
 import {
   forwardRef,
   useId,
+  useState,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: ReactNode;
@@ -15,12 +17,15 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
-  { label, error, hint, optional, id, className = '', ...rest },
+  { label, error, hint, optional, id, className = '', type, ...rest },
   ref,
 ) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
+  // Passwortfelder: Auge zum Anzeigen (vertippt man sich leicht, besonders am Handy)
+  const isPassword = type === 'password';
+  const [visible, setVisible] = useState(false);
 
   return (
     <div className={className}>
@@ -28,16 +33,34 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         {label}
         {optional && <span className="ml-1 font-normal text-slate-400">(optional)</span>}
       </label>
-      <input
-        ref={ref}
-        id={inputId}
-        aria-invalid={!!error || undefined}
-        aria-describedby={describedBy}
-        className={`block min-h-[44px] w-full rounded-lg border px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 sm:text-sm ${
-          error ? 'border-red-400 focus:border-red-500 focus:ring-red-200' : 'border-slate-300 focus:border-primary focus:ring-primary/20'
-        }`}
-        {...rest}
-      />
+      <div className="relative">
+        <input
+          ref={ref}
+          id={inputId}
+          type={isPassword && visible ? 'text' : type}
+          aria-invalid={!!error || undefined}
+          aria-describedby={describedBy}
+          className={`block min-h-[44px] w-full rounded-lg border px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 sm:text-sm ${
+            error ? 'border-red-400 focus:border-red-500 focus:ring-red-200' : 'border-slate-300 focus:border-primary focus:ring-primary/20'
+          } ${isPassword ? 'pr-12' : ''}`}
+          {...rest}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            // Fester Name + gedrückt/nicht gedrückt – so liest es der Screenreader eindeutig vor
+            aria-label="Passwort anzeigen"
+            aria-pressed={visible}
+            title={visible ? 'Passwort verbergen' : 'Passwort anzeigen'}
+            disabled={rest.disabled}
+            aria-controls={inputId}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {visible ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        )}
+      </div>
       {error ? (
         <p id={`${inputId}-error`} className="mt-1 text-sm text-red-600">
           {error}

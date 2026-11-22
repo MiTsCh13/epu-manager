@@ -108,7 +108,7 @@ export default function Datenschutz() {
           </li>
           <li>
             <strong>Hostinger International Ltd.</strong> (Zypern, EU) – Versand der E-Mails von Klaro (z. B. Bestätigung
-            der Anmeldung, Passwort zurücksetzen).
+            der Anmeldung, Passwort zurücksetzen) und unser E-Mail-Postfach, wenn du uns schreibst.
           </li>
         </List>
         <p>

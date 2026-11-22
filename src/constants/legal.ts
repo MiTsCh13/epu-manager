@@ -4,8 +4,8 @@ export const OPERATOR = {
   street: 'Hirschgasse 9',
   city: '4020 Linz',
   country: 'Österreich',
-  email: 'playground@zesawa.com',
+  email: 'hallo@alles-klaro.at',
 } as const;
 
 /** Stand der Rechtstexte – bei jeder inhaltlichen Änderung anpassen. */
-export const LEGAL_UPDATED = 'Oktober 2026';
+export const LEGAL_UPDATED = 'November 2026';

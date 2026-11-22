@@ -21,13 +21,18 @@
 
 ## Safety
 - Two Supabase projects:
-  - Production `klaro-prod` = `zrokseyitjsaohnxdxbe` (live on https://klaro.zesawa.com)
+  - Production `klaro-prod` = `zrokseyitjsaohnxdxbe` (app live on https://app.alles-klaro.at; website on https://alles-klaro.at)
   - Test/Dev = `swvnocrlnmwjewjuxypm`
   - Local development, E2E tests and Vercel previews always use the **test** project only.
 - Never read or write personal data on production without my explicit permission.
 - Migrations: dry run first, tell me what will change, then push.
 - Deploy to production only via `npm run release`.
 - Never put secrets (service role key, API keys) into `VITE_` variables – they end up in the browser. Secrets live only in `.env.local` or as Supabase secrets.
+
+## Website
+- Marketing website (landing page, blog, legal pages) lives in `website/` (Astro, static, no cookies/tracking) – separate Vercel project for `alles-klaro.at`; the app runs on `app.alles-klaro.at`.
+- Blog posts: Markdown in `website/src/content/blog/`; tax/legal statements must be checked against primary sources and carry a `checked` date.
+- Local: `cd website && npm run dev` (port 4321) · build: `npm run build`.
 
 ## Style and conventions
 - App text in German, informal "du", easy to understand for non-experts (no tax jargon without explanation).

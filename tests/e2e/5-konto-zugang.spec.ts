@@ -70,7 +70,7 @@ test('Anmeldung ohne bestätigte E-Mail: Hinweis und neuer Bestätigungslink', a
 
   await page.goto('/login');
   await page.getByLabel('E-Mail').fill(email);
-  await page.getByLabel('Passwort').fill(PASSWORD);
+  await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Anmelden' }).click();
   await expect(page.getByText('Bitte bestätige zuerst deine E-Mail-Adresse')).toBeVisible();
   await page.getByRole('button', { name: 'Bestätigungsmail erneut senden' }).click();

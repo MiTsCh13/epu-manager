@@ -1,4 +1,4 @@
-// Release auf Produktion (klaro.zesawa.com): erst Datenbank und Edge Functions, dann Frontend.
+// Release auf Produktion (alles-klaro.at): erst Datenbank und Edge Functions, dann Frontend.
 // Die Reihenfolge ist wichtig – das neue Frontend erwartet die neuen Spalten schon.
 //
 //   npm run release              → prüft, zeigt den Dry-Run der Migrationen und fragt vor jedem Schritt
@@ -74,7 +74,7 @@ run('Edge Functions hochladen', 'npx', ['supabase', 'functions', 'deploy', '--pr
 
 // 5. Frontend
 if (pending) {
-  await confirm('Jetzt pushen? Vercel veröffentlicht dann auf klaro.zesawa.com.');
+  await confirm('Jetzt pushen? Vercel veröffentlicht dann auf alles-klaro.at.');
   run('git push', 'git', ['push', 'origin', 'main']);
   console.log('\n✓ Fertig. Vercel baut jetzt – Status unter vercel.com (Deployments).');
 } else {

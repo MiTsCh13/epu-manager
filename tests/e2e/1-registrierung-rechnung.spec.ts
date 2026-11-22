@@ -30,7 +30,14 @@ test('neue:r Nutzer:in stellt die erste Rechnung aus und lädt das PDF herunter'
   await page.goto('/registrieren');
   await page.getByLabel('Dein Name').fill('Erika Musterfrau');
   await page.getByLabel('E-Mail').fill(email);
-  await page.getByLabel('Passwort').fill(PASSWORD);
+  await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD);
+  // Auge: Passwort anzeigen und wieder verbergen
+  const eye = page.getByRole('button', { name: 'Passwort anzeigen' });
+  await eye.click();
+  await expect(eye).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Passwort', { exact: true })).toHaveAttribute('type', 'text');
+  await eye.click();
+  await expect(page.getByLabel('Passwort', { exact: true })).toHaveAttribute('type', 'password');
   await page.getByRole('button', { name: 'Kostenlos starten' }).click();
   await expect(page.getByRole('heading', { name: /schau in dein Postfach/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Bestätigungsmail erneut senden' })).toBeVisible();

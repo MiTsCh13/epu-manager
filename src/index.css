@@ -27,3 +27,9 @@
 body[data-bulk-bar] .assistant-fab {
   display: none;
 }
+
+/* Edge zeigt bei Passwortfeldern ein eigenes Auge – Klaro hat ein eigenes (Field) */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

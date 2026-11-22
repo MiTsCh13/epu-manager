@@ -35,10 +35,26 @@ export default function ForgotPassword() {
             Wenn es zu <strong>{email.trim()}</strong> ein Klaro-Konto gibt, haben wir dir einen Link geschickt, mit dem
             du ein neues Passwort festlegen kannst. Der Link gilt eine Stunde.
           </p>
-          <p className="text-sm text-slate-500">Keine E-Mail bekommen? Schau auch im Spam-Ordner nach.</p>
-          <Link to="/login" className="inline-block text-sm font-semibold text-primary hover:underline">
-            Zur Anmeldung
-          </Link>
+          <div className="rounded-lg bg-slate-50 p-4 text-left text-sm text-slate-600 ring-1 ring-slate-200">
+            <p className="font-medium text-slate-800">Keine E-Mail bekommen?</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>Warte ein paar Minuten und schau auch im Spam- oder Werbung-Ordner nach.</li>
+              <li>Prüf, ob die Adresse oben richtig geschrieben ist.</li>
+              <li>Vielleicht hast du dich mit einer anderen E-Mail-Adresse registriert – probier sie aus.</li>
+            </ul>
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSent(false)}
+              className="text-sm font-semibold text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Andere Adresse eingeben
+            </button>
+            <Link to="/login" className="text-sm font-semibold text-primary hover:underline">
+              Zur Anmeldung
+            </Link>
+          </div>
         </div>
       </AuthLayout>
     );
