@@ -30,7 +30,7 @@
 - Never put secrets (service role key, API keys) into `VITE_` variables – they end up in the browser. Secrets live only in `.env.local` or as Supabase secrets.
 
 ## Website
-- Marketing website (landing page, blog, legal pages) lives in `website/` (Astro, static, no cookies/tracking) – separate Vercel project for `alles-klaro.at`; the app runs on `app.alles-klaro.at`.
+- Marketing website (landing page, blog, legal pages) lives in `website/` (Astro, static, no cookies; cookieless Vercel Web Analytics) – separate Vercel project for `alles-klaro.at`; the app runs on `app.alles-klaro.at`.
 - Blog posts: Markdown in `website/src/content/blog/`; tax/legal statements must be checked against primary sources and carry a `checked` date.
 - Local: `cd website && npm run dev` (port 4321) · build: `npm run build`.
 
