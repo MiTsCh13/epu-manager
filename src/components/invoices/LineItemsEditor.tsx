@@ -7,6 +7,7 @@ import { canSaveAsProduct, productKey, productToLine, searchProducts, splitDescr
 import { ProductPicker } from '@/components/products/ProductPicker';
 import { priceLabel } from '@/components/products/ProductList';
 import type { Product } from '@/types';
+import { uid } from '@/lib/uid';
 
 /** productId: aus „Leistungen & Produkte“ übernommen (für „zuletzt verwendet“) – landet nicht auf der Rechnung. */
 export type LineItemRow = LineItemInput & { key: string; productId?: string };
@@ -25,7 +26,7 @@ function rowTotal(row: LineItemInput): number {
 }
 
 export function newRow(): LineItemRow {
-  return { key: crypto.randomUUID(), description: '', quantity: '1', unit_price: '', unit: '' };
+  return { key: uid(), description: '', quantity: '1', unit_price: '', unit: '' };
 }
 
 const isBlank = (r: LineItemInput) => !r.description.trim() && !r.unit_price.trim();

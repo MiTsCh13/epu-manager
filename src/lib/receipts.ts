@@ -1,6 +1,7 @@
 // Belegfotos in Supabase Storage (privater Bucket „receipts“, Ordner = User-ID, max. 5 MB)
 import { MAX_RECEIPT_BYTES } from './expenses';
 import { supabase } from './supabase';
+import { uid } from '@/lib/uid';
 
 const BUCKET = 'receipts';
 const COMPRESS_ABOVE = 1.5 * 1024 * 1024;
@@ -31,7 +32,7 @@ export async function uploadReceipt(file: File, userId: string): Promise<{ path:
   const body = await compressImage(file);
   if (body.size > MAX_RECEIPT_BYTES) return { error: 'Der Beleg ist größer als 5 MB – bitte ein kleineres Foto wählen.' };
   const ext = body.type === 'image/jpeg' ? 'jpg' : (file.name.split('.').pop() ?? 'bin').toLowerCase();
-  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+  const path = `${userId}/${uid()}.${ext}`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, body, { contentType: body.type || file.type });
   if (error) return { error: 'Der Beleg konnte nicht hochgeladen werden.' };
   return { path };

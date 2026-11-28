@@ -31,6 +31,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
 import { Term } from '@/components/ui/Tooltip';
 import type { Expense, IndustryType, OtherIncomeKind, PauschType, ProfitMethod } from '@/types';
+import { uid } from '@/lib/uid';
 
 type Tab = 'ausgaben' | 'anlagen' | 'wiederkehrend';
 
@@ -160,7 +161,7 @@ export default function Expenses() {
   useEffect(() => {
     const prefill = (location.state as { assistantExpense?: ReceiptPrefill } | null)?.assistantExpense;
     if (!prefill) return;
-    openScan({ file: null, prefill, source: 'assistant', id: crypto.randomUUID() });
+    openScan({ file: null, prefill, source: 'assistant', id: uid() });
     // Zustand verbrauchen – sonst öffnet „Zurück“ bzw. Neuladen das Formular noch einmal
     navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
   }, [location.key]);

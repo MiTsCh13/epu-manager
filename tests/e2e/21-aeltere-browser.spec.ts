@@ -24,6 +24,8 @@ const removeNewApis = () => {
   // Schleife „for await … of“ über Datenströme (pdf.js liest damit die Texte eines PDFs)
   drop(ReadableStream.prototype, Symbol.asyncIterator as unknown as string);
   drop(ReadableStream.prototype, 'values');
+  // Gibt es erst ab Safari 15.4 und nur über https – im WLAN über http://192.168… fehlt sie
+  drop(Crypto.prototype, 'randomUUID');
 };
 
 test('Rechnungs-Vorschau und Vorlage aus Rechnung ohne neue Browser-Funktionen', async ({ page, cleanup }) => {
@@ -59,4 +61,15 @@ test('Rechnungs-Vorschau und Vorlage aus Rechnung ohne neue Browser-Funktionen',
   await dialog.getByRole('button', { name: /Aus meiner Rechnung übernehmen/ }).click();
   await dialog.getByTestId('import-input').setInputFiles('tests/e2e/fixtures/rechnung-vorlage.pdf');
   await expect.poll(() => designRequests, { timeout: 30_000 }).toBe(1);
+});
+
+test('Neue Rechnung ohne crypto.randomUUID', async ({ page, cleanup }) => {
+  const { email, client } = await createUser('ohne-randomuuid', cleanup);
+  await completeProfile(client);
+  await page.addInitScript(removeNewApis);
+  await login(page, email);
+  await page.goto('/rechnungen/neu');
+  await expect(page.getByRole('button', { name: 'Ausstellen' })).toBeVisible();
+  await page.getByRole('button', { name: /Position hinzufügen|Weitere Position/ }).first().click();
+  await expect(page.getByText('Hoppla')).toBeHidden();
 });

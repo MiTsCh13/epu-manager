@@ -43,6 +43,7 @@ import { Term } from '@/components/ui/Tooltip';
 import { LineItemsEditor, newRow, type LineItemRow } from './LineItemsEditor';
 import { PdfPreviewModal } from './PdfPreviewModal';
 import type { Invoice, InvoicePaymentMethod, LineItem, VatRate } from '@/types';
+import { uid } from '@/lib/uid';
 
 interface FormState {
   clientId: string;
@@ -108,7 +109,7 @@ function initialState(invoice: Invoice | null, isKU: boolean, prefill?: InvoiceP
     isPeriod: !!invoice.service_date_to,
     rows: items.length
       ? items.map((i) => ({
-          key: crypto.randomUUID(),
+          key: uid(),
           description: i.description,
           quantity: formatDecimalInput(i.quantity),
           unit_price: formatDecimalInput(i.unit_price),
@@ -452,7 +453,7 @@ export function InvoiceEditor({ invoice, prefill }: { invoice: Invoice | null; p
           e.preventDefault();
           handleSaveDraft();
         }}
-        className="space-y-6 pb-24 lg:pb-0"
+        className="space-y-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0"
       >
         {expired && (
           <Alert type="warning" title="Deine Testphase ist abgelaufen">
@@ -720,7 +721,7 @@ export function InvoiceEditor({ invoice, prefill }: { invoice: Invoice | null; p
         </section>
 
         {/* Aktionen – am Handy fixiert über der Bottom-Navigation */}
-        <div className="fixed inset-x-0 bottom-16 z-10 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
+        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 lg:justify-end">
             {invoice && (
               <Button
@@ -745,10 +746,19 @@ export function InvoiceEditor({ invoice, prefill }: { invoice: Invoice | null; p
               <span className="hidden sm:inline">Vorschau</span>
               <span className="sr-only sm:hidden">Vorschau</span>
             </Button>
-            <Button type="submit" variant="secondary" className="flex-1 lg:flex-none" loading={saving === 'draft'} disabled={!!saving}>
-              Entwurf speichern
+            <Button
+              type="submit"
+              variant="secondary"
+              className="flex-1 whitespace-nowrap lg:flex-none"
+              loading={saving === 'draft'}
+              disabled={!!saving}
+              aria-label="Entwurf speichern"
+            >
+              {/* Am Handy kurz, damit beide Knöpfe nebeneinander Platz haben */}
+              <span className="sm:hidden">Speichern</span>
+              <span className="hidden sm:inline">Entwurf speichern</span>
             </Button>
-            <Button className="flex-1 lg:flex-none" icon={<Send className="h-4 w-4" />} onClick={handleIssue} disabled={!!saving || expired}>
+            <Button className="flex-1 whitespace-nowrap lg:flex-none" icon={<Send className="h-4 w-4" />} onClick={handleIssue} disabled={!!saving || expired}>
               Ausstellen
             </Button>
           </div>

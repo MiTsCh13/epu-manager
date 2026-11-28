@@ -1,6 +1,7 @@
 // Logos und Kopfbilder der Rechnungs-Vorlagen (privater Bucket „branding“, Ordner = User-ID).
 // Dateien werden nie überschrieben: ausgestellte Rechnungen zeigen auf ihren Pfad und sollen gleich aussehen.
 import { supabase } from './supabase';
+import { uid } from '@/lib/uid';
 
 const BUCKET = 'branding';
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -43,7 +44,7 @@ export async function uploadBrandingImage(file: File, userId: string, kind: Bran
     return { error: 'Das Bild konnte nicht gelesen werden.' };
   }
   if (body.size > MAX_BYTES) return { error: 'Das Bild ist größer als 5 MB.' };
-  const path = `${userId}/${kind}-${crypto.randomUUID()}.${body.type === 'image/png' ? 'png' : 'jpg'}`;
+  const path = `${userId}/${kind}-${uid()}.${body.type === 'image/png' ? 'png' : 'jpg'}`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, body, { contentType: body.type });
   if (error) return { error: 'Das Bild konnte nicht hochgeladen werden.' };
   dataUrls.set(path, blobToDataUrl(body));

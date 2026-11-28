@@ -33,7 +33,7 @@ export function AppLayout() {
       <MobileDrawer open={menuOpen} onClose={closeMenu} onFeedback={openFeedback} />
       <div className="lg:pl-64">
         {/* pb: Platz für die Bottom-Navigation auf Mobile */}
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-10">
+        <main className="mx-auto max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-10">
           {/* Seiten werden nachgeladen – Navigation bleibt dabei stehen */}
           <Suspense
             fallback={
