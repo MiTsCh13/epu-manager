@@ -17,13 +17,6 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## Offen
 
-### 1. Steuer-Fristen für Selbstständige – der Jahreskalender
-- **Suchbegriffe:** Fristen Selbstständige Österreich, Steuererklärung Frist, SVS Fälligkeit Quartal
-- **Inhalt:** Alle wichtigen Termine eines Jahres auf einen Blick: SVS-Quartalsfälligkeiten, ESt-Vorauszahlungen,
-  Steuererklärung (Papier/FinanzOnline/mit Steuerberatung), ggf. UVA. Was passiert, wenn man eine Frist verpasst.
-- **Quellen:** BMF, SVS, USP
-- **Klaro-Bezug:** Klaro erinnert an Fälligkeiten und zeigt, was bald zu zahlen ist.
-
 ### 2. Wie viel soll ich für Steuer und SVS zurücklegen?
 - **Suchbegriffe:** wie viel zurücklegen Selbstständige, Rücklage Steuer SVS, Prozent vom Umsatz
 - **Inhalt:** Warum es keine fixe Prozentzahl gibt, Faustregeln mit Rechenbeispielen für verschiedene Gewinne,
@@ -144,7 +137,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## In Prüfung
 
-_(noch nichts)_
+- `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige: der Jahreskalender (Entwurf 29.11.2026, Branch `blog/steuer-fristen-selbststaendige`)
 
 ---
 
