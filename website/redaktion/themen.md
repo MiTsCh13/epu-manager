@@ -17,13 +17,6 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## Offen
 
-### 2. Wie viel soll ich für Steuer und SVS zurücklegen?
-- **Suchbegriffe:** wie viel zurücklegen Selbstständige, Rücklage Steuer SVS, Prozent vom Umsatz
-- **Inhalt:** Warum es keine fixe Prozentzahl gibt, Faustregeln mit Rechenbeispielen für verschiedene Gewinne,
-  Unterschied Umsatz/Gewinn, eigenes Konto für Rücklagen.
-- **Quellen:** BMF (Tarif), SVS (Beitragssätze), USP
-- **Klaro-Bezug:** Kern-USP – „Wie viel bleibt dir wirklich?“ rechnet Klaro laufend aus.
-
 ### 3. Einkommensteuer in Österreich: So funktionieren die Tarifstufen
 - **Suchbegriffe:** Einkommensteuer Stufen 2026, Steuertarif Österreich, wie viel Steuer zahle ich
 - **Inhalt:** Stufentarif einfach erklärt (nur der Teil über der Grenze wird höher besteuert), Rechenbeispiele,
@@ -137,11 +130,12 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## In Prüfung
 
-- `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige: der Jahreskalender (Entwurf 29.11.2026, Branch `blog/steuer-fristen-selbststaendige`)
+- `wie-viel-zuruecklegen-steuer-svs` – Wie viel soll ich für Steuer und SVS zurücklegen? (Entwurf 06.12.2026, Branch `blog/wie-viel-zuruecklegen-steuer-svs`)
 
 ---
 
 ## Veröffentlicht
 
+- `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige (Dezember 2026, PR #1)
 - `kleinunternehmerregelung-55000-euro` – Kleinunternehmerregelung (November 2026)
 - `svs-nachzahlung-erklaert` – SVS-Nachzahlung (November 2026)
