@@ -76,6 +76,8 @@ Annahmen: Du bist schon länger selbstständig, hast **keine anderen Einkünfte*
 
 So rechnest du die Steuer im mittleren Beispiel nach: Die ersten 13.539 Euro sind steuerfrei. Für den Teil bis 21.992 Euro zahlst du 20 % (1.690,60 Euro), für den Rest bis 24.746 Euro 30 % (826,11 Euro). Zusammen sind das **2.516,71 Euro**.
 
+> **Bewusst vereinfacht:** Die SVS rechnen wir hier vom ganzen Gewinn vor Abzug der SVS. Tatsächlich senkt der Grundfreibetrag auch die Basis, von der die SVS ihre Beiträge berechnet. Deine echten SVS-Beiträge sind daher etwas niedriger als in der Tabelle – für die Rücklage bist du damit auf der sicheren Seite.
+
 Du siehst: Wer doppelt so viel verdient, legt nicht doppelt so viel zurück, sondern mehr. Und trotzdem bleibt dir bei mehr Gewinn **immer mehr übrig** – die höheren Steuersätze gelten ja nur für den Teil über der Grenze.
 
 ## Achtung in den ersten Jahren
