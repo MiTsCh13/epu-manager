@@ -130,8 +130,6 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## In Prüfung
 
-- `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige: der Jahreskalender (Entwurf 29.11.2026, Branch `blog/steuer-fristen-selbststaendige`)
-- `einkommensteuer-tarifstufen-oesterreich` – Einkommensteuer: So funktionieren die Tarifstufen (Entwurf 13.12.2026, Branch `blog/einkommensteuer-tarifstufen-oesterreich`)
 
 ---
 
@@ -139,3 +137,5 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 - `kleinunternehmerregelung-55000-euro` – Kleinunternehmerregelung (November 2026)
 - `svs-nachzahlung-erklaert` – SVS-Nachzahlung (November 2026)
+- `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige (November 2026)
+- `einkommensteuer-tarifstufen-oesterreich` – Einkommensteuer-Tarifstufen (Dezember 2026)
