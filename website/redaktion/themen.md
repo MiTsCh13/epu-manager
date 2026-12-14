@@ -17,13 +17,6 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## Offen
 
-### 3. Einkommensteuer in Österreich: So funktionieren die Tarifstufen
-- **Suchbegriffe:** Einkommensteuer Stufen 2026, Steuertarif Österreich, wie viel Steuer zahle ich
-- **Inhalt:** Stufentarif einfach erklärt (nur der Teil über der Grenze wird höher besteuert), Rechenbeispiele,
-  warum mehr verdienen nie weniger netto heißt.
-- **Quellen:** RIS (§ 33 EStG), BMF
-- **Klaro-Bezug:** Klaro schätzt die Einkommensteuer laufend mit.
-
 ### 4. Gewinnfreibetrag: Der Freibetrag, den fast alle bekommen
 - **Suchbegriffe:** Gewinnfreibetrag, Grundfreibetrag 15 Prozent, investitionsbedingter Gewinnfreibetrag
 - **Inhalt:** Was der Grundfreibetrag ist, dass er automatisch gilt, wann sich der investitionsbedingte lohnt.
@@ -136,6 +129,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## Veröffentlicht
 
-- `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige (Dezember 2026, PR #1)
 - `kleinunternehmerregelung-55000-euro` – Kleinunternehmerregelung (November 2026)
 - `svs-nachzahlung-erklaert` – SVS-Nachzahlung (November 2026)
+- `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige (November 2026)
+- `einkommensteuer-tarifstufen-oesterreich` – Einkommensteuer-Tarifstufen (Dezember 2026)
