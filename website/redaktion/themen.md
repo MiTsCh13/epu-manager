@@ -17,13 +17,6 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## Offen
 
-### 2. Wie viel soll ich für Steuer und SVS zurücklegen?
-- **Suchbegriffe:** wie viel zurücklegen Selbstständige, Rücklage Steuer SVS, Prozent vom Umsatz
-- **Inhalt:** Warum es keine fixe Prozentzahl gibt, Faustregeln mit Rechenbeispielen für verschiedene Gewinne,
-  Unterschied Umsatz/Gewinn, eigenes Konto für Rücklagen.
-- **Quellen:** BMF (Tarif), SVS (Beitragssätze), USP
-- **Klaro-Bezug:** Kern-USP – „Wie viel bleibt dir wirklich?“ rechnet Klaro laufend aus.
-
 ### 4. Gewinnfreibetrag: Der Freibetrag, den fast alle bekommen
 - **Suchbegriffe:** Gewinnfreibetrag, Grundfreibetrag 15 Prozent, investitionsbedingter Gewinnfreibetrag
 - **Inhalt:** Was der Grundfreibetrag ist, dass er automatisch gilt, wann sich der investitionsbedingte lohnt.
@@ -130,6 +123,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## In Prüfung
 
+- `wie-viel-zuruecklegen-steuer-svs` – Wie viel soll ich für Steuer und SVS zurücklegen? (Entwurf 06.12.2026, Branch `blog/wie-viel-zuruecklegen-steuer-svs`)
 
 ---
 
