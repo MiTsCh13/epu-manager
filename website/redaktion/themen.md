@@ -24,13 +24,6 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 - **Quellen:** BMF (Tarif), SVS (Beitragssätze), USP
 - **Klaro-Bezug:** Kern-USP – „Wie viel bleibt dir wirklich?“ rechnet Klaro laufend aus.
 
-### 3. Einkommensteuer in Österreich: So funktionieren die Tarifstufen
-- **Suchbegriffe:** Einkommensteuer Stufen 2026, Steuertarif Österreich, wie viel Steuer zahle ich
-- **Inhalt:** Stufentarif einfach erklärt (nur der Teil über der Grenze wird höher besteuert), Rechenbeispiele,
-  warum mehr verdienen nie weniger netto heißt.
-- **Quellen:** RIS (§ 33 EStG), BMF
-- **Klaro-Bezug:** Klaro schätzt die Einkommensteuer laufend mit.
-
 ### 4. Gewinnfreibetrag: Der Freibetrag, den fast alle bekommen
 - **Suchbegriffe:** Gewinnfreibetrag, Grundfreibetrag 15 Prozent, investitionsbedingter Gewinnfreibetrag
 - **Inhalt:** Was der Grundfreibetrag ist, dass er automatisch gilt, wann sich der investitionsbedingte lohnt.
@@ -138,6 +131,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 ## In Prüfung
 
 - `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige: der Jahreskalender (Entwurf 29.11.2026, Branch `blog/steuer-fristen-selbststaendige`)
+- `einkommensteuer-tarifstufen-oesterreich` – Einkommensteuer: So funktionieren die Tarifstufen (Entwurf 13.12.2026, Branch `blog/einkommensteuer-tarifstufen-oesterreich`)
 
 ---
 
