@@ -53,6 +53,9 @@ der Prompt der Routine verweist nur auf diese Datei.
 6. **Bauen:** `cd website && npm ci && npm run build` – muss ohne Fehler durchlaufen.
 7. **Themenliste aktualisieren:** Das Thema aus „Offen“ nach „In Prüfung“ verschieben, mit Slug und Datum. Wenn dir
    bei der Recherche gute neue Themen einfallen: bis zu zwei unten bei „Offen“ ergänzen (gleiches Format).
+   Außerdem aufräumen: Jeden Eintrag unter „In Prüfung“, dessen Beitrag schon in `main` liegt (Datei in
+   `website/src/content/blog/` auf `main` vorhanden), nach „Veröffentlicht“ verschieben – Format wie dort:
+   `slug` – Kurztitel (Monat JJJJ des Merges).
 8. **Branch, Commit, Pull Request:**
    - Branch `blog/<slug>`, Commit-Nachricht auf Deutsch, z. B. `Blog: Steuer-Fristen für Selbstständige`.
    - PR-Titel: `Blog: <Titel>`.
