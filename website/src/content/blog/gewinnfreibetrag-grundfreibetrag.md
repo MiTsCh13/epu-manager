@@ -63,7 +63,7 @@ Die SVS rechnet ihre endgültigen Beiträge von den Einkünften, die in deinem *
 
 ## Der investitionsbedingte Gewinnfreibetrag
 
-Liegt dein Gewinn **über 33.000 Euro**, kannst du für den Teil darüber zusätzlich einen Freibetrag bekommen. Der Haken: Er steht dir nur zu, wenn du im **selben Kalenderjahr** in begünstigte Wirtschaftsgüter für deinen Betrieb (oder bestimmte Wertpapiere) investierst – und er ist nie höher als das, was du dafür ausgegeben hast.
+Liegt dein Gewinn **über 33.000 Euro**, kannst du für den Teil darüber zusätzlich einen Freibetrag bekommen. Der Haken: Er steht dir nur zu, wenn du im **selben Kalenderjahr** in begünstigte Wirtschaftsgüter für deinen Betrieb investierst (2026 auch noch in bestimmte Wertpapiere – siehe unten) – und er ist nie höher als das, was du dafür ausgegeben hast.
 
 Wie viel steuerfrei bleiben kann, hängt von der Höhe deines Gewinns ab. Der Prozentsatz wird umso kleiner, je höher der Gewinn ist:
 
@@ -91,10 +91,18 @@ Begünstigt sind Wirtschaftsgüter, die
 
 - **neu** sind – Gebrauchtes zählt nicht,
 - **körperlich** sind, also etwas, das du anfassen kannst – Software zum Beispiel nicht,
-- sich **abnutzen** und dauerhaft in deinem Betrieb bleiben (zum Beispiel Maschinen oder Büroeinrichtung),
+- sich **abnutzen** und dauerhaft in deinem Betrieb bleiben (zum Beispiel Maschinen, Büromöbel oder Hardware),
 - und eine übliche **Nutzungsdauer von mindestens vier Jahren** haben.
 
-Außerdem musst du das Wirtschaftsgut eine Mindestzeit im Betrieb behalten. Scheidet es früher aus, kann der Freibetrag nachträglich versteuert werden.
+Nicht begünstigt sind unter anderem **gebrauchte** Wirtschaftsgüter, **Pkw** und **Software**.
+
+Außerdem musst du das Wirtschaftsgut **mindestens vier Jahre** im Betrieb behalten. Scheidet es früher aus, wird der Freibetrag nachträglich versteuert.
+
+### Was sich 2027 ändert
+
+Der **Grundfreibetrag bleibt gleich**: 15 % der ersten 33.000 Euro Gewinn, höchstens 4.950 Euro – ohne Investition.
+
+Beim investitionsbedingten Teil fallen **Wertpapiere** weg: Von **2027 bis 2029** zählen nur noch Sachinvestitionen – also neue, abnutzbare Wirtschaftsgüter **über 1.000 Euro**, die mindestens vier Jahre im Betrieb bleiben. Wertpapiere, die du schon früher dafür angeschafft hast, bleiben begünstigt.
 
 > **Nicht verwechseln: Investitionsfreibetrag.** Neben dem Gewinnfreibetrag gibt es den **Investitionsfreibetrag** – ein eigener Freibetrag für Investitionen, der ebenfalls zusätzlich zur Abschreibung gilt. Er sinkt ab 1. Jänner 2027 von 20 % auf **10 %**, für ökologische Investitionen von 22 % auf **15 %**. Welcher der beiden Freibeträge für eine Investition besser passt, klärst du am besten mit deiner Steuerberatung.
 
