@@ -17,12 +17,6 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## Offen
 
-### 4. Gewinnfreibetrag: Der Freibetrag, den fast alle bekommen
-- **Suchbegriffe:** Gewinnfreibetrag, Grundfreibetrag 15 Prozent, investitionsbedingter Gewinnfreibetrag
-- **Inhalt:** Was der Grundfreibetrag ist, dass er automatisch gilt, wann sich der investitionsbedingte lohnt.
-- **Quellen:** RIS (§ 10 EStG), BMF, USP
-- **Klaro-Bezug:** Klaro berücksichtigt den Grundfreibetrag in der Steuerschätzung.
-
 ### 5. Rechnung schreiben in Österreich: Diese Angaben müssen drauf
 - **Suchbegriffe:** Rechnungsmerkmale Österreich, Pflichtangaben Rechnung, Kleinbetragsrechnung
 - **Inhalt:** Pflichtangaben je nach Rechnungsbetrag, Kleinunternehmer-Hinweis, häufige Fehler, Rechnungsnummer.
@@ -123,7 +117,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## In Prüfung
 
-- `wie-viel-zuruecklegen-steuer-svs` – Wie viel soll ich für Steuer und SVS zurücklegen? (Entwurf 06.12.2026, Branch `blog/wie-viel-zuruecklegen-steuer-svs`)
+- `gewinnfreibetrag-grundfreibetrag` – Gewinnfreibetrag: Der Grundfreibetrag einfach erklärt (Entwurf 20.12.2026, Branch `blog/gewinnfreibetrag-grundfreibetrag`, Draft-PR – Primärquellen-Prüfung offen)
 
 ---
 
@@ -133,3 +127,4 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 - `svs-nachzahlung-erklaert` – SVS-Nachzahlung (November 2026)
 - `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige (November 2026)
 - `einkommensteuer-tarifstufen-oesterreich` – Einkommensteuer-Tarifstufen (Dezember 2026)
+- `wie-viel-zuruecklegen-steuer-svs` – Wie viel für Steuer und SVS zurücklegen? (Dezember 2026)
