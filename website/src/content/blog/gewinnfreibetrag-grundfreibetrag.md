@@ -87,19 +87,22 @@ Ohne die Investition würdest du 2026 **9.467,20 Euro** Einkommensteuer zahlen, 
 
 **Doppelter Effekt:** Der Freibetrag kommt **zusätzlich zur Abschreibung** (AfA). Die Kosten der Investition schreibst du trotzdem voll über ihre Nutzungsdauer ab – der Freibetrag verringert diese Basis nicht.
 
-Begünstigt sind vor allem:
+Begünstigt sind Wirtschaftsgüter, die
 
-- **neue** Wirtschaftsgüter, die du anfassen kannst und die sich abnutzen (zum Beispiel Maschinen oder Büroeinrichtung),
-- die du **mindestens vier Jahre** nutzen kannst,
-- und die du **mindestens vier Jahre im Betrieb behältst**. Verkaufst du sie früher, musst du den Freibetrag nachversteuern.
+- **neu** sind – Gebrauchtes zählt nicht,
+- **körperlich** sind, also etwas, das du anfassen kannst – Software zum Beispiel nicht,
+- sich **abnutzen** und dauerhaft in deinem Betrieb bleiben (zum Beispiel Maschinen oder Büroeinrichtung),
+- und eine übliche **Nutzungsdauer von mindestens vier Jahren** haben.
 
-Nicht begünstigt sind unter anderem **gebrauchte** Dinge, **Pkw** und Software, also nicht greifbare Wirtschaftsgüter.
+Außerdem musst du das Wirtschaftsgut eine Mindestzeit im Betrieb behalten. Scheidet es früher aus, kann der Freibetrag nachträglich versteuert werden.
+
+> **Nicht verwechseln: Investitionsfreibetrag.** Neben dem Gewinnfreibetrag gibt es den **Investitionsfreibetrag** – ein eigener Freibetrag für Investitionen, der ebenfalls zusätzlich zur Abschreibung gilt. Er sinkt ab 1. Jänner 2027 von 20 % auf **10 %**, für ökologische Investitionen von 22 % auf **15 %**. Welcher der beiden Freibeträge für eine Investition besser passt, klärst du am besten mit deiner Steuerberatung.
 
 **Lohnt sich das?** Nur, wenn du die Investition **ohnehin brauchst**. Etwas nur wegen des Freibetrags zu kaufen, kostet dich mehr Geld, als du an Steuer sparst. Ab welchen Beträgen und mit welchen Wirtschaftsgütern es bei dir passt, besprichst du am besten mit einer Steuerberaterin oder einem Steuerberater – die Regeln sind deutlich kniffliger als beim Grundfreibetrag.
 
 ## Gewinnfreibetrag und Pauschalierung
 
-Ermittelst du deinen Gewinn mit der **Basispauschalierung** (Ausgaben pauschal statt einzeln), bekommst du nur den **Grundfreibetrag**. Den investitionsbedingten Gewinnfreibetrag gibt es dabei nicht. Für die meisten kleinen Unternehmen ist das kein Nachteil, weil ihr Gewinn ohnehin unter 33.000 Euro liegt.
+Ermittelst du deinen Gewinn mit einer **Pauschalierung** – zum Beispiel der Basispauschalierung, bei der du Ausgaben pauschal statt einzeln absetzt –, bekommst du den **Grundfreibetrag** trotzdem automatisch. Den investitionsbedingten Gewinnfreibetrag gibt es dabei nicht. Für die meisten kleinen Unternehmen ist das kein Nachteil, weil ihr Gewinn ohnehin unter 33.000 Euro liegt.
 
 ## Kurz zusammengefasst
 
@@ -108,7 +111,7 @@ Ermittelst du deinen Gewinn mit der **Basispauschalierung** (Ausgaben pauschal s
 - Bei 25.000 Euro Gewinn spart er 2026 rund **1.050 Euro** Einkommensteuer.
 - Weil er die Einkünfte im Steuerbescheid senkt, wirkt er auch auf die **SVS**.
 - Für den Gewinn **über 33.000 Euro** gibt es zusätzlich den **investitionsbedingten Gewinnfreibetrag** (bis 178.000 Euro Gewinn 13 %) – aber nur mit Investitionen im selben Jahr. Insgesamt sind höchstens **46.400 Euro** möglich.
-- Mit **Basispauschalierung** bekommst du nur den Grundfreibetrag.
+- Mit **Pauschalierung** bekommst du nur den Grundfreibetrag, nicht den investitionsbedingten Teil.
 
 ## So hilft dir Klaro
 
@@ -120,4 +123,5 @@ Klaro zieht den Grundfreibetrag in der Steuerschätzung automatisch ab – egal,
 - [RIS – Einkommensteuergesetz 1988 (§ 10 Gewinnfreibetrag)](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004570)
 - [WKO – Gewinnfreibetrag](https://www.wko.at/steuern/der-gewinnfreibetrag)
 - [WKO – Gewinnfreibetrag: Häufige Fragen](https://www.wko.at/steuern/gewinnfreibetrag-faq)
+- [WKO – Neuerungen für EPU (Investitionsfreibetrag ab 2027)](https://www.wko.at/epu/neuerungen#heading_investitionsfreibetrag__sinkt_auf_10___bzw__15__)
 - [USP – Tarifstufen der Einkommensteuer](https://www.usp.gv.at/themen/steuern-finanzen/einkommensteuer-ueberblick/weitere-informationen-est/tarifstufen.html)
