@@ -63,11 +63,33 @@ Die SVS rechnet ihre endgültigen Beiträge von den Einkünften, die in deinem *
 
 ## Der investitionsbedingte Gewinnfreibetrag
 
-Liegt dein Gewinn **über 33.000 Euro**, kannst du für den Teil darüber zusätzlich einen Freibetrag bekommen. Der Haken: Er steht dir nur zu, wenn du im **selben Jahr** in bestimmte Dinge für deinen Betrieb investierst – und er ist nie höher als das, was du dafür ausgegeben hast. Der Prozentsatz wird umso kleiner, je höher dein Gewinn ist.
+Liegt dein Gewinn **über 33.000 Euro**, kannst du für den Teil darüber zusätzlich einen Freibetrag bekommen. Der Haken: Er steht dir nur zu, wenn du im **selben Kalenderjahr** in begünstigte Wirtschaftsgüter für deinen Betrieb (oder bestimmte Wertpapiere) investierst – und er ist nie höher als das, was du dafür ausgegeben hast.
+
+Wie viel steuerfrei bleiben kann, hängt von der Höhe deines Gewinns ab. Der Prozentsatz wird umso kleiner, je höher der Gewinn ist:
+
+| Teil des Gewinns | investitionsbedingter Gewinnfreibetrag |
+|---|---|
+| bis 33.000 Euro | – (dafür gibt es den Grundfreibetrag) |
+| über 33.000 bis 178.000 Euro | 13 % |
+| die nächsten 175.000 Euro (bis 353.000 Euro) | 7 % |
+| die nächsten 230.000 Euro (bis 583.000 Euro) | 4,5 % |
+| über 583.000 Euro | 0 % |
+
+Zusammen mit dem Grundfreibetrag ist der Gewinnfreibetrag damit auf höchstens **46.400 Euro** im Jahr begrenzt.
+
+**Rechenbeispiel:** Dein Gewinn 2026 beträgt nach Ausgaben und SVS **50.000 Euro**. Im selben Jahr kaufst du eine neue Büroeinrichtung um 3.000 Euro.
+
+- Grundfreibetrag: 15 % von 33.000 Euro = **4.950 Euro**
+- investitionsbedingter Teil: 13 % von 17.000 Euro (50.000 − 33.000) = **2.210 Euro**. Deine Investition von 3.000 Euro reicht aus, um ihn voll zu bekommen.
+- Gewinnfreibetrag gesamt: **7.160 Euro**, versteuert werden 42.840 Euro.
+
+Ohne die Investition würdest du 2026 **9.467,20 Euro** Einkommensteuer zahlen, mit ihr **8.583,20 Euro** – also **884 Euro** weniger (2.210 Euro zu 40 %).
+
+**Doppelter Effekt:** Der Freibetrag kommt **zusätzlich zur Abschreibung** (AfA). Die Kosten der Investition schreibst du trotzdem voll über ihre Nutzungsdauer ab – der Freibetrag verringert diese Basis nicht.
 
 Begünstigt sind vor allem:
 
-- **neue** Wirtschaftsgüter, die du anfassen kannst (zum Beispiel Maschinen, Büromöbel, Computer),
+- **neue** Wirtschaftsgüter, die du anfassen kannst und die sich abnutzen (zum Beispiel Maschinen oder Büroeinrichtung),
 - die du **mindestens vier Jahre** nutzen kannst,
 - und die du **mindestens vier Jahre im Betrieb behältst**. Verkaufst du sie früher, musst du den Freibetrag nachversteuern.
 
@@ -85,7 +107,7 @@ Ermittelst du deinen Gewinn mit der **Basispauschalierung** (Ausgaben pauschal s
 - Er gilt **automatisch**: kein Antrag, keine Investition, keine Belege.
 - Bei 25.000 Euro Gewinn spart er 2026 rund **1.050 Euro** Einkommensteuer.
 - Weil er die Einkünfte im Steuerbescheid senkt, wirkt er auch auf die **SVS**.
-- Für den Gewinn **über 33.000 Euro** gibt es zusätzlich den **investitionsbedingten Gewinnfreibetrag** – aber nur mit Investitionen im selben Jahr.
+- Für den Gewinn **über 33.000 Euro** gibt es zusätzlich den **investitionsbedingten Gewinnfreibetrag** (bis 178.000 Euro Gewinn 13 %) – aber nur mit Investitionen im selben Jahr. Insgesamt sind höchstens **46.400 Euro** möglich.
 - Mit **Basispauschalierung** bekommst du nur den Grundfreibetrag.
 
 ## So hilft dir Klaro
@@ -97,4 +119,5 @@ Klaro zieht den Grundfreibetrag in der Steuerschätzung automatisch ab – egal,
 - [USP – Gewinnfreibetrag](https://www.usp.gv.at/themen/steuern-finanzen/steuerliche-gewinnermittlung/weitere-informationen-zur-steuerlichen-gewinnermittlung/betriebseinnahmen-und-ausgaben/gewinnfreibetrag.html)
 - [RIS – Einkommensteuergesetz 1988 (§ 10 Gewinnfreibetrag)](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004570)
 - [WKO – Gewinnfreibetrag](https://www.wko.at/steuern/der-gewinnfreibetrag)
+- [WKO – Gewinnfreibetrag: Häufige Fragen](https://www.wko.at/steuern/gewinnfreibetrag-faq)
 - [USP – Tarifstufen der Einkommensteuer](https://www.usp.gv.at/themen/steuern-finanzen/einkommensteuer-ueberblick/weitere-informationen-est/tarifstufen.html)
