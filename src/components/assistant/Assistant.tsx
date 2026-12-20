@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Car, FileText, Mic, MicOff, Send, Sparkles } from 'lucide-react';
+import { Car, FileText, Mic, MicOff, Send, Sparkles, X } from 'lucide-react';
 import { askAssistant, invoicePrefill, shortPlace, tripPrefill, type AssistantResult } from '@/lib/assistant';
 import { toISODate, formatDate } from '@/lib/invoices';
 import { formatEuro, parseDecimal } from '@/lib/money';
@@ -60,10 +60,24 @@ function AssistantDialog({ onClose }: { onClose: () => void }) {
   // Sperre gegen doppeltes Senden (Enter, Mikro) – jeder Befehl kostet und zählt gegen das Tageslimit
   const busyRef = useRef(false);
   busyRef.current = busy;
-  const handleClose = useCallback(() => !busyRef.current && onClose(), [onClose]);
+  // Jede Anfrage bekommt eine Nummer; „Abbrechen“ oder Schließen zählt weiter – die Antwort einer abgebrochenen
+  // Anfrage wird dann ignoriert. (Im Tageslimit zählt sie trotzdem, sie ist ja schon unterwegs.)
+  const requestNo = useRef(0);
+  const handleClose = useCallback(() => {
+    requestNo.current++;
+    onClose();
+  }, [onClose]);
+
+  function cancelRequest() {
+    requestNo.current++;
+    busyRef.current = false;
+    setBusy(false);
+  }
 
   const send = useCallback(async (command: string) => {
     if (!command.trim() || busyRef.current) return;
+    const no = ++requestNo.current;
+    const stale = () => no !== requestNo.current;
     busyRef.current = true;
     setBusy(true);
     setError(null);
@@ -74,20 +88,24 @@ function AssistantDialog({ onClose }: { onClose: () => void }) {
         supabase.from('clients').select('id, name').order('name'),
         supabase.from('products').select('*').order('name'),
       ]);
+      if (stale()) return;
       if (clients.error || products.error) {
         setError('Deine Kunden und Produkte konnten nicht geladen werden. Bitte versuche es erneut.');
         return;
       }
       const res = await askAssistant(command, { clients: clients.data, products: products.data, today: toISODate(new Date()) });
+      if (stale()) return;
       if ('error' in res) return setError(res.error);
       setAnswer({ result: res.result, products: products.data });
       // Hin und zurück fragt Klaro jedes Mal – auch wenn es im Befehl stand
       setRoundTrip(null);
     } catch {
-      setError('Der Assistent ist gerade nicht erreichbar. Bitte versuche es später erneut.');
+      if (!stale()) setError('Der Assistent ist gerade nicht erreichbar. Bitte versuche es später erneut.');
     } finally {
-      busyRef.current = false;
-      setBusy(false);
+      if (!stale()) {
+        busyRef.current = false;
+        setBusy(false);
+      }
     }
   }, []);
 
@@ -155,6 +173,11 @@ function AssistantDialog({ onClose }: { onClose: () => void }) {
         ) : invoice ? (
           <Button icon={<FileText className="h-4 w-4" />} onClick={openInvoice}>
             Rechnung öffnen
+          </Button>
+        ) : busy ? (
+          // Falsch gesagt oder vertippt? Abbrechen und den Befehl korrigieren – oder oben rechts schließen
+          <Button variant="secondary" icon={<X className="h-4 w-4" />} onClick={cancelRequest}>
+            Abbrechen
           </Button>
         ) : (
           <Button
