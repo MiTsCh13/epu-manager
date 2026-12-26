@@ -4,7 +4,7 @@ description: Prüft Code-Qualität nach jedem abgeschlossenen Feature. Automatis
 tools: Read, Grep, Glob
 ---
 Prüfe bei jedem Review:
-1. Hardkodierte SVS-Werte außerhalb von svs2026.ts → Fehler
+1. Hardkodierte SVS-Werte außerhalb von src/constants/svs20XX.ts → Fehler
 2. Fehlende Loading-States bei async Operationen → Fehler
 3. Fehlende Error-Boundaries → Warnung
 4. Tooltips/Erklärungen für Fachbegriffe vorhanden (SVS, Nachbemessung, Pauschalierung, etc.) → prüfen

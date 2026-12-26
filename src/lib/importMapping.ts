@@ -525,6 +525,9 @@ export function resolveTarget(
   if (cat && ctx.profitMethod === 'pauschal') {
     return r('skip', `„${cat.label}“ ist bei Pauschalierung schon im Pauschalsatz enthalten`, reason);
   }
+  if (cat?.officeFurniture) {
+    return r(catTarget('sonstiges'), `„${cat.label}“ ist im Jahr dieser Zeile mit deinen Einstellungen nicht absetzbar – bitte prüfen`, reason);
+  }
   const fallback = findCategoryById('sonstiges')!;
   if (isCategoryOffered(fallback, ctx)) return r(catTarget('sonstiges'), null, null, !cat);
   return r('skip', 'Bei Pauschalierung schon im Pauschalsatz enthalten');
@@ -583,11 +586,12 @@ export function guessUsefulLife(text: string): number {
 export function buildReviewRows(
   rows: readonly SourceRow[],
   categoryMap: Readonly<Record<string, CategoryChoice>>,
-  ctx: CategoryContext,
+  context: CategoryContext | ((date: string | null) => CategoryContext), // fest oder je nach Datum der Zeile
   vat: { isKU: KuStatus; defaultVat: VatRate; amountsNet?: boolean },
   history?: CategoryHistory,
 ): ReviewRow[] {
   return rows.map((r, id) => {
+    const ctx = typeof context === 'function' ? context(r.date?.iso ?? null) : context;
     const { target, note, reason, unclear } = resolveTarget(r, categoryMap, ctx, history);
     const row: ReviewRow = {
       ...r,

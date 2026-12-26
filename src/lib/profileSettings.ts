@@ -1,5 +1,5 @@
 // Einstellungen: Profil ↔ Formular, Speicher-Patch je Abschnitt und Hinweise bei folgenreichen Änderungen.
-import { SVS_2026 } from '@/constants/svs2026';
+import { svsValues } from '@/constants/yearValues';
 import { PHASE_INFO } from '@/constants/svsPhases';
 import type { BusinessType, IndustryType, OtherIncomeKind, PauschType, Profile, ProfileUpdate, ProfitMethod } from '@/types';
 import { formatDecimalInput, formatEuro, parseDecimal, round2 } from './money';
@@ -124,7 +124,7 @@ export function describeSvsChange(saved: SettingsData, next: SettingsData, today
             id: 'business-type',
             type: 'info',
             title: 'Neue Selbstständige',
-            text: `Du bist erst ab ${formatEuro(SVS_2026.registrationThreshold)} Einkünften im Jahr bei der SVS pflichtversichert. Neue Rechnungen und Entwürfe heißen ab jetzt Honorarnote. ${BUSINESS_TYPE_CHANGE_NOTE}`,
+            text: `Du bist erst ab ${formatEuro(svsValues(today.getFullYear()).registrationThreshold)} Einkünften im Jahr bei der SVS pflichtversichert. Neue Rechnungen und Entwürfe heißen ab jetzt Honorarnote. ${BUSINESS_TYPE_CHANGE_NOTE}`,
           }
         : {
             id: 'business-type',
@@ -159,7 +159,8 @@ export function describeSvsChange(saved: SettingsData, next: SettingsData, today
 }
 
 /** Kleinunternehmer-Status oder Gewinnermittlung geändert → Folgen für Rechnungen und Steuer. */
-export function describeTaxChange(saved: SettingsData, next: SettingsData, draftCount: number): ChangeNotice[] {
+export function describeTaxChange(saved: SettingsData, next: SettingsData, draftCount: number, today: Date = new Date()): ChangeNotice[] {
+  const kuLimit = svsValues(today.getFullYear()).kleinunternehmerThreshold;
   const notices: ChangeNotice[] = [];
   const drafts = draftCount === 1 ? '1 Entwurf' : `${draftCount} Entwürfe`;
 
@@ -172,7 +173,7 @@ export function describeTaxChange(saved: SettingsData, next: SettingsData, draft
         'Diese Änderung beeinflusst deine Rechnungsstellung: Rechnungen für Leistungen ab dem gewählten Jahr weisen Umsatzsteuer aus, der Kleinunternehmer-Hinweis entfällt. Bereits ausgestellte Rechnungen bleiben unverändert.',
         draftCount > 0 ? `Du hast ${drafts} – prüfe dort den USt-Satz.` : '',
         'Melde dich beim Finanzamt für die Umsatzsteuer an (UID-Nummer, Umsatzsteuervoranmeldung), am besten gemeinsam mit deiner Steuerberatung.',
-        `Wichtig: Verzichtest du freiwillig auf die Kleinunternehmerregelung, obwohl dein Umsatz bei höchstens ${formatEuro(SVS_2026.kleinunternehmerThreshold, true)} liegt, bist du fünf Jahre an diese Entscheidung gebunden.`,
+        `Wichtig: Verzichtest du freiwillig auf die Kleinunternehmerregelung, obwohl dein Umsatz bei höchstens ${formatEuro(kuLimit, true)} liegt, bist du fünf Jahre an diese Entscheidung gebunden.`,
         next.uid_number.trim() ? '' : 'Trage danach deine UID-Nummer unter „Adresse, Bank & Rechnungen“ ein.',
       ]
         .filter(Boolean)
@@ -187,7 +188,7 @@ export function describeTaxChange(saved: SettingsData, next: SettingsData, draft
         'Diese Änderung beeinflusst deine Rechnungsstellung: Rechnungen für Leistungen ab dem gewählten Jahr enthalten keine Umsatzsteuer mehr, dafür automatisch den Hinweis „§ 6 Abs. 1 Z 27 UStG“. Bereits ausgestellte Rechnungen bleiben unverändert.',
         draftCount > 0 ? `${drafts} ${draftCount === 1 ? 'wird' : 'werden'} automatisch auf 0 % USt umgestellt.` : '',
         'Beachte: Als Kleinunternehmer kannst du dir keine Vorsteuer zurückholen.',
-        `Das geht nur, wenn dein Umsatz höchstens ${formatEuro(SVS_2026.kleinunternehmerThreshold, true)} brutto beträgt und du nicht in den letzten fünf Jahren freiwillig auf die Kleinunternehmerregelung verzichtet hast.`,
+        `Das geht nur, wenn dein Umsatz höchstens ${formatEuro(kuLimit, true)} brutto beträgt und du nicht in den letzten fünf Jahren freiwillig auf die Kleinunternehmerregelung verzichtet hast.`,
       ]
         .filter(Boolean)
         .join(' '),

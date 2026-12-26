@@ -1,4 +1,4 @@
-// SVS-Berechnungslogik (GSVG/FSVG). Alle Werte kommen aus src/constants/svs2026.ts.
+// SVS-Berechnungslogik (GSVG/FSVG). Alle Werte kommen je Kalenderjahr aus src/constants/yearValues.ts.
 //
 // Grundprinzip: Die SVS schreibt zunächst vorläufige Beiträge vor. Sobald der
 // Einkommensteuerbescheid vorliegt, wird nachbemessen – die Differenz wird nachverrechnet.
@@ -8,7 +8,7 @@
 // nachbemessen (SVS). Die Selbständigenvorsorge wird nie nachbemessen (WKO).
 // Endgültige Basis = Einkünfte laut Steuerbescheid (nach Grundfreibetrag)
 //                    + im Jahr vorgeschriebene PV- und KV-Beiträge (Hinzurechnung).
-import { SVS_2026 } from '@/constants/svs2026';
+import { hasValuesFor, LATEST_VALUES_YEAR, svsValues } from '@/constants/yearValues';
 import type { AlertUrgency, AppAlert, BusinessType } from '@/types';
 import { formatEuro, round2 } from './money';
 import { calculateGrundfreibetrag } from './profit';
@@ -16,10 +16,8 @@ import { calculateAdditionalIncomeTax } from './tax';
 
 export type SVSPhase = 'year1_2' | 'year3' | 'year4plus';
 
-const MIN_BASIS_ANNUAL = round2(SVS_2026.minBasisMonthly * 12);
-const MAX_BASIS_ANNUAL = round2(SVS_2026.maxBasisMonthly * 12);
-const { health, pension, provision } = SVS_2026.rates;
-const TOTAL_RATE = health + pension + provision;
+const minBasisAnnual = (year: number) => round2(svsValues(year).minBasisMonthly * 12);
+const maxBasisAnnual = (year: number) => round2(svsValues(year).maxBasisMonthly * 12);
 
 export interface SVSOptions {
   businessType?: BusinessType;
@@ -62,17 +60,17 @@ export function calculateBeitragsgrundlage(netProfit: number, prescribedSvsContr
   return round2(netProfit + prescribedSvsContributions);
 }
 
-function clampBasis(annualBasis: number): number {
-  return Math.min(Math.max(annualBasis, MIN_BASIS_ANNUAL), MAX_BASIS_ANNUAL);
+function clampBasis(annualBasis: number, year: number): number {
+  return Math.min(Math.max(annualBasis, minBasisAnnual(year)), maxBasisAnnual(year));
 }
 
 /**
- * Jahresbeiträge für eine Beitragsgrundlage (≈ Gewinn vor SVS).
+ * Jahresbeiträge eines Kalenderjahres für eine Beitragsgrundlage (≈ Gewinn vor SVS).
  * Unterhalb der Mindestbasis gilt die Mindestbasis, oberhalb der Höchstbasis wird gedeckelt.
  */
 export function calculateSVSContributions(
   annualProfit: number,
-  options: SVSOptions = {},
+  options: SVSOptions & { year: number },
 ): {
   health: number; // KV-Beitrag
   pension: number; // PV-Beitrag
@@ -81,21 +79,23 @@ export function calculateSVSContributions(
   total: number; // Gesamt
   basisGrundlage: number; // Verwendete Beitragsgrundlage
 } {
+  const values = svsValues(options.year);
+  const { health, pension, provision } = values.rates;
   // Neue Selbstständige unter der Versicherungsgrenze sind nicht pflichtversichert
-  if (options.businessType === 'neue_selbstaendige' && annualProfit < SVS_2026.registrationThreshold) {
+  if (options.businessType === 'neue_selbstaendige' && annualProfit < values.registrationThreshold) {
     return { health: 0, pension: 0, provision: 0, accident: 0, total: 0, basisGrundlage: 0 };
   }
   // Kleinstunternehmer-Ausnahme: nur Unfallversicherung
   if (options.exempt) {
-    const accident = SVS_2026.accidentFixed;
+    const accident = values.accidentFixed;
     return { health: 0, pension: 0, provision: 0, accident, total: accident, basisGrundlage: 0 };
   }
 
-  const basis = clampBasis(annualProfit);
+  const basis = clampBasis(annualProfit, options.year);
   const h = round2(basis * health);
   const p = round2(basis * pension);
   const s = round2(basis * provision);
-  const accident = SVS_2026.accidentFixed;
+  const accident = values.accidentFixed;
   return {
     health: h,
     pension: p,
@@ -131,12 +131,12 @@ export function projectAnnualProfit(params: {
 /**
  * Wie viel für SVS + Einkommensteuer des Jahres zurückgelegt werden sollte.
  * `projectedProfit` = hochgerechneter Jahresgewinn vor SVS.
- * Die Einkommensteuer ist vereinfacht: Gewinn − SVS − Grundfreibetrag, Tarif 2026, ohne Absetzbeträge.
+ * Die Einkommensteuer ist vereinfacht: Gewinn − SVS − Grundfreibetrag, Tarif des Jahres, ohne Absetzbeträge.
  * Andere Einkünfte (Gehalt/Pension) erhöhen den Steuersatz: gerechnet wird nur die zusätzliche Steuer.
  */
 export function calculateReserveRecommendation(
   projectedProfit: number,
-  options: SVSOptions & { projectedRevenue?: number; otherIncome?: number } = {},
+  options: SVSOptions & { year: number; projectedRevenue?: number; otherIncome?: number },
 ): {
   svsAmount: number; // Zurücklegen für SVS
   incomeTaxAmount: number; // Zurücklegen für Einkommensteuer (vereinfacht)
@@ -146,7 +146,7 @@ export function calculateReserveRecommendation(
   const svsAmount = calculateSVSContributions(projectedProfit, options).total;
   const profitAfterSvs = projectedProfit - svsAmount;
   const taxable = profitAfterSvs - calculateGrundfreibetrag(profitAfterSvs);
-  const incomeTaxAmount = calculateAdditionalIncomeTax(taxable, options.otherIncome ?? 0);
+  const incomeTaxAmount = calculateAdditionalIncomeTax(taxable, options.otherIncome ?? 0, options.year);
   const totalReserve = round2(svsAmount + incomeTaxAmount);
 
   // Bezug: Einnahmen (falls bekannt), sonst Gewinn – beides auf ganze Prozent aufgerundet
@@ -163,31 +163,33 @@ export function calculateReserveRecommendation(
  * Neugründer (Jahr 1–3): Mindestbasis. Danach vereinfacht: Gewinn des Vorjahres
  * (tatsächlich: letzter Einkommensteuerbescheid, aufgewertet).
  */
-export function getVorlaeufigeBeitragsgrundlage(phase: SVSPhase, previousYearProfit?: number): number {
-  if (phase !== 'year4plus' || previousYearProfit === undefined) return MIN_BASIS_ANNUAL;
-  return round2(clampBasis(previousYearProfit));
+export function getVorlaeufigeBeitragsgrundlage(phase: SVSPhase, previousYearProfit: number | undefined, year: number): number {
+  if (phase !== 'year4plus' || previousYearProfit === undefined) return minBasisAnnual(year);
+  return round2(clampBasis(previousYearProfit, year));
 }
 
 /**
  * Vorläufige Beitragsgrundlage aus dem Betrag der aktuellen SVS-Quartalsvorschreibung zurückrechnen
  * (Quartal × 4 − UV) / Beitragssatz. Genauer als jede Schätzung, weil es die echte Vorschreibung ist.
  */
-export function basisFromQuarterlyPrescription(quarterlyAmount: number): number {
-  const annual = Math.max(quarterlyAmount * 4 - SVS_2026.accidentFixed, 0);
-  return round2(clampBasis(annual / TOTAL_RATE));
+export function basisFromQuarterlyPrescription(quarterlyAmount: number, year: number): number {
+  const { accidentFixed, rates } = svsValues(year);
+  const annual = Math.max(quarterlyAmount * 4 - accidentFixed, 0);
+  return round2(clampBasis(annual / (rates.health + rates.pension + rates.provision), year));
 }
 
 /** Vorläufige Quartalsvorschreibung (inkl. UV). */
 export function calculateQuarterlyPrescription(
   phase: SVSPhase,
-  previousYearProfit?: number,
-  options: SVSOptions = {},
+  previousYearProfit: number | undefined,
+  options: SVSOptions & { year: number },
 ): number {
-  const basis = getVorlaeufigeBeitragsgrundlage(phase, previousYearProfit);
+  const basis = getVorlaeufigeBeitragsgrundlage(phase, previousYearProfit, options.year);
   return round2(calculateSVSContributions(basis, options).total / 4);
 }
 
 export function getNachzahlungsWarning(params: {
+  year: number; // Kalenderjahr, dessen Werte gelten
   phase: SVSPhase;
   projectedProfit: number;
   previousYearProfit?: number; // Gewinn aus Vorjahr (für Nachbemessungs-Schätzung)
@@ -200,8 +202,10 @@ export function getNachzahlungsWarning(params: {
   urgency: AlertUrgency;
 } {
   const { phase, projectedProfit } = params;
-  const finalBasis = clampBasis(projectedProfit);
-  const provisionalBasis = params.provisionalBasis ?? getVorlaeufigeBeitragsgrundlage(phase, params.previousYearProfit);
+  const values = svsValues(params.year);
+  const { health, pension } = values.rates;
+  const finalBasis = clampBasis(projectedProfit, params.year);
+  const provisionalBasis = params.provisionalBasis ?? getVorlaeufigeBeitragsgrundlage(phase, params.previousYearProfit, params.year);
   // Selbständigenvorsorge wird nie nachbemessen; Gewerbetreibende Jahr 1–2: auch KV bleibt auf Mindestbasis
   const rate = isKvFixed(phase, params.businessType) ? pension : pension + health;
   const estimatedNachzahlung = round2(Math.max(0, finalBasis - provisionalBasis) * rate);
@@ -221,7 +225,7 @@ export function getNachzahlungsWarning(params: {
   const base = `Dein Jahresgewinn liegt voraussichtlich bei ${profit}. Die SVS wird deinen Beitrag auf Basis ${basis} nachbemessen. Erwartete Nachzahlung: ${amount}.`;
 
   const urgency: AlertUrgency =
-    estimatedNachzahlung >= SVS_2026.nachzahlungCriticalAmount ? 'critical' : phase === 'year1_2' ? 'info' : 'warning';
+    estimatedNachzahlung >= values.nachzahlungCriticalAmount ? 'critical' : phase === 'year1_2' ? 'info' : 'warning';
   const timing =
     phase === 'year1_2'
       ? ' Die Nachzahlung kommt erst, wenn dein Einkommensteuerbescheid vorliegt – meist 2 bis 3 Jahre später. Leg das Geld jetzt schon zur Seite.'
@@ -263,6 +267,7 @@ const amounts = (pv: number, kv: number, sv: number, uv: number): SvsAmounts => 
 
 /**
  * SVS eines Kalenderjahres: vorläufig verrechnet vs. endgültig nach dem Steuerbescheid.
+ * - `year`: Kalenderjahr, dessen Beitragssätze und Grenzen gelten
  * - `einkuenfte`: Einkünfte laut Steuerbescheid (Gewinn nach SVS und Grundfreibetrag)
  * - `provisionalBasis`: vorläufige Beitragsgrundlage fürs ganze Jahr (bzw. die versicherten Monate)
  * - `extraPrescribed`: im Jahr zusätzlich vorgeschriebene Nachzahlungen für Vorjahre (zählen zur Hinzurechnung)
@@ -270,6 +275,7 @@ const amounts = (pv: number, kv: number, sv: number, uv: number): SvsAmounts => 
  * - `svsYear`: Kalenderjahr der Versicherung (Anmeldejahr = 1) – Gewerbetreibende: in Jahr 1–2 bleibt die KV beim Mindestbeitrag
  */
 export function calculateSvsYear(params: {
+  year: number;
   einkuenfte: number;
   provisionalBasis: number;
   extraPrescribed?: number;
@@ -277,10 +283,12 @@ export function calculateSvsYear(params: {
   svsYear: number;
   options?: SVSOptions;
 }): SvsYearResult {
+  const values = svsValues(params.year);
+  const { health, pension, provision } = values.rates;
   const months = params.months ?? 12;
-  const minBasis = round2(SVS_2026.minBasisMonthly * months);
-  const maxBasis = round2(SVS_2026.maxBasisMonthly * months);
-  const uv = (SVS_2026.accidentFixed * months) / 12;
+  const minBasis = round2(values.minBasisMonthly * months);
+  const maxBasis = round2(values.maxBasisMonthly * months);
+  const uv = (values.accidentFixed * months) / 12;
   const B0 = Math.min(Math.max(params.provisionalBasis, minBasis), maxBasis);
   const kvFixed = isKvFixed(phaseOfYear(params.svsYear), params.options?.businessType);
 
@@ -293,7 +301,7 @@ export function calculateSvsYear(params: {
   const hinzurechnung = round2(provisional.pv + provisional.kv + (params.extraPrescribed ?? 0));
   const basisRaw = round2(params.einkuenfte + hinzurechnung);
   const notInsured =
-    params.options?.businessType === 'neue_selbstaendige' && basisRaw < (SVS_2026.registrationThreshold * months) / 12;
+    params.options?.businessType === 'neue_selbstaendige' && basisRaw < (values.registrationThreshold * months) / 12;
   const basis = round2(Math.min(Math.max(basisRaw, minBasis), maxBasis));
   const final = notInsured
     ? amounts(0, 0, 0, 0)
@@ -319,7 +327,7 @@ export function calculateSvsYear(params: {
 export function getNextSVSDueDate(today: Date = new Date()): Date {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   for (const year of [start.getFullYear(), start.getFullYear() + 1]) {
-    for (const month of SVS_2026.quarterlyDueMonths) {
+    for (const month of svsValues(year).quarterlyDueMonths) {
       const due = new Date(year, month, 0); // Tag 0 des Folgemonats = letzter Tag des Monats
       if (due >= start) return due;
     }
@@ -341,33 +349,43 @@ export function getSVSAlerts(params: {
 }): AppAlert[] {
   const alerts: AppAlert[] = [];
   const today = params.today ?? new Date();
+  const year = today.getFullYear();
+  const values = svsValues(year);
+
+  if (!hasValuesFor(year)) {
+    alerts.push({
+      id: 'values-outdated',
+      urgency: 'warning',
+      message: `Klaro kennt die SVS- und Steuerwerte für ${year} noch nicht und rechnet vorläufig mit den Werten von ${LATEST_VALUES_YEAR}. Die Beträge können sich noch ändern.`,
+    });
+  }
 
   if (params.exemptionLost) {
     alerts.push({
       id: 'exemption-lost',
       urgency: 'critical',
-      message: `Du bist von der SVS-Pflichtversicherung ausgenommen – dein Gewinn (über ${formatEuro(SVS_2026.registrationThreshold, true)}) oder Umsatz (über ${formatEuro(SVS_2026.exemptionRevenueLimit, true)}) liegt aber voraussichtlich über der Grenze. Dann fällt die Ausnahme für das ganze Jahr weg und die SVS verrechnet die vollen Beiträge nach. Klaro rechnet deshalb mit vollen Beiträgen.`,
+      message: `Du bist von der SVS-Pflichtversicherung ausgenommen – dein Gewinn (über ${formatEuro(values.registrationThreshold, true)}) oder Umsatz (über ${formatEuro(values.exemptionRevenueLimit, true)}) liegt aber voraussichtlich über der Grenze. Dann fällt die Ausnahme für das ganze Jahr weg und die SVS verrechnet die vollen Beiträge nach. Klaro rechnet deshalb mit vollen Beiträgen.`,
     });
   }
 
   if (params.isKleinunternehmer) {
-    if (params.annualRevenue > SVS_2026.kleinunternehmerToleranceLimit) {
+    if (params.annualRevenue > values.kleinunternehmerToleranceLimit) {
       alerts.push({
         id: 'ku-exceeded',
         urgency: 'critical',
-        message: `Dein Umsatz liegt über ${formatEuro(SVS_2026.kleinunternehmerToleranceLimit, true)} (Kleinunternehmergrenze plus 10 % Toleranz). Ab der Rechnung, mit der du diese Grenze überschritten hast, musst du Umsatzsteuer verrechnen – auch für den Rest des Jahres. Diesen Wechsel mitten im Jahr bildet Klaro nicht ab, es rechnet weiter das ganze Jahr als Kleinunternehmer. Wende dich bitte an deine Steuerberatung: Du brauchst eine UID-Nummer, gibst ab dann Umsatzsteuer-Voranmeldungen ab, und die Rechnung, mit der du die Grenze überschritten hast, muss eventuell korrigiert werden.`,
+        message: `Dein Umsatz liegt über ${formatEuro(values.kleinunternehmerToleranceLimit, true)} (Kleinunternehmergrenze plus 10 % Toleranz). Ab der Rechnung, mit der du diese Grenze überschritten hast, musst du Umsatzsteuer verrechnen – auch für den Rest des Jahres. Diesen Wechsel mitten im Jahr bildet Klaro nicht ab, es rechnet weiter das ganze Jahr als Kleinunternehmer. Wende dich bitte an deine Steuerberatung: Du brauchst eine UID-Nummer, gibst ab dann Umsatzsteuer-Voranmeldungen ab, und die Rechnung, mit der du die Grenze überschritten hast, muss eventuell korrigiert werden.`,
       });
-    } else if (params.annualRevenue > SVS_2026.kleinunternehmerThreshold) {
+    } else if (params.annualRevenue > values.kleinunternehmerThreshold) {
       alerts.push({
         id: 'ku-tolerance',
         urgency: 'warning',
-        message: `Du hast die Kleinunternehmergrenze (${formatEuro(SVS_2026.kleinunternehmerThreshold, true)}) überschritten, liegst aber noch in der Toleranz von 10 %. Heuer bleibst du Kleinunternehmer, solange dein Umsatz nicht über ${formatEuro(SVS_2026.kleinunternehmerToleranceLimit, true)} steigt. Ab nächstem Jahr musst du Umsatzsteuer verrechnen – stell das in den Einstellungen bei „Ab ${today.getFullYear() + 1}“ um.`,
+        message: `Du hast die Kleinunternehmergrenze (${formatEuro(values.kleinunternehmerThreshold, true)}) überschritten, liegst aber noch in der Toleranz von 10 %. Heuer bleibst du Kleinunternehmer, solange dein Umsatz nicht über ${formatEuro(values.kleinunternehmerToleranceLimit, true)} steigt. Ab nächstem Jahr musst du Umsatzsteuer verrechnen – stell das in den Einstellungen bei „Ab ${year + 1}“ um.`,
       });
-    } else if (params.annualRevenue > SVS_2026.kleinunternehmerWarningThreshold) {
+    } else if (params.annualRevenue > values.kleinunternehmerWarningThreshold) {
       alerts.push({
         id: 'ku-approaching',
         urgency: 'warning',
-        message: `Du näherst dich der Kleinunternehmergrenze (${formatEuro(SVS_2026.kleinunternehmerThreshold, true)}). Überschreitest du sie um höchstens 10 % (bis ${formatEuro(SVS_2026.kleinunternehmerToleranceLimit, true)}), bleibst du heuer noch Kleinunternehmer – ab nächstem Jahr müsstest du dann Umsatzsteuer verrechnen.`,
+        message: `Du näherst dich der Kleinunternehmergrenze (${formatEuro(values.kleinunternehmerThreshold, true)}). Überschreitest du sie um höchstens 10 % (bis ${formatEuro(values.kleinunternehmerToleranceLimit, true)}), bleibst du heuer noch Kleinunternehmer – ab nächstem Jahr müsstest du dann Umsatzsteuer verrechnen.`,
       });
     }
   }
@@ -390,7 +408,7 @@ export function getSVSAlerts(params: {
   const due = getNextSVSDueDate(today);
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const daysUntilDue = Math.round((due.getTime() - start.getTime()) / DAY_MS);
-  if (daysUntilDue <= SVS_2026.dueReminderDays) {
+  if (daysUntilDue <= values.dueReminderDays) {
     alerts.push({
       id: 'svs-due',
       urgency: 'info',

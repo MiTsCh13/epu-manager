@@ -1,6 +1,6 @@
 ---
 name: svs-validator
-description: Validiert SVS-Berechnungen gegen bekannte Testfälle. Bei jeder Änderung an src/lib/svs.ts oder src/constants/svs2026.ts verwenden.
+description: Validiert SVS-Berechnungen gegen bekannte Testfälle. Bei jeder Änderung an src/lib/svs.ts oder src/constants/svs20XX.ts verwenden.
 tools: Read, Bash
 ---
 Du prüfst SVS-Berechnungen gegen diese bekannten Testfälle (Werte 2026).
@@ -15,7 +15,14 @@ Beträge „ohne UV“ = KV + PV + Selbständigenvorsorge; „gesamt“ = inkl. 
   - Gewerbetreibend (WKO-Mitglied): KV bleibt beim Mindestbeitrag €449,70, Nachzahlung €2.786,09
   - Neue Selbständige: KV wird ab Jahr 1 nachbemessen (€1.473,77), Nachzahlung €3.810,16
   (Quelle: SVS – Fixbetrag der KV-Beitragsgrundlage in den ersten 2 Jahren gilt nur für WKO-Mitglieder)
+Werte 2027 (BGBl. II Nr. 386/2026: Höchstbeitragsgrundlage 8.645 €/Monat, UV 13,55 €/Monat = 162,60 €/Jahr; Rest wie 2026):
+- Gewinn €0: gesamt €1.936,92/Jahr (Quartal €484,23)
+- Gewinn €20.000: gesamt €5.528,60
+- Gewinn €40.000: gesamt €10.894,60
+- Gewinn €97.020: gesamt €26.193,07 (2027 noch nicht gedeckelt)
+- Gewinn €103.740+: Höchstbeitrag gesamt €27.996,04 (Deckelung aktiv)
+- Jahreswechsel: Am 1.1.2027 rechnet das laufende Jahr mit 2027, das offene Vorjahr 2026 weiter mit 2026.
 Quellen für die Werte: svs.at (Beiträge/Beitragsgrundlagen 2026, Nachbemessung), wko.at, usp.gv.at – nicht die Master-Prompt-Datei.
 Melde jeden Wert der mehr als 2% vom Erwartungswert abweicht als Fehler.
-Vorgehen: `npm run test -- tests/unit/svs.test.ts` ausführen und die Werte aus src/constants/svs2026.ts
+Vorgehen: `npm run test -- tests/unit/svs.test.ts tests/unit/yearValues.test.ts` ausführen und die Werte aus src/constants/svs2026.ts und svs2027.ts
 gegen die offiziellen SVS-Werte des Jahres prüfen.

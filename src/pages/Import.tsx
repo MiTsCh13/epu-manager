@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { ArrowRight } from 'lucide-react';
 import { useAuth, useProfileFor } from '@/contexts/AuthContext';
 import { yearOfDate } from '@/lib/taxYears';
-import { findCategoryById, isCategoryOffered } from '@/constants/expenseCategories';
+import { findCategoryById, isCategoryOffered, type CategoryContext } from '@/constants/expenseCategories';
 import { fetchExisting, fetchHistory, saveImport, type Sheet } from '@/lib/importData';
 import {
   buildRecords,
@@ -72,7 +72,6 @@ export default function Import() {
   // USt-Fragen in Schritt 2 nur, wenn es irgendein Jahr ohne Kleinunternehmerregelung gibt
   const alwaysKU = (baseProfile?.is_kleinunternehmer ?? true) && taxYears.every((t) => t.is_kleinunternehmer);
   const today = toISODate(new Date());
-  const context = useMemo(() => categoryContextFor(profile), [profile]);
 
   const [step, setStep] = useState<Step>('source');
   const [sheets, setSheets] = useState<Sheet[]>([]);
@@ -96,18 +95,31 @@ export default function Import() {
     () => (settings ? readRows(table, { ...settings, amountMode: settings.amountMode ?? 'expense', today }) : []),
     [table, settings, today],
   );
+  // Büromöbel hängen vom Jahr der Zeile ab (die Regel hat sich 2027 geändert), alles andere gilt wie im laufenden Jahr
+  const contextAt = useCallback(
+    (date: string | null): CategoryContext => {
+      const y = yearOfDate(date);
+      return { ...categoryContextFor(profile, new Date().getFullYear()), officeFurniture: categoryContextFor(profileFor(y), y).officeFurniture };
+    },
+    [profile, profileFor],
+  );
+  // Zuordnung ganzer Kategorien: anbieten, sobald es für eine Zeile passt – unpassende Zeilen bekommen einen Hinweis
+  const context = useMemo(
+    () => ({ ...contextAt(null), officeFurniture: rows.some((r) => contextAt(r.date?.iso ?? null).officeFurniture) }),
+    [contextAt, rows],
+  );
   const values = useMemo(() => categoryValues(rows), [rows]);
   // Vorschau für „automatisch“: was Klaro pro Kategorie-Wert aus den Beschreibungen machen würde
   const autoPreview = useMemo(() => {
     const preview: Record<string, Map<string, number>> = {};
     for (const r of rows) {
       if (!r.category || categoryMap[r.category] !== 'auto') continue;
-      const t = resolveTarget(r, { [r.category]: 'auto' }, context, learned).target;
+      const t = resolveTarget(r, { [r.category]: 'auto' }, contextAt(r.date?.iso ?? null), learned).target;
       const m = (preview[r.category] ??= new Map());
       m.set(t, (m.get(t) ?? 0) + 1);
     }
     return preview;
-  }, [rows, categoryMap, learned, context]);
+  }, [rows, categoryMap, learned, contextAt]);
 
   function onLoaded(loaded: Sheet[], name: string) {
     // Erstes Blatt mit Daten vorauswählen
@@ -149,7 +161,7 @@ export default function Import() {
   async function goReview(map = categoryMap) {
     if (!settings) return;
     setBusy(true);
-    const built = buildReviewRows(rows, map, context, { isKU, defaultVat: settings.defaultVat, amountsNet: settings.amountsNet }, learned);
+    const built = buildReviewRows(rows, map, contextAt, { isKU, defaultVat: settings.defaultVat, amountsNet: settings.amountsNet }, learned);
     const dates = built.flatMap((r) => (r.date ? [r.date.iso] : [])).sort();
     try {
       const existing = dates.length ? await fetchExisting(dates[0]!, dates[dates.length - 1]!) : [];
@@ -248,6 +260,7 @@ export default function Import() {
             rows={reviewRows}
             isKU={isKU}
             context={context}
+            contextAt={contextAt}
             saving={busy}
             onChange={(id, patch) => setReviewRows((list) => list.map((r) => (r.id === id ? { ...r, ...patch } : r)))}
             onChangeMany={(ids, patch) => {

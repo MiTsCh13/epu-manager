@@ -1,15 +1,16 @@
 // Rechenmodell für „Gewinn & Rücklagen“:
 // 1 Jahresrechnung (Umsatz → Einkünfte) → 2 SVS (vorläufig vs. endgültig) → 3 Einkommensteuer (inkl. Vorauszahlungen)
 // → 4 Rücklage (was noch offen ist, getrennt nach SVS und Finanzamt) → 5 Zeitplan.
-import { SVS_2026 } from '@/constants/svs2026';
+import { svsValues } from '@/constants/yearValues';
 import { EST_PREPAYMENT_DUE_DAY, EST_PREPAYMENT_DUE_MONTHS, TAX_RETURN_DEADLINE } from '@/constants/tax2026';
 import type { AppAlert, BusinessType, IndustryType, PauschType, ProfitMethod } from '@/types';
 import { round2 } from './money';
-import { pauschalExtrasFor } from './expenses';
+import { pauschalExtrasFor, type ExpenseTotals } from './expenses';
 import { projectExpenseTotals, type RecurringYear } from './recurring';
 import { calculateGrundfreibetrag, calculatePauschaleExpenses, getPauschRate } from './profit';
 import {
   basisFromQuarterlyPrescription,
+  calculateSVSContributions,
   calculateSvsYear,
   getSVSAlerts,
   getSVSPhase,
@@ -26,6 +27,7 @@ export interface YearFigures {
   revenueNet: number; // bezahlte Rechnungen netto
   revenueGross: number; // bezahlte Rechnungen brutto (für die Kleinunternehmergrenze)
   deductibleExpenses: number; // Einnahmen-Ausgaben-Rechnung: alle absetzbaren Ausgaben
+  officeFurniture?: ExpenseTotals['officeFurniture']; // Büromöbel ab 2027 (in deductibleExpenses enthalten)
   pauschalExtras: { ku: number; basis: number }; // Pauschalierung: zusätzlich absetzbare Ausgaben (§ 17 EStG)
   reimbursedTravel: number; // weiterverrechnete Reisekosten (mindern bei Pauschalierung die Basis)
   depreciation: number; // Abschreibung der Anlagen im ganzen Jahr (KZ 9130)
@@ -127,7 +129,7 @@ export function insuredMonths(registrationDate: Date | null, year: number): numb
 
 /** SVS-Fälligkeiten eines Jahres (letzter Tag im Feb/Mai/Aug/Nov), ab der Anmeldung. */
 export function svsDueDates(year: number, registrationDate: Date | null): Date[] {
-  return SVS_2026.quarterlyDueMonths
+  return svsValues(year).quarterlyDueMonths
     .map((m) => new Date(year, m, 0))
     .filter((d) => !registrationDate || d >= DAY(registrationDate));
 }
@@ -161,6 +163,7 @@ function column(
 export function buildSvsTracker(input: TrackerInput) {
   const { today, current } = input;
   const year = today.getFullYear();
+  const values = svsValues(year);
   const todayStart = DAY(today);
   const reg = input.registrationDate;
   const svsYear = reg ? getSVSYear(reg, today) : 1;
@@ -203,7 +206,7 @@ export function buildSvsTracker(input: TrackerInput) {
   const factor = months > 0 ? 12 / months : 1;
   // Einmaliges hochrechnen, wiederkehrende Ausgaben genau zählen (gebucht + was bis Jahresende noch kommt)
   const projectedTotals = projectExpenseTotals(
-    { deductible: current.deductibleExpenses, pauschalExtras: current.pauschalExtras, reimbursedTravel: current.reimbursedTravel },
+    { deductible: current.deductibleExpenses, pauschalExtras: current.pauschalExtras, reimbursedTravel: current.reimbursedTravel, officeFurniture: current.officeFurniture },
     current.recurring,
     factor,
   );
@@ -227,15 +230,15 @@ export function buildSvsTracker(input: TrackerInput) {
   const exemptRequested = input.exempt && input.businessType === 'gewerbetreibend';
   const exemptionLost =
     exemptRequested &&
-    (revenueExpected - expensesExpected - depreciationFull - app > SVS_2026.registrationThreshold || revenueExpected > SVS_2026.exemptionRevenueLimit);
+    (revenueExpected - expensesExpected - depreciationFull - app > values.registrationThreshold || revenueExpected > values.exemptionRevenueLimit);
   const options: SVSOptions = { businessType: input.businessType ?? undefined, exempt: exemptRequested && !exemptionLost };
 
   // ─── Vorläufige SVS (Quartalsvorschreibungen) ───
   const prescription = input.quarterlyPrescription !== null && input.quarterlyPrescription > 0 ? input.quarterlyPrescription : null;
   const previousBasis = prevColumn ? round2(prevColumn.einkuenfte + prevColumn.svs) : undefined;
   const provisionalBasisAnnual = prescription
-    ? basisFromQuarterlyPrescription(prescription)
-    : getVorlaeufigeBeitragsgrundlage(phase, previousBasis);
+    ? basisFromQuarterlyPrescription(prescription, year)
+    : getVorlaeufigeBeitragsgrundlage(phase, previousBasis, year);
   const provisionalReason: 'prescription' | 'minimum' | 'previous' = prescription
     ? 'prescription'
     : phase === 'year4plus' && previousBasis !== undefined
@@ -243,7 +246,7 @@ export function buildSvsTracker(input: TrackerInput) {
       : 'minimum';
   const provisionalBasis = round2((provisionalBasisAnnual * insured) / 12);
   const dueDates = svsDueDates(year, reg);
-  const provisionalOnly = calculateSvsYear({ einkuenfte: 0, provisionalBasis, months: insured, svsYear, options });
+  const provisionalOnly = calculateSvsYear({ year, einkuenfte: 0, provisionalBasis, months: insured, svsYear, options });
   const quarterlyAmount = prescription ?? (dueDates.length ? round2(provisionalOnly.provisional.total / dueDates.length) : 0);
   const quartersDue = dueDates.filter((d) => d < todayStart).length;
   const quartersOpen = dueDates.length - quartersDue;
@@ -257,7 +260,7 @@ export function buildSvsTracker(input: TrackerInput) {
 
   // ─── 1 Jahresrechnung ───
   const fullBase = column(revenueExpected, expensesExpected, depreciationFull, app, svsPaidFull);
-  const incomeTaxFull = calculateAdditionalIncomeTax(fullBase.einkuenfte, otherIncome);
+  const incomeTaxFull = calculateAdditionalIncomeTax(fullBase.einkuenfte, otherIncome, year);
   const averageTaxRate = fullBase.einkuenfte > 0 ? incomeTaxFull / fullBase.einkuenfte : 0;
   // Bis heute: Abschreibung und Arbeitsplatzpauschale anteilig nach Monaten
   const ytdShare = Math.min(months, 12) / 12;
@@ -273,6 +276,7 @@ export function buildSvsTracker(input: TrackerInput) {
 
   // ─── 2 SVS ───
   const svs: SvsYearResult = calculateSvsYear({
+    year,
     einkuenfte: full.einkuenfte,
     provisionalBasis,
     extraPrescribed: extraPaid,
@@ -299,20 +303,22 @@ export function buildSvsTracker(input: TrackerInput) {
   const previous = previousOpen
     ? (() => {
         const col = prevColumn!;
+        // Das Vorjahr wird mit den Werten des Vorjahres abgerechnet
         // Vorläufige Basis des Vorjahres kennt Klaro nur in der Gründungsphase sicher (Mindestbasis)
         const prevMonths = insuredMonths(reg, prevYear);
         const svsResult =
           prevSvsYear <= 3
             ? calculateSvsYear({
+                year: prevYear,
                 einkuenfte: col.einkuenfte,
-                provisionalBasis: SVS_2026.minBasisMonthly * prevMonths,
+                provisionalBasis: svsValues(prevYear).minBasisMonthly * prevMonths,
                 months: prevMonths,
                 svsYear: prevSvsYear,
                 options: { businessType: options.businessType, exempt: prevSettings.exempt && input.businessType === 'gewerbetreibend' },
               })
             : null;
         // Wer Vorauszahlungen zahlt, hat die Vorjahressteuer meist schon großteils vorausbezahlt
-        const tax = prepaymentQuarterly > 0 ? null : calculateAdditionalIncomeTax(col.einkuenfte, prevSettings.otherIncome ?? 0);
+        const tax = prepaymentQuarterly > 0 ? null : calculateAdditionalIncomeTax(col.einkuenfte, prevSettings.otherIncome ?? 0, prevYear);
         return { year: prevYear, column: col, svs: svsResult, incomeTax: tax };
       })()
     : null;
@@ -503,6 +509,10 @@ export function buildSvsTracker(input: TrackerInput) {
 
   // Im Folgejahr gibt es immer vier Fälligkeiten (ohne Anmeldedatum wird nichts gefiltert)
   const nextDue = dueDates.find((d) => d >= todayStart) ?? svsDueDates(year + 1, null)[0]!;
+  // Liegt sie im Folgejahr, gelten dessen Werte (z. B. Unfallversicherung) – außer die Vorschreibung ist bekannt
+  const nextDueAmount =
+    prescription ??
+    (nextDue.getFullYear() === year ? quarterlyAmount : round2(calculateSVSContributions(provisionalBasisAnnual, { ...options, year: year + 1 }).total / 4));
 
   return {
     year,
@@ -528,6 +538,7 @@ export function buildSvsTracker(input: TrackerInput) {
       unrecorded: svsUnrecorded,
       extraPaid,
       nextDue,
+      nextDueAmount,
     },
     incomeTax,
     previous,

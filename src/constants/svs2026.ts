@@ -1,7 +1,26 @@
 // SVS-Werte 2026 (GSVG/FSVG)
-// WICHTIG: Diese Datei jedes Jahr updaten. Nie SVS-Werte hardcoden!
+// WICHTIG: Pro Jahr eine eigene Datei (svs2027.ts, …), abrufbar über svsValues(jahr) in yearValues.ts. Nie SVS-Werte hardcoden!
 // Quellen: svs.at „Beiträge 2026“, sozialversicherung.gv.at „Werte 2026“
-export const SVS_2026 = {
+export interface SvsValues {
+  year: number;
+  registrationThreshold: number;
+  incomeTaxThreshold: number;
+  minBasisMonthly: number;
+  maxBasisMonthly: number;
+  rates: { health: number; pension: number; provision: number };
+  accidentFixed: number;
+  quarterlyDueMonths: readonly number[];
+  dueReminderDays: number;
+  kleinunternehmerThreshold: number;
+  kleinunternehmerWarningThreshold: number;
+  kleinunternehmerToleranceLimit: number;
+  exemptionRevenueLimit: number;
+  reserveRate: number;
+  reserveFixed: number;
+  nachzahlungCriticalAmount: number;
+}
+
+export const SVS_2026: SvsValues = {
   year: 2026,
 
   // Versicherungsgrenzen
@@ -41,6 +60,4 @@ export const SVS_2026 = {
 
   // Nachzahlung ab diesem Betrag als „kritisch“ markieren
   nachzahlungCriticalAmount: 5000,
-} as const;
-
-export type SVSConstants = typeof SVS_2026;
+};

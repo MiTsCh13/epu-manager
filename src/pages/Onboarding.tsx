@@ -9,6 +9,7 @@ import { toProfilePatch } from '@/lib/profileSettings';
 import { DEFAULT_NUMBER_FORMAT, formatInvoiceNumber } from '@/lib/invoiceNumbers';
 import { toISODate } from '@/lib/invoices';
 import { formatEuro, parseDecimal } from '@/lib/money';
+import { taxValues } from '@/constants/yearValues';
 import { calculateArbeitsplatzpauschale, otherIncomeAmount } from '@/lib/profit';
 import { KlaroLogo } from '@/components/auth/AuthLayout';
 import { StepIndicator } from '@/components/onboarding/StepIndicator';
@@ -190,10 +191,10 @@ function Welcome({ data }: { data: OnboardingData }) {
         : (data.pausch_type ? PAUSCH_LABELS[data.pausch_type] : 'Pauschalierung') +
           (data.pausch_type === 'ku' ? (data.industry_code === 'trade' ? ' (anderer Betrieb, 45 %)' : ' (Dienstleistungsbetrieb, 20 %)') : ''),
     ],
-    [
-      'Arbeitsplatzpauschale',
-      app.amount > 0 ? `${formatEuro(app.amount, true)} für ${year}` : 'keine (Arbeitsraum außer Haus)',
-    ],
+    // Ab 2027 abgeschafft – dann keine Zeile
+    ...(taxValues(year).arbeitsplatzpauschale
+      ? [['Arbeitsplatzpauschale', app.amount > 0 ? `${formatEuro(app.amount, true)} für ${year}` : 'keine (Arbeitsraum außer Haus)'] as [string, string]]
+      : []),
     [
       'Andere Einkünfte',
       data.other_income_kind === 'employment' || data.other_income_kind === 'pension'

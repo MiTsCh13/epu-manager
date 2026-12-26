@@ -215,15 +215,15 @@ describe('Summen je Gewinnermittlungsart', () => {
   ];
 
   it('EÜR: alles; KU-Pauschalierung: Öffi + weiterverrechnete Reise; Basis zusätzlich Waren und Fremdleistungen', () => {
-    const t = expenseTotals(rows);
+    const t = expenseTotals(rows, 2026);
     expect(t.deductible).toBe(2500);
     expect(t.pauschalExtras).toEqual({ ku: 700, basis: 2100 });
     expect(t.reimbursedTravel).toBe(200);
     // Ohne gespeicherten absetzbaren Betrag: nach den Regeln berechnen (Geschäftsessen 50 %)
-    expect(expenseTotals([{ category_label: 'Geschäftsessen (50 %)', amount: 80, deductible_amount: null, is_bewirtung: true, reimbursed: false }]).deductible).toBe(40);
-    expect(expenseTotals([]).deductible).toBe(0);
+    expect(expenseTotals([{ category_label: 'Geschäftsessen (50 %)', amount: 80, deductible_amount: null, is_bewirtung: true, reimbursed: false }], 2026).deductible).toBe(40);
+    expect(expenseTotals([], 2026).deductible).toBe(0);
     // „weiterverrechnet“ zählt nur bei Reisekosten
-    expect(expenseTotals([row('Büro & Software', 50, true)]).reimbursedTravel).toBe(0);
+    expect(expenseTotals([row('Büro & Software', 50, true)], 2026).reimbursedTravel).toBe(0);
     expect(pauschalExtrasFor(t, 'ku')).toBe(700);
     expect(pauschalExtrasFor(t, 'basis_6')).toBe(2100);
   });

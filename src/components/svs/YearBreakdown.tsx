@@ -91,7 +91,7 @@ export function YearBreakdown({ model }: { model: SvsTrackerModel }) {
           {
             key: 'arbeitsplatzpauschale' as const,
             op: '−' as const,
-            label: <Term k="arbeitsplatzpauschale" />,
+            label: <Term k="arbeitsplatzpauschale" year={year} />,
             sub: isYtd ? 'anteilig bis heute' : 'fixer Betrag fürs Arbeiten zu Hause',
             info: 'Ein fixer Betrag, den Klaro automatisch abzieht. Du brauchst dafür keine Belege.',
             from: afterApp,

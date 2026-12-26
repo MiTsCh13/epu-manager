@@ -1,21 +1,20 @@
 // Österreichische Einkommensteuer- und Umsatzsteuer-Logik
 import {
-  INCOME_TAX_BRACKETS_2026,
   KLEINBETRAGSRECHNUNG_LIMIT,
   RECIPIENT_UID_REQUIRED_ABOVE,
   VAT_RATES,
 } from '@/constants/tax2026';
-import { SVS_2026 } from '@/constants/svs2026';
+import { svsValues, taxValues } from '@/constants/yearValues';
 import type { LineItem, VatRate } from '@/types';
 import { round2 } from './money';
 
 // ─── Einkommensteuer ────────────────────────────────────────
 
-/** Einkommensteuer nach Tarif 2026 (§ 33 EStG) auf das zu versteuernde Einkommen. */
-export function calculateIncomeTax(taxableIncome: number): number {
+/** Einkommensteuer nach dem Tarif des Jahres (§ 33 EStG) auf das zu versteuernde Einkommen. */
+export function calculateIncomeTax(taxableIncome: number, year: number): number {
   let tax = 0;
   let lower = 0;
-  for (const { upTo, rate } of INCOME_TAX_BRACKETS_2026) {
+  for (const { upTo, rate } of taxValues(year).incomeTaxBrackets) {
     if (taxableIncome <= lower) break;
     tax += (Math.min(taxableIncome, upTo) - lower) * rate;
     lower = upTo;
@@ -27,9 +26,9 @@ export function calculateIncomeTax(taxableIncome: number): number {
  * Einkommensteuer, die durch die Selbstständigkeit dazukommt: Steuer auf alles minus Steuer auf die anderen
  * Einkünfte allein (Gehalt/Pension sind über die Lohnsteuer schon versteuert). Vereinfacht, ohne Absetzbeträge.
  */
-export function calculateAdditionalIncomeTax(taxableIncome: number, otherIncome: number): number {
+export function calculateAdditionalIncomeTax(taxableIncome: number, otherIncome: number, year: number): number {
   const other = Math.max(otherIncome, 0);
-  return round2(Math.max(0, calculateIncomeTax(taxableIncome + other) - calculateIncomeTax(other)));
+  return round2(Math.max(0, calculateIncomeTax(taxableIncome + other, year) - calculateIncomeTax(other, year)));
 }
 
 // ─── Umsatzsteuer ───────────────────────────────────────────
@@ -65,10 +64,11 @@ export function calculateInvoiceTotals(params: {
 
 export type KleinunternehmerStatus = 'ok' | 'approaching' | 'tolerance' | 'exceeded';
 
-export function getKleinunternehmerStatus(annualRevenue: number): KleinunternehmerStatus {
-  if (annualRevenue > SVS_2026.kleinunternehmerToleranceLimit) return 'exceeded';
-  if (annualRevenue > SVS_2026.kleinunternehmerThreshold) return 'tolerance';
-  if (annualRevenue > SVS_2026.kleinunternehmerWarningThreshold) return 'approaching';
+export function getKleinunternehmerStatus(annualRevenue: number, year: number): KleinunternehmerStatus {
+  const values = svsValues(year);
+  if (annualRevenue > values.kleinunternehmerToleranceLimit) return 'exceeded';
+  if (annualRevenue > values.kleinunternehmerThreshold) return 'tolerance';
+  if (annualRevenue > values.kleinunternehmerWarningThreshold) return 'approaching';
   return 'ok';
 }
 

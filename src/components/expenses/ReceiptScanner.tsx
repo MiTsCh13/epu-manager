@@ -73,7 +73,7 @@ export function useReceiptScanner({
     setPhase({ step: 'reading', file });
     const today = toISODate(new Date());
     // Auslesen mit den Einstellungen von heuer; vorbefüllt wird nach dem Jahr des Belegs (siehe unten)
-    const ctx = categoryContextFor(profileFor(yearOfDate(today)));
+    const ctx = categoryContextFor(profileFor(yearOfDate(today)), yearOfDate(today));
     const [response, history] = await Promise.all([scanReceipt(file, ctx, today), loadHistory()]);
     if (id !== runId.current || !mounted.current) return;
 
@@ -95,8 +95,9 @@ export function useReceiptScanner({
     }
     close();
     // Kleinunternehmer-Status und Gewinnermittlung im Jahr des Belegs – ein alter Beleg kann aus einem Jahr mit Vorsteuer stammen
-    const atDate = profileFor(yearOfDate(result.date && result.date <= today ? result.date : today));
-    const prefill = buildPrefill(result, { ctx: categoryContextFor(atDate), isKU: atDate?.is_kleinunternehmer ?? true, today, history });
+    const receiptYear = yearOfDate(result.date && result.date <= today ? result.date : today);
+    const atDate = profileFor(receiptYear);
+    const prefill = buildPrefill(result, { ctx: categoryContextFor(atDate, receiptYear), isKU: atDate?.is_kleinunternehmer ?? true, today, history });
     onExpense({ file, prefill });
   }
 

@@ -49,7 +49,7 @@ export function useYearFigures(year: number) {
         amount: Number(e.amount),
         deductible_amount: e.deductible_amount === null ? null : Number(e.deductible_amount),
       }));
-      const totals = expenseTotals(rows);
+      const totals = expenseTotals(rows, y);
       // Serien nur fürs laufende Jahr – das Vorjahr ist abgeschlossen
       const recurring =
         y === year
@@ -65,6 +65,7 @@ export function useYearFigures(year: number) {
         ),
         revenueGross: round2(invoices.reduce((s, i) => s + Number(i.total), 0) + incomes.reduce((s, i) => s + Number(i.amount), 0)),
         deductibleExpenses: totals.deductible,
+        officeFurniture: totals.officeFurniture,
         pauschalExtras: totals.pauschalExtras,
         reimbursedTravel: totals.reimbursedTravel,
         depreciation: sumDepreciation(

@@ -1,6 +1,13 @@
 // Fachbegriffe in einfacher Sprache – für Tooltips (<Term>) im gesamten UI.
 import { formatEuro } from '@/lib/money';
-import { SVS_2026 } from './svs2026';
+import { BUEROMOEBEL_LIMIT } from './tax2026';
+import { svsValues, taxValues } from './yearValues';
+
+/** Texte mit Werten, die sich jährlich ändern, sind Funktionen des Jahres. */
+interface GlossaryEntry {
+  term: string;
+  text: string | ((year: number) => string);
+}
 
 export const GLOSSARY = {
   svs: {
@@ -45,7 +52,7 @@ export const GLOSSARY = {
   },
   neueSelbstaendige: {
     term: 'Neue Selbstständige',
-    text: `Du arbeitest selbstständig ohne Gewerbe (z. B. Vortragende, Psychotherapeut:innen, Journalist:innen, Künstler:innen). Bei der SVS bist du erst ab ${formatEuro(SVS_2026.registrationThreshold)} Einkünften im Jahr versichert.`,
+    text: (year) => `Du arbeitest selbstständig ohne Gewerbe (z. B. Vortragende, Psychotherapeut:innen, Journalist:innen, Künstler:innen). Bei der SVS bist du erst ab ${formatEuro(svsValues(year).registrationThreshold)} Einkünften im Jahr versichert.`,
   },
   iban: {
     term: 'IBAN',
@@ -61,11 +68,11 @@ export const GLOSSARY = {
   },
   berechnungsbasis: {
     term: 'Berechnungsbasis',
-    text: `Der Betrag, von dem die SVS deine Beiträge berechnet: deine Einkünfte laut Steuerbescheid plus die Pensions- und Krankenversicherungsbeiträge, die du im Jahr vorgeschrieben bekommen hast. Mindestens ${formatEuro(SVS_2026.minBasisMonthly * 12, true)}, höchstens ${formatEuro(SVS_2026.maxBasisMonthly * 12, true)} im Jahr.`,
+    text: (year) => `Der Betrag, von dem die SVS deine Beiträge berechnet: deine Einkünfte laut Steuerbescheid plus die Pensions- und Krankenversicherungsbeiträge, die du im Jahr vorgeschrieben bekommen hast. Mindestens ${formatEuro(svsValues(year).minBasisMonthly * 12, true)}, höchstens ${formatEuro(svsValues(year).maxBasisMonthly * 12, true)} im Jahr.`,
   },
   kleinstunternehmer: {
     term: 'Ausnahme von der Pflichtversicherung',
-    text: `Kleinstunternehmerregelung für Gewerbetreibende: Liegt dein Umsatz unter ${formatEuro(SVS_2026.exemptionRevenueLimit, true)} und dein Gewinn unter ${formatEuro(SVS_2026.registrationThreshold)} im Jahr, kannst du dich auf Antrag bei der SVS von Kranken- und Pensionsversicherung befreien lassen. Die Unfallversicherung zahlst du weiter. Überschreitest du eine Grenze, wirst du rückwirkend pflichtversichert.`,
+    text: (year) => `Kleinstunternehmerregelung für Gewerbetreibende: Liegt dein Umsatz unter ${formatEuro(svsValues(year).exemptionRevenueLimit, true)} und dein Gewinn unter ${formatEuro(svsValues(year).registrationThreshold)} im Jahr, kannst du dich auf Antrag bei der SVS von Kranken- und Pensionsversicherung befreien lassen. Die Unfallversicherung zahlst du weiter. Überschreitest du eine Grenze, wirst du rückwirkend pflichtversichert.`,
   },
   einkuenfte: {
     term: 'Einkünfte',
@@ -85,7 +92,12 @@ export const GLOSSARY = {
   },
   arbeitsplatzpauschale: {
     term: 'Arbeitsplatzpauschale',
-    text: 'Ein fixer Betrag, den du absetzen kannst, wenn du von zu Hause arbeitest: 1.200 € im Jahr. Hast du daneben ein Gehalt über 13.539 € aus einem Job außer Haus, sind es 300 €. Du brauchst keine Belege, Klaro zieht ihn automatisch ab – auch bei Pauschalierung.',
+    text: (year) => {
+      const app = taxValues(year).arbeitsplatzpauschale;
+      return app
+        ? `Ein fixer Betrag, den du absetzen kannst, wenn du von zu Hause arbeitest: ${formatEuro(app.gross, true)} im Jahr. Hast du daneben ein Gehalt über ${formatEuro(app.otherIncomeLimit, true)} aus einem Job außer Haus, sind es ${formatEuro(app.klein, true)}. Du brauchst keine Belege, Klaro zieht ihn automatisch ab – auch bei Pauschalierung.${taxValues(year + 1).arbeitsplatzpauschale ? '' : ` ${year} gibt es ihn zum letzten Mal.`}`
+        : `Ein fixer Betrag fürs Arbeiten zu Hause. Den gab es bis 2026, ab 2027 ist er abgeschafft. Ergonomische Büromöbel (z. B. Schreibtisch, Drehstuhl) kannst du weiter absetzen: höchstens ${formatEuro(BUEROMOEBEL_LIMIT, true)} im Jahr und nur bei Einnahmen-Ausgaben-Rechnung.`;
+    },
   },
   kilometergeld: {
     term: 'Kilometergeld',
@@ -93,7 +105,8 @@ export const GLOSSARY = {
   },
   gesamtAbsetzbar: {
     term: 'Gesamt absetzbar',
-    text: 'Alles, was deinen Gewinn senkt: deine Ausgaben (bzw. bei Pauschalierung der Pauschalsatz plus was zusätzlich zählt), die Abschreibung von Geräten, deine SVS-Beiträge und die Arbeitsplatzpauschale.',
+    text: (year) =>
+      `Alles, was deinen Gewinn senkt: deine Ausgaben (bzw. bei Pauschalierung der Pauschalsatz plus was zusätzlich zählt), die Abschreibung von Geräten${taxValues(year).arbeitsplatzpauschale ? ', deine SVS-Beiträge und die Arbeitsplatzpauschale' : ' und deine SVS-Beiträge'}.`,
   },
   abschreibung: {
     term: 'Abschreibung',
@@ -103,6 +116,12 @@ export const GLOSSARY = {
     term: 'Vorschreibung',
     text: 'Die Rechnung der SVS, die du jedes Quartal bekommst (Ende Februar, Mai, August, November). Sie basiert zunächst auf einer Schätzung – daher die spätere Nachbemessung.',
   },
-} as const;
+} satisfies Record<string, GlossaryEntry>;
 
 export type GlossaryKey = keyof typeof GLOSSARY;
+
+/** Erklärung mit den Werten des Jahres. */
+export function glossaryText(key: GlossaryKey, year: number): string {
+  const { text }: GlossaryEntry = GLOSSARY[key];
+  return typeof text === 'function' ? text(year) : text;
+}

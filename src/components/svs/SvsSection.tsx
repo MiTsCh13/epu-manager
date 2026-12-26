@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Lightbulb } from 'lucide-react';
 import { useProfilePatch } from '@/hooks/useProfilePatch';
-import { SVS_2026 } from '@/constants/svs2026';
+import { svsValues } from '@/constants/yearValues';
 import { formatEuro } from '@/lib/money';
 import type { SvsTrackerModel } from '@/lib/svsTracker';
 import { InfoTip, Term } from '@/components/ui/Tooltip';
@@ -10,11 +10,14 @@ import { AmountForm, Money, StepCard, SumLine } from './parts';
 /** Ab dieser Nachzahlung lohnt der Tipp, die vorläufige Basis erhöhen zu lassen. */
 const TIP_FROM = 300;
 
+const percent = (rate: number) => `${(rate * 100).toLocaleString('de-AT', { maximumFractionDigits: 2 })} %`;
+
 /** 2 · SVS: Berechnungsbasis → endgültig − vorläufig = Nachzahlung bzw. Gutschrift. */
 export function SvsSection({ model }: { model: SvsTrackerModel }) {
   const patch = useProfilePatch();
   const [editing, setEditing] = useState(false);
   const { svs, year, full } = model;
+  const values = svsValues(year);
   const quarters = svs.quartersDue + svs.quartersOpen;
   const diff = svs.difference;
 
@@ -49,7 +52,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
     return (
       <StepCard step={2} eyebrow="SVS-Beiträge" title={`Was die SVS für ${year} verlangt`}>
         <p className="text-sm text-slate-700">
-          Du bist von der Pflichtversicherung ausgenommen (<Term k="kleinstunternehmer" />). Du zahlst nur die
+          Du bist von der Pflichtversicherung ausgenommen (<Term k="kleinstunternehmer" year={year} />). Du zahlst nur die
           Unfallversicherung: <strong className="tabular-nums">{formatEuro(svs.final.total, true)}</strong> im Jahr. Eine Nachzahlung gibt es
           nicht, solange du unter den Grenzen bleibst.
         </p>
@@ -61,14 +64,14 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
     <>
       Was die SVS nach deinem Steuerbescheid endgültig für {year} festlegt: <strong>{formatEuro(svs.final.total)}</strong>
       <br />
-      Pensionsversicherung 18,5 % von {formatEuro(svs.basis, true)}: {formatEuro(svs.final.pv)}
+      Pensionsversicherung {percent(values.rates.pension)} von {formatEuro(svs.basis, true)}: {formatEuro(svs.final.pv)}
       <br />
-      Krankenversicherung 6,8 %: {formatEuro(svs.final.kv)}
+      Krankenversicherung {percent(values.rates.health)}: {formatEuro(svs.final.kv)}
       {svs.kvFixed
         ? ' (als Gewerbetreibende:r bleibt es in Jahr 1 und 2 beim Mindestbeitrag)'
         : model.svsYear <= 2 && ' (als Neue:r Selbstständige:r wird sie schon ab dem 1. Jahr nachberechnet)'}
       <br />
-      Selbständigenvorsorge 1,53 %: {formatEuro(svs.final.sv)} (wird nie nachverrechnet)
+      Selbständigenvorsorge {percent(values.rates.provision)}: {formatEuro(svs.final.sv)} (wird nie nachverrechnet)
       <br />
       Unfallversicherung: {formatEuro(svs.final.uv)}
     </>
@@ -101,7 +104,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         <span className="self-center text-center font-semibold text-slate-400" aria-hidden="true">=</span>
         <div className="rounded-xl bg-primary-50 p-3 ring-1 ring-primary-100">
           <p className="text-xs text-primary-900">
-            <Term k="berechnungsbasis">Berechnungsbasis für die SVS</Term>
+            <Term k="berechnungsbasis" year={year}>Berechnungsbasis für die SVS</Term>
           </p>
           <p className="text-lg font-semibold tabular-nums text-primary-800" data-testid="svs-basis">
             {formatEuro(svs.notInsured ? svs.basisRaw : svs.basis, true)}
@@ -143,7 +146,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             <strong>Unter der Versicherungsgrenze.</strong> Als Neue:r Selbstständige:r bist du erst ab{' '}
-            {formatEuro(SVS_2026.registrationThreshold)} Berechnungsbasis im Jahr versichert. Bereits bezahlte Beiträge bekommst du zurück.
+            {formatEuro(values.registrationThreshold)} Berechnungsbasis im Jahr versichert. Bereits bezahlte Beiträge bekommst du zurück.
           </span>
         </p>
       ) : diff >= 1 ? (
