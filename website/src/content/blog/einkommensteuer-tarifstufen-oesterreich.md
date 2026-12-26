@@ -3,6 +3,10 @@ title: 'Einkommensteuer 2026: Tarifstufen in Österreich einfach erklärt'
 description: 'Wie die Steuerstufen 2026 funktionieren, warum nur der Teil über der Grenze höher besteuert wird und was du bei 40.000 Euro Einkommen wirklich zahlst.'
 date: 2026-12-13
 checked: 'Dezember 2026'
+related:
+  - gewinnfreibetrag-grundfreibetrag
+  - wie-viel-zuruecklegen-steuer-svs
+  - steuer-fristen-selbststaendige
 ---
 
 In Österreich zahlst du auf die ersten **13.539 Euro** deines Einkommens im Jahr **keine Einkommensteuer**. Was darüber liegt, wird stufenweise mit 20 %, 30 %, 40 %, 48 %, 50 % und ganz oben 55 % besteuert – aber **immer nur der Teil, der in die jeweilige Stufe fällt**. Deshalb zahlst du insgesamt viel weniger, als der höchste Prozentsatz vermuten lässt.
@@ -66,7 +70,7 @@ Weil immer nur der Teil über der Grenze höher besteuert wird, kann eine Gehalt
 
 **Beispiel:** Dein Einkommen steigt von 36.458 Euro um 100 Euro auf 36.558 Euro. Damit rutschst du in die 40-%-Stufe. Auf die zusätzlichen 100 Euro zahlst du 40 Euro Steuer – **die restlichen 60 Euro bleiben dir**. An der Steuer auf die ersten 36.458 Euro (6.030,40 Euro) ändert sich nichts.
 
-Ein Auftrag lohnt sich also steuerlich immer. Du solltest nur wissen, wie viel vom **zusätzlichen** Euro bleibt – und dafür ist der Grenzsteuersatz die richtige Zahl.
+Ein Auftrag lohnt sich also steuerlich immer. Du solltest nur wissen, wie viel vom **zusätzlichen** Euro bleibt – und dafür ist der Grenzsteuersatz die richtige Zahl. Was du insgesamt beiseitelegen solltest, zeigt der Beitrag [Wie viel für Steuer und SVS zurücklegen?](/blog/wie-viel-zuruecklegen-steuer-svs)
 
 ## Was heißt hier eigentlich „Einkommen“?
 
@@ -74,7 +78,7 @@ Der Tarif wird nicht auf deinen Umsatz angewendet, sondern auf dein **Einkommen*
 
 1. **Umsatz** (alles, was deine Kund:innen zahlen, ohne Umsatzsteuer)
 2. minus **Betriebsausgaben** (z. B. Laptop, Software, Fahrten) und deine **SVS-Beiträge**
-3. minus **Freibeträge**, etwa der Gewinnfreibetrag
+3. minus **Freibeträge**, etwa der [Gewinnfreibetrag](/blog/gewinnfreibetrag-grundfreibetrag)
 4. plus **andere Einkünfte**, zum Beispiel ein Gehalt aus einem Angestelltenjob
 
 Hast du neben der Selbstständigkeit einen Job, werden beide Einkommen zusammengezählt. Das Gehalt füllt dann schon die unteren Stufen – dein Gewinn aus der Selbstständigkeit landet dadurch gleich in einer höheren Stufe.

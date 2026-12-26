@@ -2,9 +2,10 @@
 // Die App selbst liegt im Hauptprojekt und läuft unter app.alles-klaro.at.
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { SITE_URL } from './src/consts.ts';
 
 export default defineConfig({
-  site: 'https://www.alles-klaro.at',
+  site: SITE_URL,
   trailingSlash: 'never',
   build: { format: 'file' },
   integrations: [sitemap()],

@@ -3,6 +3,10 @@ title: 'Kleinunternehmerregelung 2026: die 55.000-Euro-Grenze einfach erklärt'
 description: 'Bis zu welchem Umsatz du keine Umsatzsteuer verrechnen musst, was die 10-%-Toleranz bedeutet und was passiert, wenn du die Grenze mitten im Jahr überschreitest.'
 date: 2026-11-22
 checked: 'November 2026'
+related:
+  - steuer-fristen-selbststaendige
+  - wie-viel-zuruecklegen-steuer-svs
+  - einkommensteuer-tarifstufen-oesterreich
 ---
 
 Als Kleinunternehmer:in verrechnest du **keine Umsatzsteuer** auf deinen Rechnungen. Das macht deine Angebote für Privatkund:innen günstiger und erspart dir die Umsatzsteuer-Voranmeldung (die regelmäßige Meldung der Umsatzsteuer ans Finanzamt). Dafür darfst du dir auch keine Vorsteuer zurückholen – also nicht die Umsatzsteuer, die du selbst beim Einkauf bezahlt hast.
@@ -12,7 +16,7 @@ Als Kleinunternehmer:in verrechnest du **keine Umsatzsteuer** auf deinen Rechnun
 Die Kleinunternehmerregelung gilt, solange dein Umsatz **55.000 Euro netto pro Kalenderjahr** nicht überschreitet (bis Ende 2024 waren es 35.000 Euro). Wichtig dabei:
 
 - Die Grenze darf **weder im laufenden noch im vorangegangenen Jahr** überschritten worden sein.
-- Gezählt werden deine Umsätze (netto) – nicht dein Gewinn.
+- Gezählt werden deine Umsätze (netto) – nicht dein Gewinn. Der Gewinn zählt erst bei der Frage, [wie viel du für Steuer und SVS zurücklegen solltest](/blog/wie-viel-zuruecklegen-steuer-svs).
 - Die Regelung gilt automatisch. Wer trotzdem Umsatzsteuer verrechnen will (z. B. weil viel Vorsteuer anfällt), kann darauf verzichten – ist dann aber fünf Jahre daran gebunden.
 
 ## Die 10-%-Toleranz
@@ -21,7 +25,7 @@ Die Kleinunternehmerregelung gilt, solange dein Umsatz **55.000 Euro netto pro K
 
 ## Was passiert bei mehr als 10 % mitten im Jahr?
 
-Überschreitest du die Grenze um **mehr als 10 %**, endet die Befreiung **sofort**: ab genau dem Umsatz, mit dem die Grenze überschritten wird. Für diese und alle folgenden Rechnungen musst du Umsatzsteuer ausweisen.
+Überschreitest du die Grenze um **mehr als 10 %**, endet die Befreiung **sofort**: ab genau dem Umsatz, mit dem die Grenze überschritten wird. Für diese und alle folgenden Rechnungen musst du Umsatzsteuer ausweisen. Wann du sie dann melden und zahlen musst, steht im [Kalender mit den Steuer-Fristen](/blog/steuer-fristen-selbststaendige).
 
 > **Beispiel:** Du hast bis Ende Oktober 54.800 Euro umgesetzt. Am 1. November stellst du eine Rechnung über 7.000 Euro. Damit kommst du auf 61.800 Euro – das sind mehr als 60.500 Euro. Schon diese Rechnung über 7.000 Euro ist umsatzsteuerpflichtig.
 

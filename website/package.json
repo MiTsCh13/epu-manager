@@ -9,7 +9,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",
+    "@resvg/resvg-js": "2.6.2",
     "@vercel/analytics": "2.0.1",
-    "astro": "7.4.7"
+    "astro": "7.4.7",
+    "satori": "0.67.1"
   }
 }

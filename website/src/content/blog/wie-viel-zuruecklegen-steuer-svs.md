@@ -3,6 +3,10 @@ title: 'Wie viel soll ich für Steuer und SVS zurücklegen? (2026)'
 description: 'Wie viel Selbstständige in Österreich für SVS und Einkommensteuer zurücklegen sollten: Faustregel, Rechenbeispiele für 2026 und Tipps fürs Rücklagenkonto.'
 date: 2026-12-06
 checked: 'Dezember 2026'
+related:
+  - svs-nachzahlung-erklaert
+  - einkommensteuer-tarifstufen-oesterreich
+  - gewinnfreibetrag-grundfreibetrag
 ---
 
 Eine fixe Prozentzahl, die für alle passt, gibt es nicht. Als grobe Faustregel gilt: Für die **SVS** fällt gut **ein Viertel deines Gewinns** an, für die **Einkommensteuer** je nach Gewinn **nichts bis deutlich mehr**. Wer im Jahr 20.000 Euro Gewinn macht, sollte rund 28 % davon zur Seite legen – bei 60.000 Euro Gewinn eher knapp 40 %.
@@ -40,7 +44,7 @@ Zwei Grenzen gibt es:
 
 ## Die Einkommensteuer: wächst mit dem Gewinn
 
-Bei der Einkommensteuer ist es anders. Österreich hat einen **Stufentarif**: Je höher dein Einkommen, desto höher der Steuersatz – aber nur für den Teil, der in der jeweiligen Stufe liegt. Die Stufen 2026:
+Bei der Einkommensteuer ist es anders. Österreich hat einen **Stufentarif**: Je höher dein Einkommen, desto höher der Steuersatz – aber nur für den Teil, der in der jeweiligen Stufe liegt. Genauer erklären wir das im Beitrag zu den [Tarifstufen der Einkommensteuer](/blog/einkommensteuer-tarifstufen-oesterreich). Die Stufen 2026:
 
 | Einkommen im Jahr | Steuersatz für diesen Teil |
 |---|---|

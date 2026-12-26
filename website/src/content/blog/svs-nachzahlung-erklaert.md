@@ -3,6 +3,10 @@ title: 'SVS-Nachzahlung: Warum sie kommt und wie du sie nicht fürchten musst'
 description: 'Warum Selbstständige in Österreich oft Jahre später SVS-Beiträge nachzahlen, wie die Berechnung funktioniert und wie du rechtzeitig vorsorgst.'
 date: 2026-11-21
 checked: 'November 2026'
+related:
+  - wie-viel-zuruecklegen-steuer-svs
+  - gewinnfreibetrag-grundfreibetrag
+  - steuer-fristen-selbststaendige
 ---
 
 Viele Selbstständige erleben es nach ein paar Jahren: Die Sozialversicherung der Selbständigen (SVS) schickt eine **Nachzahlung über mehrere Tausend Euro**. Das ist kein Fehler – es liegt daran, wie die Beiträge berechnet werden.
@@ -14,7 +18,7 @@ Die SVS kennt dein Einkommen erst, wenn dein **Einkommensteuerbescheid** für da
 1. **Vorläufige Beiträge:** Während des Jahres zahlst du Beiträge auf Basis einer *vorläufigen* Beitragsgrundlage.
    - **In den ersten drei Jahren** ist das in der Regel die **Mindestbeitragsgrundlage** – also ein niedriger Wert, ganz egal, wie viel du tatsächlich verdienst.
    - **Ab dem vierten Jahr** nimmt die SVS deine Einkünfte von vor drei Jahren als Basis.
-2. **Endgültige Beiträge:** Sobald dein Einkommensteuerbescheid des Jahres bei der SVS ist, rechnet sie mit deinen tatsächlichen Einkünften nach.
+2. **Endgültige Beiträge:** Sobald dein Einkommensteuerbescheid des Jahres bei der SVS ist, rechnet sie mit deinen tatsächlichen Einkünften nach. Der [Grundfreibetrag](/blog/gewinnfreibetrag-grundfreibetrag) ist davon schon abgezogen.
 
 ## Woher die Nachzahlung kommt
 
@@ -28,9 +32,9 @@ Nachzahlungen werden in der Regel auf mehrere Quartale verteilt vorgeschrieben. 
 
 ## So sorgst du vor
 
-- **Leg regelmäßig zurück:** Als grobe Richtschnur fällt für Pensions- und Krankenversicherung zusammen rund ein Viertel deines Gewinns *vor* Abzug der SVS-Beiträge an – abzüglich dessen, was du schon vorläufig bezahlt hast.
+- **Leg regelmäßig zurück:** Als grobe Richtschnur fällt für Pensions- und Krankenversicherung zusammen rund ein Viertel deines Gewinns *vor* Abzug der SVS-Beiträge an – abzüglich dessen, was du schon vorläufig bezahlt hast. Rechenbeispiele findest du im Beitrag [Wie viel für Steuer und SVS zurücklegen?](/blog/wie-viel-zuruecklegen-steuer-svs)
 - **Melde höhere Einkünfte freiwillig:** Du kannst bei der SVS beantragen, die vorläufige Beitragsgrundlage zu erhöhen. Dann zahlst du laufend mehr und später weniger nach.
-- **Denk an die Einkommensteuer:** SVS-Beiträge mindern zwar deinen Gewinn – die Einkommensteuer kommt aber zusätzlich.
+- **Denk an die Einkommensteuer:** SVS-Beiträge mindern zwar deinen Gewinn – die Einkommensteuer kommt aber zusätzlich. Wie hoch sie ist, zeigen die [Tarifstufen der Einkommensteuer](/blog/einkommensteuer-tarifstufen-oesterreich).
 
 ## So hilft dir Klaro
 

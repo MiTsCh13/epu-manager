@@ -3,6 +3,10 @@ title: 'Gewinnfreibetrag 2026: Der Grundfreibetrag einfach erklärt'
 description: 'Mit dem Grundfreibetrag sind 15 % deines Gewinns bis 33.000 Euro steuerfrei – automatisch. Was er bringt und wann der investitionsbedingte Teil dazukommt.'
 date: 2026-12-20
 checked: 'Dezember 2026'
+related:
+  - einkommensteuer-tarifstufen-oesterreich
+  - wie-viel-zuruecklegen-steuer-svs
+  - svs-nachzahlung-erklaert
 ---
 
 Als Selbstständige:r musst du nicht deinen ganzen Gewinn versteuern. Der **Grundfreibetrag** macht **15 % deines Gewinns** steuerfrei – berücksichtigt wird dabei ein Gewinn bis **33.000 Euro**, also höchstens **4.950 Euro** im Jahr. Du musst dafür nichts kaufen und nichts beantragen: Das Finanzamt zieht ihn automatisch ab.

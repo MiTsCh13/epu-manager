@@ -1,23 +1,64 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { REGISTER_URL } from '../../consts';
+import { AUTHOR_PATH, OPERATOR, REGISTER_URL } from '../../consts';
+import { formatDate, isoDate } from '../../lib/dates';
+import { abs, organization, person } from '../../lib/schema';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return posts.map((post) => {
+    const chosen = post.data.related.map(({ id }) => {
+      const found = posts.find((p) => p.id === id && p.id !== post.id);
+      if (!found) throw new Error(`${post.id}: „related“ verweist auf „${id}“ – diesen Beitrag gibt es nicht.`);
+      return found;
+    });
+    const newest = posts.filter((p) => p.id !== post.id && !chosen.includes(p));
+    return { params: { slug: post.id }, props: { post, related: [...chosen, ...newest].slice(0, 3) } };
+  });
 }
 
-const { post } = Astro.props;
+const { post, related } = Astro.props;
 const { Content } = await render(post);
-const fmt = new Intl.DateTimeFormat('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
+const { title, description, date, checked } = post.data;
+const updated = post.data.updated ?? date;
+const url = abs(`/blog/${post.id}`);
+const image = `/og/blog/${post.id}.png`;
+
+const jsonLd = [
+  {
+    '@type': 'BlogPosting',
+    '@id': `${url}#beitrag`,
+    headline: title,
+    description,
+    image: abs(image),
+    datePublished: isoDate(date),
+    dateModified: isoDate(updated),
+    inLanguage: 'de-AT',
+    mainEntityOfPage: url,
+    author: person,
+    publisher: organization,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Startseite', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: abs('/blog') },
+      { '@type': 'ListItem', position: 3, name: title, item: url },
+    ],
+  },
+];
 ---
 
-<Base title={post.data.title} description={post.data.description} article>
+<Base title={title} description={description} article image={image} imageAlt={title} jsonLd={jsonLd}>
   <article class="container prose">
     <p class="back"><a href="/blog">← Alle Beiträge</a></p>
-    <h1>{post.data.title}</h1>
-    <p class="note">{fmt.format(post.data.date)} · Rechtsstand: {post.data.checked}</p>
+    <h1>{title}</h1>
+    <p class="note">
+      Von <a href={AUTHOR_PATH} rel="author">{OPERATOR.name}</a> · Veröffentlicht am <time datetime={isoDate(date)}
+        >{formatDate(date)}</time
+      > · Aktualisiert am <time datetime={isoDate(updated)}>{formatDate(updated)}</time> · Rechtsstand: {checked}
+    </p>
     <Content />
     <aside class="disclaimer">
       <p>
@@ -30,6 +71,19 @@ const fmt = new Intl.DateTimeFormat('de-AT', { day: 'numeric', month: 'long', ye
       <p>Rechnungen, Ausgaben, SVS und Einkommensteuer an einem Ort – verständlich und kostenlos in der Testphase.</p>
       <a href={REGISTER_URL} class="btn btn-primary">Kostenlos starten</a>
     </div>
+    <nav class="related" aria-labelledby="weiterlesen">
+      <h2 id="weiterlesen">Weiterlesen</h2>
+      <ul>
+        {
+          related.map((p) => (
+            <li>
+              <a href={`/blog/${p.id}`}>{p.data.title}</a>
+              <p>{p.data.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
   </article>
 </Base>
 
@@ -63,5 +117,28 @@ const fmt = new Intl.DateTimeFormat('de-AT', { day: 'numeric', month: 'long', ye
   }
   .cta p {
     margin: 0 0 16px;
+  }
+  .related {
+    margin-top: 48px;
+  }
+  .related h2 {
+    margin: 0 0 8px;
+  }
+  .related ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .related li {
+    margin: 0;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .related a {
+    font-weight: 700;
+  }
+  .related p {
+    margin: 4px 0 0;
+    font-size: 0.95rem;
   }
 </style>

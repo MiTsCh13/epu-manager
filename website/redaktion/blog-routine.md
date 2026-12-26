@@ -15,7 +15,7 @@ der Prompt der Routine verweist nur auf diese Datei.
 
 ## Ablauf
 
-1. `CLAUDE.md` im Projekt und diese Datei lesen. Die zwei bestehenden Beiträge in `website/src/content/blog/` lesen –
+1. `CLAUDE.md` im Projekt und diese Datei lesen. Alle bestehenden Beiträge in `website/src/content/blog/` lesen –
    sie sind das Vorbild für Ton, Aufbau und Länge.
 2. In `website/redaktion/themen.md` das **oberste Thema unter „Offen“** nehmen. Prüfen, dass es dazu noch keinen
    Beitrag gibt (Dateinamen und Titel in `website/src/content/blog/`). Falls doch: nächstes Thema.
@@ -36,6 +36,8 @@ der Prompt der Routine verweist nur auf diese Datei.
      description: '…'      # 140–160 Zeichen, beantwortet kurz die Frage
      date: JJJJ-MM-TT      # heutiges Datum
      checked: 'Monat JJJJ' # Monat der Quellenprüfung, z. B. 'Dezember 2026'
+     related:              # 2–3 thematisch passende Beiträge für „Weiterlesen“ (Dateiname ohne .md)
+       - anderer-slug
      ---
      ```
    - Sprache: Deutsch (Österreich), **„du“**, einfache Sätze, kein Fachbegriff ohne Erklärung. Schreibweise
@@ -43,6 +45,9 @@ der Prompt der Routine verweist nur auf diese Datei.
    - Länge: ca. 700–1.200 Wörter. Aufbau: kurze Einleitung mit der Antwort in 2–3 Sätzen, dann `##`-Abschnitte,
      mindestens ein **konkretes Rechenbeispiel** mit runden Zahlen, wo es passt eine Tabelle, am Ende „Kurz
      zusammengefasst“ als Liste.
+   - **Interne Links:** im Fließtext auf zwei bis vier passende Beiträge oder Seiten der Website verlinken, mit sprechendem
+     Linktext (nicht „hier“). Autor, Datum, Vorschaubild und strukturierte Daten setzt die Seitenvorlage selbst.
+   - `updated: JJJJ-MM-TT` nur bei späteren inhaltlichen Änderungen setzen, nicht bei neuen Beiträgen.
    - Quellen im Text verlinken (direkt auf die Seite der Behörde, nicht nur auf die Startseite).
    - Am Ende ein kurzer, unaufdringlicher Absatz zu Klaro (siehe „Klaro-Bezug“ in der Themenliste) mit Link auf
      `https://app.alles-klaro.at`. Nichts versprechen, was Klaro nicht kann – im Zweifel im Code unter `src/` nachsehen.

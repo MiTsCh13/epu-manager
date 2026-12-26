@@ -1,7 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { REGISTER_URL } from '../consts';
+import { APP_URL, AUTHOR_PATH, REGISTER_URL, SITE_NAME } from '../consts';
+import { ORG_ID, abs, organization } from '../lib/schema';
+
+const description =
+  'Rechnungen schreiben, Belege erfassen und immer wissen, wie viel du für SVS und Finanzamt zurücklegen solltest. Die Buchhaltungs-App für Ein-Personen-Unternehmen in Österreich – ohne Fachchinesisch.';
+
+const jsonLd = [
+  organization,
+  {
+    '@type': 'WebSite',
+    '@id': abs('/#website'),
+    name: SITE_NAME,
+    url: abs('/'),
+    inLanguage: 'de-AT',
+    publisher: { '@id': ORG_ID },
+  },
+  {
+    '@type': 'SoftwareApplication',
+    '@id': abs('/#app'),
+    name: SITE_NAME,
+    description,
+    url: APP_URL,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'de-AT',
+    publisher: { '@id': ORG_ID },
+    // Kostenlos in der Testphase – anpassen, sobald Klaro etwas kostet
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR', url: REGISTER_URL },
+  },
+];
 
 const usps = [
   {
@@ -85,14 +114,17 @@ const faqs = [
 <Base
   fullTitle
   title="Klaro – Buchhaltung für EPUs in Österreich, verständlich erklärt"
-  description="Rechnungen schreiben, Belege erfassen und immer wissen, wie viel du für SVS und Finanzamt zurücklegen solltest. Die Buchhaltungs-App für Ein-Personen-Unternehmen in Österreich – ohne Fachchinesisch."
+  description={description}
+  jsonLd={jsonLd}
 >
   <!-- Einstieg -->
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <p class="eyebrow">Für Ein-Personen-Unternehmen in Österreich</p>
-        <h1>Wie viel bleibt dir <span class="hl">wirklich</span>?</h1>
+        <h1>
+          <span class="eyebrow h1-eyebrow">Buchhaltung für EPU in Österreich</span>{' '}
+          <span class="h1-claim">Wie viel bleibt dir <span class="hl">wirklich</span>?</span>
+        </h1>
         <p class="lead">
           Klaro schreibt deine Rechnungen, sammelt deine Belege – und sagt dir jederzeit, wie viel du für die SVS und das
           Finanzamt zurücklegen solltest. Ohne Fachchinesisch, ohne böse Überraschungen.
@@ -285,6 +317,7 @@ const faqs = [
             Deshalb baue ich in Linz Klaro: eine App, die die österreichischen Regeln kennt, sie verständlich erklärt und dir
             zeigt, was dir wirklich bleibt. Klaro ist gerade in der Testphase – deine Rückmeldungen machen es jeden Tag besser.
           </p>
+          <p><a href={AUTHOR_PATH}>Mehr über Klaro und mich</a></p>
         </div>
       </div>
     </div>
@@ -339,6 +372,13 @@ const faqs = [
   h1 {
     font-size: clamp(2.2rem, 6vw, 3.6rem);
     margin: 0 0 18px;
+  }
+  .h1-eyebrow {
+    display: block;
+    line-height: 1.6;
+  }
+  .h1-claim {
+    display: block;
   }
   .hl {
     color: var(--primary);

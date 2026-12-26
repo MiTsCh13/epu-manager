@@ -3,6 +3,10 @@ title: 'Steuer-Fristen für Selbstständige: der Jahreskalender 2027'
 description: 'SVS-Beiträge, Einkommensteuer-Vorauszahlungen, Steuererklärung und UVA: Alle wichtigen Fristen für Selbstständige in Österreich und was bei Verspätung passiert.'
 date: 2026-11-29
 checked: 'November 2026'
+related:
+  - wie-viel-zuruecklegen-steuer-svs
+  - svs-nachzahlung-erklaert
+  - kleinunternehmerregelung-55000-euro
 ---
 
 Als Selbstständige:r hast du im Jahr nur wenige Termine, die du wirklich kennen musst: **vier SVS-Termine** (jeweils Ende Februar, Mai, August und November), **vier Termine für die Einkommensteuer-Vorauszahlung** (jeweils am 15. Februar, Mai, August und November) und **einmal im Jahr die Steuererklärung** (online bis 30. Juni). Wer Umsatzsteuer verrechnet, hat dazu noch die Umsatzsteuer-Voranmeldung. Hier findest du alles auf einen Blick.
@@ -16,7 +20,7 @@ Die Sozialversicherung der Selbständigen (SVS) schickt dir jedes Quartal eine *
 - **31. August**
 - **30. November**
 
-Die Vorschreibung kommt immer vierteljährlich. Auf Antrag kann die SVS die Beiträge aber auch **monatlich von deinem Konto abbuchen** – das verteilt die Belastung gleichmäßiger, ändert aber nichts an der Vorschreibung selbst.
+Die Vorschreibung kommt immer vierteljährlich. Auf Antrag kann die SVS die Beiträge aber auch **monatlich von deinem Konto abbuchen** – das verteilt die Belastung gleichmäßiger, ändert aber nichts an der Vorschreibung selbst. In den ersten Jahren sind diese Beiträge meist nur vorläufig – warum später oft noch eine [SVS-Nachzahlung](/blog/svs-nachzahlung-erklaert) kommt, erklären wir in einem eigenen Beitrag.
 
 ## Einkommensteuer-Vorauszahlungen: jeweils am 15.
 
@@ -29,7 +33,7 @@ Sobald du einen Einkommensteuerbescheid bekommen hast, in dem Steuer herauskommt
 
 Verdienst du heuer deutlich weniger als früher, kannst du **bis 30. September** beantragen, dass die Vorauszahlungen für das laufende Jahr herabgesetzt werden. Den Antrag musst du begründen, zum Beispiel mit einer Prognoserechnung (einer Schätzung deines Gewinns für das Jahr).
 
-> **Noch keine Vorauszahlungen?** Im ersten Jahr zahlst du meist noch keine. Dann kommt die ganze Steuer auf einmal: Eine Nachzahlung laut Bescheid ist **einen Monat nach Zustellung des Bescheids** fällig. Leg dafür von Anfang an Geld zur Seite.
+> **Noch keine Vorauszahlungen?** Im ersten Jahr zahlst du meist noch keine. Dann kommt die ganze Steuer auf einmal: Eine Nachzahlung laut Bescheid ist **einen Monat nach Zustellung des Bescheids** fällig. Leg dafür von Anfang an Geld zur Seite – [wie viel du für Steuer und SVS zurücklegen solltest](/blog/wie-viel-zuruecklegen-steuer-svs), zeigen wir mit Rechenbeispielen.
 
 ## Die Steuererklärung: 30. April oder 30. Juni
 
