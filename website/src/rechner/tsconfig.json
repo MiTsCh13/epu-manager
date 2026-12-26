@@ -1,0 +1,14 @@
+{
+  // Eigenständig, damit die Tests im Hauptprojekt ohne installierte Website-Pakete laufen (Vercel-Build der App)
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "noEmit": true
+  },
+  "include": ["*.ts"]
+}
