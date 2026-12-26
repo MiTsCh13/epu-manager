@@ -24,9 +24,11 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
   const provisionalSource =
     svs.provisionalReason === 'prescription'
       ? 'laut deinem SVS-Brief'
-      : svs.provisionalReason === 'previous'
-        ? 'geschätzt aus deinen Einkünften im Vorjahr'
-        : `geschätzt: Mindestbeitrag im ${model.svsYear}. Jahr`;
+      : model.exemptionLost
+        ? 'nur Unfallversicherung, solange die SVS dich als ausgenommen führt'
+        : svs.provisionalReason === 'previous'
+          ? 'geschätzt aus deinen Einkünften im Vorjahr'
+          : `geschätzt: Mindestbeitrag im ${model.svsYear}. Jahr`;
 
   const editor = editing ? (
     <AmountForm
@@ -71,7 +73,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         ? ' (als Gewerbetreibende:r bleibt es in Jahr 1 und 2 beim Mindestbeitrag)'
         : model.svsYear <= 2 && ' (als Neue:r Selbstständige:r wird sie schon ab dem 1. Jahr nachberechnet)'}
       <br />
-      Selbständigenvorsorge {percent(values.rates.provision)}: {formatEuro(svs.final.sv)} (wird nie nachverrechnet)
+      Selbständigenvorsorge {percent(values.rates.provision)}: {formatEuro(svs.final.sv)} {model.exemptionLost ? '(fällt an, weil die Ausnahme wegfällt)' : '(wird nie nachverrechnet)'}
       <br />
       Unfallversicherung: {formatEuro(svs.final.uv)}
     </>
@@ -197,7 +199,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         </ol>
       </details>
 
-      {diff > TIP_FROM && !svs.notInsured && (
+      {diff > TIP_FROM && !svs.notInsured && !model.exemptionLost && (
         <p className="flex gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>

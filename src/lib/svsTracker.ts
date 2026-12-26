@@ -228,9 +228,12 @@ export function buildSvsTracker(input: TrackerInput) {
 
   // ─── Kleinstunternehmer-Ausnahme: nur GSVG und nur unter den Grenzen ───
   const exemptRequested = input.exempt && input.businessType === 'gewerbetreibend';
+  const overExemptionLimits = (y: number, revenue: number, profitBeforeSvs: number) =>
+    profitBeforeSvs > svsValues(y).registrationThreshold || revenue > svsValues(y).exemptionRevenueLimit;
   const exemptionLost =
     exemptRequested &&
-    (revenueExpected - expensesExpected - depreciationFull - app > values.registrationThreshold || revenueExpected > values.exemptionRevenueLimit);
+    insured > 0 &&
+    overExemptionLimits(year, revenueExpected, revenueExpected - expensesExpected - depreciationFull - app);
   const options: SVSOptions = { businessType: input.businessType ?? undefined, exempt: exemptRequested && !exemptionLost };
 
   // ─── Vorläufige SVS (Quartalsvorschreibungen) ───
@@ -238,7 +241,9 @@ export function buildSvsTracker(input: TrackerInput) {
   const previousBasis = prevColumn ? round2(prevColumn.einkuenfte + prevColumn.svs) : undefined;
   const provisionalBasisAnnual = prescription
     ? basisFromQuarterlyPrescription(prescription, year)
-    : getVorlaeufigeBeitragsgrundlage(phase, previousBasis, year);
+    : exemptionLost
+      ? round2(values.minBasisMonthly * 12) // frühere Einkünfte lagen unter der Ausnahme-Grenze → Mindestbasis, wie beim offenen Vorjahr
+      : getVorlaeufigeBeitragsgrundlage(phase, previousBasis, year);
   const provisionalReason: 'prescription' | 'minimum' | 'previous' = prescription
     ? 'prescription'
     : phase === 'year4plus' && previousBasis !== undefined
@@ -247,7 +252,9 @@ export function buildSvsTracker(input: TrackerInput) {
   const provisionalBasis = round2((provisionalBasisAnnual * insured) / 12);
   const dueDates = svsDueDates(year, reg);
   const provisionalOnly = calculateSvsYear({ year, einkuenfte: 0, provisionalBasis, months: insured, svsYear, options });
-  const quarterlyAmount = prescription ?? (dueDates.length ? round2(provisionalOnly.provisional.total / dueDates.length) : 0);
+  // Ausnahme fällt erst im Nachhinein weg: Bis dahin schreibt die SVS nur die Unfallversicherung vor
+  const provisionalTotal = exemptionLost ? provisionalOnly.provisional.uv : provisionalOnly.provisional.total;
+  const quarterlyAmount = prescription ?? (dueDates.length ? round2(provisionalTotal / dueDates.length) : 0);
   const quartersDue = dueDates.filter((d) => d < todayStart).length;
   const quartersOpen = dueDates.length - quartersDue;
 
@@ -255,8 +262,8 @@ export function buildSvsTracker(input: TrackerInput) {
   const dueSoFar = round2(quartersDue * quarterlyAmount);
   const svsPaidYtd = round2(Math.max(current.svsPaid, dueSoFar));
   const svsUnrecorded = round2(Math.max(0, dueSoFar - current.svsPaid));
-  const extraPaid = round2(Math.max(0, current.svsPaid - dueSoFar)); // Nachzahlungen für Vorjahre
   const svsPaidFull = round2(svsPaidYtd + quartersOpen * quarterlyAmount);
+  const extraPaid = round2(Math.max(0, current.svsPaid - dueSoFar)); // Nachzahlungen für Vorjahre
 
   // ─── 1 Jahresrechnung ───
   const fullBase = column(revenueExpected, expensesExpected, depreciationFull, app, svsPaidFull);
@@ -280,6 +287,7 @@ export function buildSvsTracker(input: TrackerInput) {
     einkuenfte: full.einkuenfte,
     provisionalBasis,
     extraPrescribed: extraPaid,
+    prescribed: exemptionLost ? round2(dueDates.length * quarterlyAmount) : undefined,
     months: insured,
     svsYear,
     options,
@@ -306,20 +314,29 @@ export function buildSvsTracker(input: TrackerInput) {
         // Das Vorjahr wird mit den Werten des Vorjahres abgerechnet
         // Vorläufige Basis des Vorjahres kennt Klaro nur in der Gründungsphase sicher (Mindestbasis)
         const prevMonths = insuredMonths(reg, prevYear);
+        // Ausnahme im Vorjahr, aber über den Grenzen: volle Beiträge, bezahlt ist meist nur die Unfallversicherung
+        const prevExempt = prevSettings.exempt && input.businessType === 'gewerbetreibend';
+        const prevExemptionLost =
+          prevExempt && overExemptionLimits(prevYear, col.revenue, col.revenue - col.expenses - col.depreciation - col.arbeitsplatzpauschale);
+        const prevUv = round2((svsValues(prevYear).accidentFixed * prevMonths) / 12);
+        // Volle Quartale laut Brief zählen, soweit sie bezahlt sind
+        const prevPrescribed = Math.max(prevUv, Math.min(col.svs, (prescription ?? 0) * svsDueDates(prevYear, reg).length));
         const svsResult =
-          prevSvsYear <= 3
+          prevSvsYear <= 3 || prevExempt
             ? calculateSvsYear({
                 year: prevYear,
                 einkuenfte: col.einkuenfte,
                 provisionalBasis: svsValues(prevYear).minBasisMonthly * prevMonths,
                 months: prevMonths,
                 svsYear: prevSvsYear,
-                options: { businessType: options.businessType, exempt: prevSettings.exempt && input.businessType === 'gewerbetreibend' },
+                options: { businessType: options.businessType, exempt: prevExempt && !prevExemptionLost },
+                // Vorgeschrieben war (ohne anderen Brief) nur die Unfallversicherung; was darüber bezahlt wurde, gilt wie im laufenden Jahr als Nachzahlung für frühere Jahre
+                ...(prevExemptionLost && { prescribed: prevPrescribed, extraPrescribed: Math.max(0, round2(col.svs - prevPrescribed)) }),
               })
             : null;
         // Wer Vorauszahlungen zahlt, hat die Vorjahressteuer meist schon großteils vorausbezahlt
         const tax = prepaymentQuarterly > 0 ? null : calculateAdditionalIncomeTax(col.einkuenfte, prevSettings.otherIncome ?? 0, prevYear);
-        return { year: prevYear, column: col, svs: svsResult, incomeTax: tax };
+        return { year: prevYear, column: col, svs: svsResult, incomeTax: tax, exemptionLost: prevExemptionLost };
       })()
     : null;
 
@@ -340,7 +357,7 @@ export function buildSvsTracker(input: TrackerInput) {
       id: 'svs-previous',
       payee: 'svs',
       label: previous.svs.difference > 0 ? `Nachzahlung ${prevYear}` : `Gutschrift ${prevYear}`,
-      note: `nach deinem Steuerbescheid ${prevYear}`,
+      note: previous.exemptionLost ? `SVS-Ausnahme fällt für ${prevYear} voraussichtlich weg` : `nach deinem Steuerbescheid ${prevYear}`,
       amount: previous.svs.difference,
     });
   }
@@ -441,7 +458,7 @@ export function buildSvsTracker(input: TrackerInput) {
         title: previous.svs.difference > 0 ? `SVS-Nachzahlung ${prevYear}` : `SVS-Gutschrift ${prevYear}`,
         amount: previous.svs.difference,
         status: 'estimate',
-        note: `Kommt mit der nächsten Quartalsvorschreibung nach dem Bescheid.${prevSvsYear <= 3 ? ' In den ersten drei Jahren kannst du sie auf Antrag in Raten zahlen.' : ''}`,
+        note: `${previous.exemptionLost ? `Dein Gewinn oder Umsatz ${prevYear} lag über der Grenze für die SVS-Ausnahme. Die SVS verrechnet dann die vollen Beiträge nach. ` : ''}Kommt mit der nächsten Quartalsvorschreibung nach dem Bescheid.${prevSvsYear <= 3 ? ' In den ersten drei Jahren kannst du sie auf Antrag in Raten zahlen.' : ''}`,
       });
     }
   }
@@ -483,8 +500,9 @@ export function buildSvsTracker(input: TrackerInput) {
     });
   }
   const nextSvsYear = svsYear + 1;
-  const outlook =
-    nextSvsYear <= 3
+  const outlook = exemptRequested
+    ? `Solange die SVS dich als ausgenommen führt, zahlst du auch ${year + 1} nur die Unfallversicherung.${exemptionLost ? ' Die vollen Beiträge kommen erst im Nachhinein.' : ''}`
+    : nextSvsYear <= 3
       ? `${year + 1} ist dein ${nextSvsYear}. Jahr: Die SVS verrechnet vorläufig weiter den Mindestbeitrag.`
       : nextSvsYear === 4
         ? `${year + 1} ist dein 4. Jahr: Ab jetzt rechnet die SVS vorläufig mit deinen Einkünften von vor drei Jahren statt mit dem Mindestbeitrag. Die Quartale werden höher, Nachzahlungen dafür kleiner.`
@@ -512,7 +530,7 @@ export function buildSvsTracker(input: TrackerInput) {
   // Liegt sie im Folgejahr, gelten dessen Werte (z. B. Unfallversicherung) – außer die Vorschreibung ist bekannt
   const nextDueAmount =
     prescription ??
-    (nextDue.getFullYear() === year ? quarterlyAmount : round2(calculateSVSContributions(provisionalBasisAnnual, { ...options, year: year + 1 }).total / 4));
+    (nextDue.getFullYear() === year ? quarterlyAmount : round2(calculateSVSContributions(provisionalBasisAnnual, { ...options, exempt: exemptRequested, year: year + 1 }).total / 4));
 
   return {
     year,

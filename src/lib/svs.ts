@@ -271,6 +271,8 @@ const amounts = (pv: number, kv: number, sv: number, uv: number): SvsAmounts => 
  * - `einkuenfte`: Einkünfte laut Steuerbescheid (Gewinn nach SVS und Grundfreibetrag)
  * - `provisionalBasis`: vorläufige Beitragsgrundlage fürs ganze Jahr (bzw. die versicherten Monate)
  * - `extraPrescribed`: im Jahr zusätzlich vorgeschriebene Nachzahlungen für Vorjahre (zählen zur Hinzurechnung)
+ * - `prescribed`: tatsächlich vorgeschrieben, wenn weniger als die vollen vorläufigen Beiträge – z. B. nur die
+ *   Unfallversicherung, wenn die Kleinstunternehmer-Ausnahme im Nachhinein wegfällt (§ 4 Abs. 1 Z 7 GSVG)
  * - `months`: versicherte Monate im Jahr (Anmeldejahr anteilig)
  * - `svsYear`: Kalenderjahr der Versicherung (Anmeldejahr = 1) – Gewerbetreibende: in Jahr 1–2 bleibt die KV beim Mindestbeitrag
  */
@@ -279,6 +281,7 @@ export function calculateSvsYear(params: {
   einkuenfte: number;
   provisionalBasis: number;
   extraPrescribed?: number;
+  prescribed?: number;
   months?: number;
   svsYear: number;
   options?: SVSOptions;
@@ -297,7 +300,11 @@ export function calculateSvsYear(params: {
     return { provisional: onlyUv, final: onlyUv, hinzurechnung: 0, basisRaw: 0, basis: 0, minBasis, maxBasis, difference: 0, notInsured: true, kvFixed };
   }
 
-  const provisional = amounts(B0 * pension, B0 * health, B0 * provision, uv);
+  const regular = amounts(B0 * pension, B0 * health, B0 * provision, uv);
+  // Anteil der Beiträge über der Unfallversicherung, der schon vorgeschrieben ist (1 = alles)
+  const aboveUv = regular.total - regular.uv;
+  const share = params.prescribed === undefined || aboveUv <= 0 ? 1 : Math.min(Math.max((params.prescribed - regular.uv) / aboveUv, 0), 1);
+  const provisional = share === 1 ? regular : amounts(B0 * pension * share, B0 * health * share, B0 * provision * share, uv);
   const hinzurechnung = round2(provisional.pv + provisional.kv + (params.extraPrescribed ?? 0));
   const basisRaw = round2(params.einkuenfte + hinzurechnung);
   const notInsured =
@@ -305,7 +312,7 @@ export function calculateSvsYear(params: {
   const basis = round2(Math.min(Math.max(basisRaw, minBasis), maxBasis));
   const final = notInsured
     ? amounts(0, 0, 0, 0)
-    : amounts(basis * pension, kvFixed ? provisional.kv : basis * health, provisional.sv, uv);
+    : amounts(basis * pension, kvFixed ? regular.kv : basis * health, regular.sv, uv);
 
   return {
     provisional,
