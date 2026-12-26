@@ -117,7 +117,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## In Prüfung
 
-- `gewinnfreibetrag-grundfreibetrag` – Gewinnfreibetrag: Der Grundfreibetrag einfach erklärt (Entwurf 20.12.2026, Branch `blog/gewinnfreibetrag-grundfreibetrag`, Draft-PR – Primärquellen-Prüfung offen)
+(derzeit nichts)
 
 ---
 
@@ -128,3 +128,4 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 - `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige (November 2026)
 - `einkommensteuer-tarifstufen-oesterreich` – Einkommensteuer-Tarifstufen (Dezember 2026)
 - `wie-viel-zuruecklegen-steuer-svs` – Wie viel für Steuer und SVS zurücklegen? (Dezember 2026)
+- `gewinnfreibetrag-grundfreibetrag` – Gewinnfreibetrag (Dezember 2026)
