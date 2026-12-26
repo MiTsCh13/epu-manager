@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { APP_URL, AUTHOR_PATH, REGISTER_URL, SITE_NAME } from '../consts';
+import { APP_URL, AUTHOR_PATH, RECHNER_PATH, REGISTER_URL, SITE_NAME } from '../consts';
 import { ORG_ID, abs, organization } from '../lib/schema';
 
 const description =
@@ -201,6 +201,18 @@ const faqs = [
           </p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Rechner -->
+  <section class="rechner-teaser">
+    <div class="container teaser-box">
+      <div>
+        <p class="eyebrow">Kostenloser Rechner</p>
+        <h2>Wie viel solltest du für Steuer und SVS zurücklegen?</h2>
+        <p>Umsatz und Ausgaben eingeben, Ergebnis sofort sehen – ohne Registrierung und mit Rechenweg.</p>
+      </div>
+      <a href={RECHNER_PATH} class="btn btn-primary">Rücklage berechnen</a>
     </div>
   </section>
 
@@ -484,6 +496,27 @@ const faqs = [
   .mock-free strong {
     font-size: 1.5rem;
     color: var(--primary);
+  }
+
+  .rechner-teaser {
+    padding-bottom: 0;
+  }
+  .teaser-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 40px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .teaser-box > div {
+    max-width: 680px;
+  }
+  .teaser-box h2 {
+    margin: 0 0 8px;
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+  }
+  .teaser-box p:not(.eyebrow) {
+    margin: 0;
   }
 
   .steps {

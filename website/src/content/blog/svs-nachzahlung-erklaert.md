@@ -32,7 +32,7 @@ Nachzahlungen werden in der Regel auf mehrere Quartale verteilt vorgeschrieben. 
 
 ## So sorgst du vor
 
-- **Leg regelmäßig zurück:** Als grobe Richtschnur fällt für Pensions- und Krankenversicherung zusammen rund ein Viertel deines Gewinns *vor* Abzug der SVS-Beiträge an – abzüglich dessen, was du schon vorläufig bezahlt hast. Rechenbeispiele findest du im Beitrag [Wie viel für Steuer und SVS zurücklegen?](/blog/wie-viel-zuruecklegen-steuer-svs)
+- **Leg regelmäßig zurück:** Als grobe Richtschnur fällt für Pensions- und Krankenversicherung zusammen rund ein Viertel deines Gewinns *vor* Abzug der SVS-Beiträge an – abzüglich dessen, was du schon vorläufig bezahlt hast. Wie hoch deine Nachzahlung ungefähr wird, schätzt der [Rechner für Steuer und SVS](/rechner/steuer-svs-ruecklage), Beispiele stehen im Beitrag [Wie viel für Steuer und SVS zurücklegen?](/blog/wie-viel-zuruecklegen-steuer-svs)
 - **Melde höhere Einkünfte freiwillig:** Du kannst bei der SVS beantragen, die vorläufige Beitragsgrundlage zu erhöhen. Dann zahlst du laufend mehr und später weniger nach.
 - **Denk an die Einkommensteuer:** SVS-Beiträge mindern zwar deinen Gewinn – die Einkommensteuer kommt aber zusätzlich. Wie hoch sie ist, zeigen die [Tarifstufen der Einkommensteuer](/blog/einkommensteuer-tarifstufen-oesterreich).
 

@@ -33,7 +33,7 @@ Sobald du einen Einkommensteuerbescheid bekommen hast, in dem Steuer herauskommt
 
 Verdienst du heuer deutlich weniger als früher, kannst du **bis 30. September** beantragen, dass die Vorauszahlungen für das laufende Jahr herabgesetzt werden. Den Antrag musst du begründen, zum Beispiel mit einer Prognoserechnung (einer Schätzung deines Gewinns für das Jahr).
 
-> **Noch keine Vorauszahlungen?** Im ersten Jahr zahlst du meist noch keine. Dann kommt die ganze Steuer auf einmal: Eine Nachzahlung laut Bescheid ist **einen Monat nach Zustellung des Bescheids** fällig. Leg dafür von Anfang an Geld zur Seite – [wie viel du für Steuer und SVS zurücklegen solltest](/blog/wie-viel-zuruecklegen-steuer-svs), zeigen wir mit Rechenbeispielen.
+> **Noch keine Vorauszahlungen?** Im ersten Jahr zahlst du meist noch keine. Dann kommt die ganze Steuer auf einmal: Eine Nachzahlung laut Bescheid ist **einen Monat nach Zustellung des Bescheids** fällig. Leg dafür von Anfang an Geld zur Seite – [wie viel du für Steuer und SVS zurücklegen solltest](/blog/wie-viel-zuruecklegen-steuer-svs), zeigen wir mit Rechenbeispielen. Für deine eigenen Zahlen gibt es den [Rechner](/rechner/steuer-svs-ruecklage).
 
 ## Die Steuererklärung: 30. April oder 30. Juni
 

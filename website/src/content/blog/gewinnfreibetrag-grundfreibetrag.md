@@ -64,7 +64,7 @@ Wie die einzelnen Steuerstufen funktionieren, erklären wir im Beitrag zu den [E
 
 ## Bonus: Er senkt auch die SVS
 
-Die SVS rechnet ihre endgültigen Beiträge von den Einkünften, die in deinem **Einkommensteuerbescheid** stehen. Weil der Grundfreibetrag diese Einkünfte senkt, sinkt auch die Basis für deine SVS-Beiträge – der Freibetrag wirkt also doppelt. Mehr dazu im Beitrag zur [SVS-Nachzahlung](/blog/svs-nachzahlung-erklaert).
+Die SVS rechnet ihre endgültigen Beiträge von den Einkünften, die in deinem **Einkommensteuerbescheid** stehen. Weil der Grundfreibetrag diese Einkünfte senkt, sinkt auch die Basis für deine SVS-Beiträge – der Freibetrag wirkt also doppelt. Mehr dazu im Beitrag zur [SVS-Nachzahlung](/blog/svs-nachzahlung-erklaert). Der [Rechner für Steuer und SVS](/rechner/steuer-svs-ruecklage) berücksichtigt beides.
 
 ## Der investitionsbedingte Gewinnfreibetrag
 

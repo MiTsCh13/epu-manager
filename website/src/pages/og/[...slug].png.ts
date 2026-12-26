@@ -1,4 +1,4 @@
-// /og/standard.png, /og/logo.png und /og/blog/<slug>.png
+// /og/standard.png, /og/logo.png, /og/rechner.png und /og/blog/<slug>.png
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import { renderLogo, renderOgImage } from '../../lib/ogImage';
@@ -10,6 +10,10 @@ export const getStaticPaths = (async () => {
     {
       params: { slug: 'standard' },
       props: { eyebrow: 'Buchhaltung für EPU in Österreich', title: 'Wie viel bleibt dir wirklich?' },
+    },
+    {
+      params: { slug: 'rechner' },
+      props: { eyebrow: 'Rechner für Selbstständige in Österreich', title: 'Wie viel für Steuer und SVS zurücklegen?' },
     },
     ...posts.map((p) => ({
       params: { slug: `blog/${p.id}` },

@@ -11,7 +11,7 @@ related:
 
 Eine fixe Prozentzahl, die für alle passt, gibt es nicht. Als grobe Faustregel gilt: Für die **SVS** fällt gut **ein Viertel deines Gewinns** an, für die **Einkommensteuer** je nach Gewinn **nichts bis deutlich mehr**. Wer im Jahr 20.000 Euro Gewinn macht, sollte rund 28 % davon zur Seite legen – bei 60.000 Euro Gewinn eher knapp 40 %.
 
-Warum das so unterschiedlich ist und wie du deinen eigenen Wert findest, erklären wir hier.
+Warum das so unterschiedlich ist, erklären wir hier. Deinen eigenen Wert bekommst du mit dem [Rechner für Steuer und SVS](/rechner/steuer-svs-ruecklage).
 
 ## Erst einmal: Umsatz ist nicht Gewinn
 
@@ -80,7 +80,7 @@ Annahmen: Du bist schon länger selbstständig, hast **keine anderen Einkünfte*
 
 So rechnest du die Steuer im mittleren Beispiel nach: Die ersten 13.539 Euro sind steuerfrei. Für den Teil bis 21.992 Euro zahlst du 20 % (1.690,60 Euro), für den Rest bis 24.746 Euro 30 % (826,11 Euro). Zusammen sind das **2.516,71 Euro**.
 
-> **Bewusst vereinfacht:** Die SVS rechnen wir hier vom ganzen Gewinn vor Abzug der SVS. Tatsächlich senkt der Grundfreibetrag auch die Basis, von der die SVS ihre Beiträge berechnet. Deine echten SVS-Beiträge sind daher etwas niedriger als in der Tabelle – für die Rücklage bist du damit auf der sicheren Seite.
+> **Bewusst vereinfacht:** Die SVS rechnen wir hier vom ganzen Gewinn vor Abzug der SVS. Tatsächlich senkt der Grundfreibetrag auch die Basis, von der die SVS ihre Beiträge berechnet. Deine echten SVS-Beiträge sind daher etwas niedriger als in der Tabelle – für die Rücklage bist du damit auf der sicheren Seite. Der [Rechner](/rechner/steuer-svs-ruecklage) rechnet hier genauer und zeigt deshalb etwas andere Beträge.
 
 Du siehst: Wer doppelt so viel verdient, legt nicht doppelt so viel zurück, sondern mehr. Und trotzdem bleibt dir bei mehr Gewinn **immer mehr übrig** – die höheren Steuersätze gelten ja nur für den Teil über der Grenze.
 
@@ -117,7 +117,7 @@ Genau diese Rechnung macht Klaro laufend für dich: Aus deinen Rechnungen und Au
 
 - [USP – Tarifstufen der Einkommensteuer](https://www.usp.gv.at/themen/steuern-finanzen/einkommensteuer-ueberblick/weitere-informationen-est/tarifstufen.html)
 - [USP – Gewinnfreibetrag](https://www.usp.gv.at/themen/steuern-finanzen/steuerliche-gewinnermittlung/weitere-informationen-zur-steuerlichen-gewinnermittlung/betriebseinnahmen-und-ausgaben/gewinnfreibetrag.html)
-- [SVS – Beitragstabelle 2026 (PDF)](https://www.svs.at/cdscontent/load?contentid=10008.800041&version=1765272415)
+- [SVS – Aktuelle Werte](https://www.svs.at/cdscontent/?contentid=10007.816718&portal=svsportal)
 - [SVS – Vorläufige Beitragsberechnung in den ersten drei Jahren](https://www.svs.at/cdscontent/?contentid=10007.816638&portal=svsportal)
 - [SVS – Vorläufige Beitragsberechnung ab dem vierten Jahr](https://www.svs.at/cdscontent/?contentid=10007.816634&portal=svsportal)
 - [WKO – Beitragswesen Selbständige 2026](https://www.wko.at/entlohnung/beitragswesen-selbstaendige-2026)

@@ -16,6 +16,9 @@ export const OPERATOR = {
 /** Seite über Betreiber und Autor der Blogbeiträge */
 export const AUTHOR_PATH = '/ueber';
 
+/** Rechner „Wie viel für Steuer und SVS zurücklegen?“ */
+export const RECHNER_PATH = '/rechner/steuer-svs-ruecklage';
+
 /** Größe der Vorschaubilder für soziale Netzwerke */
 export const OG_IMAGE = { width: 1200, height: 630 } as const;
 

@@ -1,0 +1,535 @@
+---
+import Base from '../../layouts/Base.astro';
+import { RECHNER_PATH, REGISTER_URL } from '../../consts';
+import { formatDate } from '../../lib/dates';
+import { abs } from '../../lib/schema';
+import { anzeige, euro, hinweisSichtbar, nochZurueck, prozent } from '../../rechner/anzeige';
+import { berechne, type Eingabe } from '../../rechner/berechnung';
+import { REGEL_QUELLEN, WERTE, freigegebeneJahre } from '../../rechner/werte';
+
+const jahr = freigegebeneJahre[freigegebeneJahre.length - 1]!;
+const werte = WERTE[jahr]!;
+const start: Eingabe = { jahr, umsatz: 40000, ausgaben: 8000, gruendungsjahr: jahr - 1, taetigkeit: 'neu', gehalt: 0 };
+const startErgebnis = berechne(start);
+const a = anzeige(start, startErgebnis);
+const sichtbar = hinweisSichtbar(startErgebnis);
+
+const quellen = [...werte.quellen, ...REGEL_QUELLEN];
+const stand = new Date(quellen.map((q) => q.abgerufen).sort().at(-1)!);
+
+// Rechenbeispiele: werden beim Build mit derselben Formel gerechnet wie der Rechner
+const anna: Eingabe = { jahr, umsatz: 30000, ausgaben: 4000, gruendungsjahr: jahr - 1, taetigkeit: 'neu', gehalt: 0 };
+const ben: Eingabe = { jahr, umsatz: 60000, ausgaben: 12000, gruendungsjahr: jahr - 8, taetigkeit: 'gewerbe', gehalt: 0 };
+const ra = berechne(anna);
+const rb = berechne(ben);
+const minBeitrag = berechne({ ...ben, umsatz: 0, ausgaben: 0 }).endgueltig.gesamt;
+
+const titel = `Rechner ${jahr}: Wie viel für Steuer und SVS zurücklegen?`;
+const url = abs(RECHNER_PATH);
+const jsonLd = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Startseite', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: titel, item: url },
+    ],
+  },
+];
+---
+
+<Base
+  title={titel}
+  description={`Kostenloser Rechner für Selbstständige in Österreich: SVS-Beiträge und Einkommensteuer ${jahr} schätzen und sehen, wie viel du pro Monat zurücklegen solltest.`}
+  image="/og/rechner.png"
+  imageAlt="Rechner: Wie viel für Steuer und SVS zurücklegen?"
+  jsonLd={jsonLd}
+>
+  <section class="kopf">
+    <div class="container">
+      <p class="eyebrow">Rechner für Selbstständige in Österreich</p>
+      <h1>Wie viel für Steuer und SVS zurücklegen?</h1>
+      <p class="lead">
+        Gib ein, was du {jahr} ungefähr einnimmst und ausgibst. Der Rechner schätzt deine SVS-Beiträge und deine
+        Einkommensteuer und zeigt dir, wie viel du pro Monat zur Seite legen solltest.
+      </p>
+      <p class="note">Ohne Registrierung · deine Eingaben bleiben in deinem Browser und werden nicht übertragen</p>
+
+      <div class="rechner" id="rechner">
+        <form class="card" autocomplete="off" aria-label="Deine Angaben">
+          <h2>Deine Angaben</h2>
+          <div class="feld">
+            <label for="umsatz">Umsatz im Jahr (€)</label>
+            <input id="umsatz" name="umsatz" type="text" inputmode="decimal" value="40.000" aria-describedby="umsatz-h" />
+            <p id="umsatz-h" class="hilfe">Alles, was du deinen Kund:innen im ganzen Jahr verrechnest, ohne Umsatzsteuer.</p>
+            <p id="umsatz-f" class="fehler" role="alert" hidden>Bitte gib einen Betrag ein, zum Beispiel 40.000.</p>
+          </div>
+          <div class="feld">
+            <label for="ausgaben">Ausgaben im Jahr (€)</label>
+            <input id="ausgaben" name="ausgaben" type="text" inputmode="decimal" value="8.000" aria-describedby="ausgaben-h" />
+            <p id="ausgaben-h" class="hilfe">Was du für deine Arbeit ausgibst, zum Beispiel für Software, Geräte oder Fahrten – ohne die SVS.</p>
+            <p id="ausgaben-f" class="fehler" role="alert" hidden>Bitte gib einen Betrag ein, zum Beispiel 8.000.</p>
+          </div>
+          <div class="feld">
+            <label for="jahr">Kalenderjahr</label>
+            <select id="jahr" name="jahr" aria-describedby="jahr-h">
+              {freigegebeneJahre.map((j) => <option value={j} selected={j === jahr}>{j}</option>)}
+            </select>
+            <p id="jahr-h" class="hilfe">Für welches Jahr du rechnen willst, denn die Werte ändern sich jedes Jahr. {jahr + 1} kommt dazu, sobald alle Werte endgültig feststehen.</p>
+          </div>
+          <div class="feld">
+            <label for="gruendung">Selbstständig seit</label>
+            <select id="gruendung" name="gruendung" aria-describedby="gruendung-h">
+              <option value="0">{jahr}</option>
+              <option value="1" selected>{jahr - 1}</option>
+              <option value="2">{jahr - 2}</option>
+              <option value="3">{jahr - 3} oder früher</option>
+            </select>
+            <p id="gruendung-h" class="hilfe">In den ersten drei Jahren zahlst du der SVS vorerst nur den Mindestbeitrag, der Rest kommt später.</p>
+          </div>
+          <fieldset class="feld">
+            <legend>Wie bist du selbstständig?</legend>
+            <label class="wahl"><input type="radio" name="taetigkeit" value="neu" checked /> Neue Selbstständigkeit</label>
+            <label class="wahl"><input type="radio" name="taetigkeit" value="gewerbe" /> Mit Gewerbeschein</label>
+            <p class="hilfe">Hast du ein Gewerbe angemeldet, wähl „Mit Gewerbeschein“ – sonst bist du meist Neue:r Selbstständige:r.</p>
+          </fieldset>
+          <div class="feld">
+            <label for="gehalt">Einkommen aus Anstellung im Jahr (€)</label>
+            <input id="gehalt" name="gehalt" type="text" inputmode="decimal" value="0" aria-describedby="gehalt-h" />
+            <p id="gehalt-h" class="hilfe">
+              Nur wenn du daneben angestellt bist: der Betrag bei Kennzahl 245 auf deinem Jahreslohnzettel (L16), grob
+              Monatsbrutto × 12 × 0,8.
+            </p>
+            <p id="gehalt-f" class="fehler" role="alert" hidden>Bitte gib einen Betrag ein oder 0.</p>
+          </div>
+          <noscript><p class="fehler">Zum Rechnen brauchst du JavaScript. Du siehst hier ein Beispiel mit den eingetragenen Werten.</p></noscript>
+        </form>
+
+        <div class="ergebnis">
+          <h2>Dein Ergebnis</h2>
+          <div class="haupt" role="status">
+            <p class="haupt-label">Leg pro Monat zurück</p>
+            <p class="haupt-zahl">ca. <span data-feld="monat">{a.monat}</span></p>
+            <p class="haupt-text" data-feld="anteil">{a.anteil}</p>
+          </div>
+          <p class="hinweis" id="veraltet" hidden>Bitte prüf deine Angaben. Das Ergebnis gehört noch zu deinen vorigen Werten.</p>
+          <dl class="zahlen">
+            <div><dt>SVS-Beiträge fürs Jahr</dt><dd>ca. <span data-feld="svs">{a.svs}</span></dd></div>
+            <div><dt>Einkommensteuer fürs Jahr</dt><dd>ca. <span data-feld="steuer">{a.steuer}</span></dd></div>
+            <div class="bleibt"><dt>Das bleibt dir vom Gewinn</dt><dd>ca. <span data-feld="bleibt">{a.bleibt}</span></dd></div>
+          </dl>
+          <p class="klein" data-feld="laufendSatz">{a.laufendSatz}</p>
+
+          <p class="hinweis" data-hinweis="spaeter" hidden={!sichtbar.spaeter}>
+            <strong>Erste Jahre:</strong> Ein großer Teil deiner SVS-Beiträge wird erst nach dem Steuerbescheid
+            nachverrechnet. Leg das Geld trotzdem jetzt schon zurück.
+          </p>
+          <p class="hinweis" data-hinweis="annahme" hidden={!sichtbar.annahme}>
+            <strong>Ab dem vierten Jahr:</strong> Der Rechner nimmt an, dass dein Gewinn in den letzten Jahren ähnlich hoch war.
+            War er früher niedriger, schreibt dir die SVS vorerst weniger vor und verrechnet den Rest später nach.
+          </p>
+          <p class="hinweis" data-hinweis="gutschrift" hidden={!sichtbar.gutschrift}>
+            <strong>Gutschrift möglich:</strong> Neben deiner Anstellung können die endgültigen SVS-Beiträge niedriger sein als
+            das, was du vorerst zahlst. Die Rücklage rechnet mit dem höheren Betrag.
+          </p>
+          <p class="hinweis" data-hinweis="verlust" hidden={!sichtbar.verlust}>
+            <strong>Verlust:</strong> Du zahlst keine Einkommensteuer auf deine Selbstständigkeit. Mit Gewerbeschein fallen
+            aber meist trotzdem die Mindestbeiträge der SVS an.
+          </p>
+          <p class="hinweis" data-hinweis="ausnahme" hidden={!sichtbar.ausnahme}>
+            <strong>Kleiner Gewinn mit Gewerbeschein:</strong> Vielleicht kannst du dich von der Pensions- und
+            Krankenversicherung ausnehmen lassen. Dafür brauchst du einen Antrag bei der SVS. Der Rechner berücksichtigt das
+            nicht.
+          </p>
+          <p class="hinweis" data-hinweis="hoechstbasis" hidden={!sichtbar.hoechstbasis}>
+            <strong>Hohes Gesamteinkommen:</strong> Mit deinem Gehalt zusammen liegst du vermutlich über der Höchstbeitragsgrundlage.
+            Das ist der Betrag, bis zu dem du Sozialversicherung zahlst. Deine SVS-Beiträge sind dann niedriger, als der Rechner
+            anzeigt.
+          </p>
+
+          <details class="weg">
+            <summary>Rechenweg anzeigen</summary>
+            <h3>1. Dein Gewinn</h3>
+            <dl>
+              <div><dt>Umsatz</dt><dd data-feld="umsatz">{a.umsatz}</dd></div>
+              <div><dt>Ausgaben</dt><dd data-feld="ausgaben">{a.ausgaben}</dd></div>
+              <div class="summe"><dt>Gewinn vor SVS</dt><dd data-feld="gewinn">{a.gewinn}</dd></div>
+            </dl>
+            <h3>2. Einkünfte</h3>
+            <dl>
+              <div><dt>Gewinn vor SVS</dt><dd data-feld="gewinn">{a.gewinn}</dd></div>
+              <div><dt>SVS, die du im laufenden Jahr zahlst</dt><dd data-feld="svsAbzug">{a.svsAbzug}</dd></div>
+              <div><dt data-feld="freibetragText">{a.freibetragText}</dt><dd data-feld="freibetrag">{a.freibetrag}</dd></div>
+              <div class="summe"><dt>Einkünfte aus deiner Selbstständigkeit</dt><dd data-feld="einkuenfte">{a.einkuenfte}</dd></div>
+            </dl>
+            <h3>3. SVS-Beiträge fürs ganze Jahr</h3>
+            <dl>
+              <div><dt>Deine Einkünfte</dt><dd data-feld="einkuenfte">{a.einkuenfte}</dd></div>
+              <div><dt>dazu die laufenden Beiträge zur Pensions- und Krankenversicherung</dt><dd data-feld="hinzurechnung">{a.hinzurechnung}</dd></div>
+              <div><dt data-feld="basisText">{a.basisText}</dt><dd data-feld="basis">{a.basis}</dd></div>
+              <div><dt data-feld="pvText">{a.pvText}</dt><dd data-feld="pv">{a.pv}</dd></div>
+              <div><dt data-feld="kvText">{a.kvText}</dt><dd data-feld="kv">{a.kv}</dd></div>
+              <div><dt data-feld="vorsorgeText">{a.vorsorgeText}</dt><dd data-feld="vorsorge">{a.vorsorge}</dd></div>
+              <div><dt>Unfallversicherung (fix)</dt><dd data-feld="uv">{a.uv}</dd></div>
+              <div class="summe"><dt>SVS gesamt</dt><dd data-feld="svsGesamt">{a.svsGesamt}</dd></div>
+              <div><dt>davon zahlst du im laufenden Jahr</dt><dd data-feld="laufend">{a.laufend}</dd></div>
+              <div><dt data-feld="nachzahlungText">{a.nachzahlungText}</dt><dd data-feld="nachzahlung">{a.nachzahlung}</dd></div>
+            </dl>
+            <h3>4. Einkommensteuer</h3>
+            <dl>
+              <div><dt>Deine Einkünfte</dt><dd data-feld="einkuenfte">{a.einkuenfte}</dd></div>
+              <div><dt>dazu dein Einkommen aus Anstellung</dt><dd data-feld="gehalt">{a.gehalt}</dd></div>
+              <div class="summe"><dt>Einkommensteuer, die durch die Selbstständigkeit dazukommt</dt><dd data-feld="steuerGenau">{a.steuerGenau}</dd></div>
+            </dl>
+            <h3>5. Ergebnis</h3>
+            <dl>
+              <div><dt>Rücklage: SVS + Einkommensteuer</dt><dd data-feld="ruecklage">{a.ruecklage}</dd></div>
+              <div class="summe"><dt>Gewinn minus SVS und Einkommensteuer</dt><dd data-feld="bleibtGenau">{a.bleibtGenau}</dd></div>
+            </dl>
+          </details>
+          <p class="klein">Schätzung, keine Steuerberatung. Was der Rechner nicht berücksichtigt, steht <a href="#grenzen">weiter unten</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="text">
+    <div class="container prose">
+      <h2>So rechnet der Rechner</h2>
+      <ol>
+        <li><strong>Gewinn:</strong> Umsatz minus Ausgaben. Umsatzsteuer gehört nicht dazu, die legst du extra zurück.</li>
+        <li>
+          <strong>SVS:</strong> Rund ein Viertel deines Einkommens geht an die Sozialversicherung der Selbständigen. Mit
+          Gewerbeschein zahlst du {jahr} mindestens rund {euro(minBeitrag)} im Jahr, auch bei wenig Gewinn (außer du bist daneben angestellt). In den ersten drei
+          Jahren schreibt dir die SVS vorerst nur diesen Mindestbeitrag vor und rechnet später nach. Mehr dazu im Beitrag zur{' '}
+          <a href="/blog/svs-nachzahlung-erklaert">SVS-Nachzahlung</a>.
+        </li>
+        <li>
+          <strong>Einkommensteuer:</strong> Vom Gewinn gehen die bezahlten SVS-Beiträge und der{' '}
+          <a href="/blog/gewinnfreibetrag-grundfreibetrag">Grundfreibetrag</a> weg. Auf den Rest gelten die{' '}
+          <a href="/blog/einkommensteuer-tarifstufen-oesterreich">Tarifstufen der Einkommensteuer</a>. Bist du daneben
+          angestellt, zeigt der Rechner nur die Steuer, die durch die Selbstständigkeit dazukommt.
+        </li>
+        <li><strong>Rücklage:</strong> SVS plus Einkommensteuer, geteilt durch zwölf.</li>
+      </ol>
+
+      <h2>Zwei Rechenbeispiele für {jahr}</h2>
+      <h3>Anna, Trainerin im zweiten Jahr</h3>
+      <p>
+        Anna ist Neue Selbstständige. Sie verrechnet {euro(anna.umsatz)} und hat {euro(anna.ausgaben)} Ausgaben, ihr Gewinn ist also{' '}
+        {euro(ra.gewinn)}. Im laufenden Jahr schreibt ihr die SVS nur rund {euro(ra.laufend.gesamt)} vor. Endgültig fallen für dieses
+        Jahr aber rund {euro(ra.endgueltig.gesamt)} an, <strong>rund {euro(ra.nachzahlung)} kommen später als Nachzahlung</strong>.
+        Dazu kommen rund {euro(ra.einkommensteuer)} Einkommensteuer.
+      </p>
+      <p>
+        Anna sollte rund <strong>{euro(ra.ruecklageMonat)} im Monat</strong> einplanen, das sind etwa {prozent(ra.anteilUmsatz)} ihres
+        Umsatzes. Vom Gewinn bleiben ihr rund {euro(ra.bleibt)}.
+      </p>
+      <h3>Ben, Grafiker mit Gewerbeschein seit acht Jahren</h3>
+      <p>
+        Ben verrechnet {euro(ben.umsatz)} und hat {euro(ben.ausgaben)} Ausgaben, sein Gewinn ist {euro(rb.gewinn)}. Weil sein Gewinn seit
+        Jahren ähnlich hoch ist, zahlt er seine SVS-Beiträge von rund {euro(rb.endgueltig.gesamt)} schon im laufenden Jahr. Eine
+        größere Nachzahlung ist nicht zu erwarten. Dazu kommen rund {euro(rb.einkommensteuer)} Einkommensteuer.
+      </p>
+      <p>
+        Ben plant rund <strong>{euro(rb.ruecklageMonat)} im Monat</strong> ein, etwa {prozent(rb.anteilUmsatz)} seines Umsatzes. Rund{' '}
+        {euro(rb.laufend.gesamt / 4)} pro Quartal gehen davon direkt an die SVS, rund {euro(nochZurueck(rb))} im Jahr bleiben für das
+        Finanzamt auf dem Rücklagenkonto. Vom Gewinn bleiben ihm rund {euro(rb.bleibt)}.
+      </p>
+      <p class="note">Anna und Ben sind erfunden, die Zahlen rechnet dieselbe Formel wie oben im Rechner.</p>
+
+      <h2 id="grenzen">Was der Rechner nicht berücksichtigt</h2>
+      <ul>
+        <li><strong>Gründung mitten im Jahr:</strong> Er rechnet immer mit zwölf Monaten.</li>
+        <li>
+          <strong>Schwankende Gewinne ab dem vierten Jahr:</strong> Er nimmt an, dass dein Gewinn in den letzten Jahren ähnlich war.
+          War er früher niedriger, kommt noch eine Nachzahlung – war er höher, eine Gutschrift.
+        </li>
+        <li><strong>Nachzahlungen für frühere Jahre</strong>, die du heuer bezahlst. Sie senken deinen Gewinn und erhöhen gleichzeitig die Basis für die SVS.</li>
+        <li><strong>Ausnahme von der Pflichtversicherung</strong> für kleine Gewerbe (auf Antrag bei der SVS).</li>
+        <li><strong>Freiwillige Versicherung</strong> von Neuen Selbstständigen unter der Versicherungsgrenze.</li>
+        <li>
+          <strong>Anstellung daneben:</strong> Liegst du mit Gehalt und Selbstständigkeit zusammen über der Höchstbeitragsgrundlage,
+          zahlst du weniger SVS als angezeigt. Auch in den ersten Jahren kann neben einer Anstellung weniger anfallen. Bei höchstens 730 Euro Einkünften neben dem Gehalt fällt keine Einkommensteuer an.
+        </li>
+        <li><strong>Pension, Kinderbetreuungsgeld und andere Einkünfte</strong> sowie Verluste, die du mit einem Gehalt gegenrechnest.</li>
+        <li><strong>Absetzbeträge und Sonderausgaben</strong>, zum Beispiel den Familienbonus Plus. Sie senken deine Steuer noch.</li>
+        <li><strong>Freibetrag für Investitionen</strong> bei Gewinnen über 33.000 Euro. Mehr dazu im Beitrag zum <a href="/blog/gewinnfreibetrag-grundfreibetrag">Gewinnfreibetrag</a>.</li>
+        <li><strong>Pauschalierung</strong>, also ein fixer Prozentsatz statt deiner echten Ausgaben. Du kannst den pauschalen Betrag aber als Ausgaben eintragen.</li>
+        <li><strong>Umsatzsteuer</strong> und Beiträge an die Wirtschaftskammer.</li>
+        <li><strong>Freie Berufe mit eigener Versicherung</strong>, zum Beispiel Ärzt:innen oder Ziviltechniker:innen.</li>
+      </ul>
+
+      <h2>Warum andere Zahlen als im Blogbeitrag?</h2>
+      <p>
+        Im Beitrag <a href="/blog/wie-viel-zuruecklegen-steuer-svs">Wie viel für Steuer und SVS zurücklegen?</a> rechnen wir die
+        SVS bewusst einfach vom ganzen Gewinn. Der Rechner zieht auch den Grundfreibetrag ab und unterscheidet, was du heuer zahlst und
+        was später kommt. Er ist deshalb genauer, die Beträge weichen etwas ab.
+      </p>
+
+      <h2>Quellen</h2>
+      <p>Alle Werte für {jahr}, Stand: {formatDate(stand)}.</p>
+      <ul>
+        {
+          quellen.map((q) => (
+            <li>
+              <a href={q.url}>{q.titel}</a>: {q.belegt} (abgerufen am {formatDate(new Date(q.abgerufen))})
+            </li>
+          ))
+        }
+      </ul>
+      <aside class="note">
+        <p>
+          <strong>Hinweis:</strong> Der Rechner liefert eine Schätzung und ersetzt keine Steuerberatung. Verbindlich sind dein
+          Einkommensteuerbescheid und die Vorschreibung der SVS.
+        </p>
+      </aside>
+      <div class="cta card">
+        <h2>Nie wieder selbst nachrechnen</h2>
+        <p>Klaro rechnet mit deinen echten Rechnungen und Ausgaben und zeigt dir laufend, wie viel du zurücklegen solltest. Kostenlos in der Testphase.</p>
+        <a href={REGISTER_URL} class="btn btn-primary">Kostenlos starten</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { anzeige, hinweisSichtbar } from '../../rechner/anzeige';
+  import { berechne, liesBetrag } from '../../rechner/berechnung';
+
+  const wurzel = document.getElementById('rechner')!;
+  const form = wurzel.querySelector('form')!;
+  const jahrWahl = form.querySelector<HTMLSelectElement>('#jahr')!;
+  const gruendungWahl = form.querySelector<HTMLSelectElement>('#gruendung')!;
+
+  /** Betrag lesen und Fehlermeldung ein-/ausblenden */
+  function betrag(id: string): number {
+    const feld = form.querySelector<HTMLInputElement>(`#${id}`)!;
+    const wert = liesBetrag(feld.value);
+    const falsch = Number.isNaN(wert);
+    feld.setAttribute('aria-invalid', String(falsch));
+    feld.setAttribute('aria-describedby', falsch ? `${id}-f ${id}-h` : `${id}-h`);
+    form.querySelector<HTMLElement>(`#${id}-f`)!.hidden = !falsch;
+    return wert;
+  }
+
+  function rechne() {
+    const jahr = Number(jahrWahl.value);
+    for (const o of gruendungWahl.options) o.text = `${jahr - Number(o.value)}${o.value === '3' ? ' oder früher' : ''}`;
+    const eingabe = {
+      jahr,
+      umsatz: betrag('umsatz'),
+      ausgaben: betrag('ausgaben'),
+      gehalt: betrag('gehalt'),
+      gruendungsjahr: jahr - Number(gruendungWahl.value),
+      taetigkeit: form.querySelector<HTMLInputElement>('[name=taetigkeit][value=gewerbe]')!.checked ? ('gewerbe' as const) : ('neu' as const),
+    };
+    const gueltig = ![eingabe.umsatz, eingabe.ausgaben, eingabe.gehalt].some(Number.isNaN);
+    wurzel.classList.toggle('ungueltig', !gueltig);
+    document.getElementById('veraltet')!.hidden = gueltig;
+    if (!gueltig) return;
+    const ergebnis = berechne(eingabe);
+    const texte: Record<string, string> = anzeige(eingabe, ergebnis);
+    for (const el of wurzel.querySelectorAll<HTMLElement>('[data-feld]')) {
+      const text = texte[el.dataset.feld!]!;
+      if (el.textContent !== text) el.textContent = text;
+    }
+    const sichtbar: Record<string, boolean> = hinweisSichtbar(ergebnis);
+    for (const el of wurzel.querySelectorAll<HTMLElement>('[data-hinweis]')) el.hidden = !sichtbar[el.dataset.hinweis!];
+  }
+
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', rechne);
+  rechne(); // Browser stellt beim Zurückgehen manchmal alte Eingaben wieder her
+</script>
+
+<style>
+  .kopf {
+    padding: 48px 0 64px;
+    background: linear-gradient(180deg, var(--primary-50), #fff);
+  }
+  h1 {
+    font-size: clamp(1.9rem, 5vw, 2.8rem);
+    margin: 0 0 14px;
+  }
+  .lead {
+    font-size: 1.15rem;
+    max-width: 720px;
+    margin: 0 0 10px;
+  }
+  .rechner {
+    display: grid;
+    gap: 24px;
+    margin-top: 28px;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .rechner {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .rechner h2 {
+    font-size: 1.25rem;
+    margin: 0 0 16px;
+  }
+  .feld {
+    margin: 0 0 18px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .feld > label,
+  legend {
+    display: block;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    padding: 0;
+  }
+  input[type='text'],
+  select {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid var(--muted);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+  }
+  input[aria-invalid='true'] {
+    border-color: #b91c1c;
+  }
+  .feld > .wahl {
+    display: flex;
+    margin: 0;
+    font-weight: 400;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+  }
+  .wahl input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--primary);
+  }
+  .card .hilfe,
+  .hilfe {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .card .fehler {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #b91c1c;
+  }
+  .ergebnis {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 0 20px 50px rgb(15 23 42 / 0.08);
+  }
+  .ungueltig .haupt,
+  .ungueltig .zahlen {
+    opacity: 0.45;
+  }
+  .haupt {
+    background: var(--amber-100);
+    border-radius: 14px;
+    padding: 16px;
+    color: var(--amber-800);
+  }
+  .haupt p {
+    margin: 0;
+  }
+  .haupt-label {
+    font-weight: 700;
+  }
+  .haupt .haupt-zahl {
+    font-size: 2.2rem;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  dl {
+    margin: 16px 0;
+  }
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  dd {
+    margin: 0;
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .zahlen dd {
+    font-weight: 700;
+  }
+  .zahlen .bleibt {
+    border: 0;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--primary-50);
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .summe dt,
+  .summe dd {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .klein {
+    font-size: 0.95rem;
+    margin: 0 0 12px;
+  }
+  .hinweis {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--primary);
+    border-radius: 0 12px 12px 0;
+    background: var(--bg-soft);
+    font-size: 0.95rem;
+  }
+  .weg {
+    margin: 16px 0;
+  }
+  .weg summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    min-height: 32px;
+  }
+  .weg h3 {
+    font-size: 1rem;
+    margin: 20px 0 0;
+  }
+  .weg dl {
+    margin: 4px 0 0;
+    font-size: 0.92rem;
+  }
+  .text {
+    padding: 24px 0 80px;
+  }
+  .cta {
+    margin-top: 32px;
+    background: var(--primary-50);
+    border-color: var(--primary-100);
+  }
+  .cta h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+  }
+  .cta p {
+    margin: 0 0 16px;
+  }
+</style>

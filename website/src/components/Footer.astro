@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { AUTHOR_PATH, LOGIN_URL, OPERATOR, REGISTER_URL } from '../consts';
+import { AUTHOR_PATH, LOGIN_URL, OPERATOR, RECHNER_PATH, REGISTER_URL } from '../consts';
 const year = new Date().getFullYear();
 ---
 
@@ -17,6 +17,7 @@ const year = new Date().getFullYear();
       <h2>Klaro</h2>
       <a href="/#funktionen">Funktionen</a>
       <a href="/#fragen">Häufige Fragen</a>
+      <a href={RECHNER_PATH}>Rechner: Steuer und SVS</a>
       <a href="/blog">Blog</a>
       <a href={AUTHOR_PATH}>Über Klaro</a>
     </nav>
