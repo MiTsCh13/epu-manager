@@ -1,4 +1,4 @@
-// /og/standard.png, /og/logo.png, /og/rechner.png und /og/blog/<slug>.png
+// /og/standard.png, /og/logo.png, /og/rechner.png, /og/fuer-djs.png und /og/blog/<slug>.png
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import { renderLogo, renderOgImage } from '../../lib/ogImage';
@@ -14,6 +14,10 @@ export const getStaticPaths = (async () => {
     {
       params: { slug: 'rechner' },
       props: { eyebrow: 'Rechner für Selbstständige in Österreich', title: 'Wie viel für Steuer und SVS zurücklegen?' },
+    },
+    {
+      params: { slug: 'fuer-djs' },
+      props: { eyebrow: 'Klaro für DJs', title: 'Buchhaltung für DJs in Österreich' },
     },
     ...posts.map((p) => ({
       params: { slug: `blog/${p.id}` },

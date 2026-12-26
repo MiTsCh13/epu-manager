@@ -61,7 +61,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ### 12. Arbeitszimmer und Homeoffice: Was du absetzen kannst
 - **Suchbegriffe:** Arbeitszimmer absetzen Selbstständige, Homeoffice Pauschale, Arbeitsplatzpauschale
-- **Inhalt:** Voraussetzungen für das Arbeitszimmer, Arbeitsplatzpauschale, Beispiele.
+- **Inhalt:** Voraussetzungen für das Arbeitszimmer, Beispiele. Achtung: Die Arbeitsplatzpauschale entfällt ab 2027 (WKO).
 - **Quellen:** RIS (§ 4 Abs. 4 Z 8 EStG, § 20 EStG), BMF
 - **Klaro-Bezug:** Ausgaben in Klaro richtig zuordnen.
 
