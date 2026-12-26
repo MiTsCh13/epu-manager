@@ -2,6 +2,7 @@
 title: 'Gewinnfreibetrag 2026: Der Grundfreibetrag einfach erklärt'
 description: 'Mit dem Grundfreibetrag sind 15 % deines Gewinns bis 33.000 Euro steuerfrei – automatisch. Was er bringt und wann der investitionsbedingte Teil dazukommt.'
 date: 2026-12-20
+updated: 2026-12-26
 checked: 'Dezember 2026'
 related:
   - einkommensteuer-tarifstufen-oesterreich
@@ -98,7 +99,7 @@ Begünstigt sind Wirtschaftsgüter, die
 - sich **abnutzen** und dauerhaft in deinem Betrieb bleiben (zum Beispiel Maschinen, Büromöbel oder Hardware),
 - und eine übliche **Nutzungsdauer von mindestens vier Jahren** haben.
 
-Nicht begünstigt sind unter anderem **gebrauchte** Wirtschaftsgüter, **Pkw** und **Software**.
+Nicht begünstigt sind unter anderem **gebrauchte** Wirtschaftsgüter, **Pkw** und **Software**. Auch **geringwertige Wirtschaftsgüter** (Anschaffungen bis 1.000 Euro) zählen nicht, wenn du sie sofort als Betriebsausgabe absetzt.
 
 Außerdem musst du das Wirtschaftsgut **mindestens vier Jahre** im Betrieb behalten. Scheidet es früher aus, wird der Freibetrag nachträglich versteuert.
 
