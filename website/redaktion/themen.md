@@ -117,7 +117,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## In Prüfung
 
-- `rechnung-pflichtangaben-oesterreich` – Rechnung schreiben: Pflichtangaben (27. Dezember 2026)
+- `rechnung-pflichtangaben-oesterreich` – Rechnung schreiben: Pflichtangaben (27. Dezember 2026, [Pull Request #17](https://github.com/MiTsCh13/epu-manager/pull/17))
 
 ---
 
