@@ -117,7 +117,7 @@ export function ClientFormModal({
         <Field
           label="Straße und Hausnummer"
           optional
-          hint="Auf Rechnungen über 400 € muss die Anschrift deines Kunden stehen."
+          hint="Pflicht auf Rechnungen über 400 € – als Kleinunternehmer nur bei Kunden im Ausland."
           autoComplete="street-address"
           value={form.address}
           error={errors.address}
@@ -146,7 +146,7 @@ export function ClientFormModal({
           label={<Term k="uid" />}
           optional
           placeholder="ATU12345678"
-          hint="Nur bei Firmen. Pflicht auf Rechnungen über 10.000 €."
+          hint="Nur bei Firmen. Pflicht auf Rechnungen über 10.000 € – als Kleinunternehmer nur bei Kunden im Ausland."
           value={form.uid_number}
           error={errors.uid_number}
           onChange={(e) => set({ uid_number: e.target.value })}
