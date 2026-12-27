@@ -33,7 +33,7 @@ Die Kleinunternehmerregelung gilt, solange dein Umsatz **55.000 Euro netto pro K
 
 - **Behalte deinen Umsatz im Blick**, besonders gegen Jahresende und bei großen Aufträgen.
 - **Plan voraus:** Wenn absehbar ist, dass du über die Grenze kommst, überleg mit deiner Steuerberatung, ab wann du Umsatzsteuer verrechnest – und wie sich das auf deine Preise auswirkt.
-- **Auf der Rechnung** braucht es als Kleinunternehmer:in einen Hinweis, warum keine Umsatzsteuer ausgewiesen ist.
+- **Auf der Rechnung** braucht es als Kleinunternehmer:in einen Hinweis, warum keine Umsatzsteuer ausgewiesen ist. In unserer [Rechnungsvorlage](/vorlagen/rechnung-kleinunternehmer) steht er schon drin.
 
 ## So hilft dir Klaro
 

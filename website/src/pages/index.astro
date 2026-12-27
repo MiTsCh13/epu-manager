@@ -68,7 +68,7 @@ const usps = [
 const features = [
   'Rechnungen und Honorarnoten mit fortlaufender Nummer',
   'Vorlagen mit Logo, Farbe und Schrift – auch aus deiner bisherigen Rechnung',
-  'Rechnung per E-Mail senden, als bezahlt markieren, stornieren',
+  'E-Mail zur Rechnung vorbereiten, Rechnung als bezahlt markieren, stornieren',
   'Kunden sowie Leistungen & Produkte mit Preisen',
   'Ausgaben in verständlichen Kategorien, Belege hochladen',
   'Kilometergeld und Tagesgeld für Dienstreisen',
@@ -77,8 +77,8 @@ const features = [
   'SVS-Beiträge, Nachzahlung und Rücklage im Blick',
   'Gewinn und geschätzte Einkommensteuer fürs ganze Jahr',
   'Warnung vor der Kleinunternehmergrenze',
-  'Übernahme deiner bisherigen Zahlen aus Excel',
-  'Sprachsteuerung für Fahrten und Rechnungen',
+  'Übernahme deiner bisherigen Zahlen aus Excel oder CSV',
+  'Sprachsteuerung für Fahrten und Rechnungen (in Chrome, Edge und Safari)',
   'Ausgaben mit Kennzahl fürs Formular E1a (FinanzOnline)',
   'Am Computer und am Handy – ohne Installation',
 ];
@@ -98,11 +98,11 @@ const faqs = [
   },
   {
     q: 'Wofür ist Klaro (noch) nicht geeignet?',
-    a: 'Wenn du doppelte Buchführung (Bilanz) brauchst, Mitarbeiter:innen beschäftigst oder eine Registrierkasse brauchst. Klaro ist keine Registrierkasse und übermittelt nichts an FinanzOnline.',
+    a: 'Wenn du doppelte Buchführung (Bilanz) brauchst, Mitarbeiter:innen beschäftigst eine Registrierkasse oder eine Umsatzsteuervoranmeldung brauchst. Klaro ist keine Registrierkasse und übermittelt nichts an FinanzOnline.',
   },
   {
     q: 'Wo liegen meine Daten?',
-    a: 'In einer Datenbank von Supabase in einem Rechenzentrum in Irland (EU). Für einzelne Funktionen – KI, Routenplaner, Spracheingabe, E-Mail – gehen nur die dafür nötigen Daten an Dienstleister. Welche das sind, steht in der Datenschutzerklärung der App.',
+    a: 'In einer Datenbank von Supabase in einem Rechenzentrum in Irland (EU). Für einzelne Funktionen – KI, Routenplaner, Spracheingabe, E-Mail – gehen nur die dafür nötigen Daten an Dienstleister, bei der KI auch in die USA. Welche das sind, steht in der Datenschutzerklärung der App.',
   },
   {
     q: 'Muss ich etwas installieren?',
@@ -133,7 +133,7 @@ const faqs = [
           <a href={REGISTER_URL} class="btn btn-primary">Kostenlos starten</a>
           <a href="#funktionen" class="btn btn-secondary">Was Klaro kann</a>
         </div>
-        <p class="note">Kostenlos in der Testphase · keine Installation · Daten in der EU</p>
+        <p class="note">Kostenlos in der Testphase · keine Installation · Datenbank in der EU</p>
       </div>
 
       <!-- Beispielansicht (vereinfacht, Beispielwerte) -->
@@ -239,7 +239,7 @@ const faqs = [
       </div>
       <p class="trust">
         <span class="trust-icon"><Icon name="shield" /></span>
-        Deine Daten liegen in einem Rechenzentrum in Irland (EU) – kein Tracking, keine Werbung, kein Verkauf von Daten.
+        Deine Datenbank liegt in einem Rechenzentrum in Irland (EU) – kein Tracking, keine Werbung, kein Verkauf von Daten.
       </p>
     </div>
   </section>

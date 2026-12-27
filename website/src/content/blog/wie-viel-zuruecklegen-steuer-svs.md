@@ -37,9 +37,10 @@ Die Beiträge zur Sozialversicherung der Selbständigen (SVS) sind fast ein fixe
 
 Zusammen sind das **26,83 % plus 155,40 Euro im Jahr**. Gerechnet wird vom Gewinn *vor* Abzug der SVS-Beiträge – die bezahlten Beiträge werden also wieder dazugezählt.
 
-Zwei Grenzen gibt es:
+Drei Grenzen gibt es:
 
-- **Mindestbeitragsgrundlage:** 551,10 Euro im Monat. Auch wenn du weniger verdienst, zahlst du mindestens Beiträge von diesem Betrag – das sind 2026 knapp **1.930 Euro im Jahr** (inklusive Unfallversicherung).
+- **Mindestbeitragsgrundlage:** 551,10 Euro im Monat. Bist du versichert und verdienst weniger, zahlst du mindestens Beiträge von diesem Betrag – das sind 2026 knapp **1.930 Euro im Jahr** (inklusive Unfallversicherung).
+- **Versicherungsgrenze für Neue Selbstständige:** Liegen deine Einkünfte unter 6.613,20 Euro im Jahr, bist du nicht pflichtversichert und zahlst auch keinen Mindestbeitrag. Mit Gewerbeschein gilt diese Grenze nicht automatisch, eine Ausnahme musst du beantragen.
 - **Höchstbeitragsgrundlage:** 8.085 Euro im Monat (97.020 Euro im Jahr). Was du darüber verdienst, ist beitragsfrei.
 
 ## Die Einkommensteuer: wächst mit dem Gewinn
@@ -96,14 +97,14 @@ Leg also das zurück, was laut Rechnung anfällt – **minus dem, was du schon b
 ## So legst du praktisch zurück
 
 - **Eigenes Konto:** Richte dir ein eigenes Konto (oder Unterkonto) nur für Steuer und SVS ein. Was dort liegt, ist nicht deins.
-- **Bei jedem Zahlungseingang:** Überweis sofort deinen Prozentsatz auf das Rücklagenkonto – nicht erst am Monatsende.
+- **Bei jedem Zahlungseingang:** Überweis sofort einen fixen Anteil auf das Rücklagenkonto – nicht erst am Monatsende. Achtung: Die Prozentsätze oben gelten für den Gewinn. Welcher Anteil vom Umsatz das bei dir ist, zeigt dir der [Rechner für Steuer und SVS](/rechner/steuer-svs-ruecklage).
 - **Lieber etwas mehr:** Runde deinen Prozentsatz auf. Was am Ende übrig bleibt, ist ein schöner Bonus – eine Nachzahlung ohne Geld dagegen nicht.
 - **Einmal im Quartal nachrechnen:** Läuft das Jahr besser oder schlechter als gedacht, passt du den Prozentsatz an.
 
 ## Kurz zusammengefasst
 
 - Die Rücklage rechnest du vom **Gewinn**, nicht vom Umsatz. Umsatzsteuer legst du zusätzlich zurück.
-- **SVS 2026:** 26,83 % vom Gewinn plus 155,40 Euro Unfallversicherung im Jahr, mindestens knapp 1.930 Euro.
+- **SVS 2026:** 26,83 % vom Gewinn plus 155,40 Euro Unfallversicherung im Jahr, mindestens knapp 1.930 Euro. Neue Selbstständige unter 6.613,20 Euro Einkünften im Jahr sind nicht pflichtversichert.
 - **Einkommensteuer:** hängt vom Gewinn ab – bis 13.539 Euro Einkommen 0 %, danach steigend.
 - **Faustregel 2026** (ohne andere Einkünfte): rund 28 % bei 20.000 Euro Gewinn, 34 % bei 40.000 Euro, 39 % bei 60.000 Euro.
 - In den **ersten Jahren** kommt ein großer Teil erst später – die Rücklage ist dann besonders wichtig.
