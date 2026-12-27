@@ -1,0 +1,92 @@
+---
+import Seite from '../../layouts/Seite.astro';
+import { Q } from '../../lib/quellen';
+
+const hinweis = 'Umsatzsteuerfrei aufgrund der Kleinunternehmerregelung gemäß § 6 Abs. 1 Z 27 UStG.';
+---
+
+<Seite
+  title="Rechnung Kleinunternehmer Österreich: Vorlage (Word)"
+  description="Kostenlose Rechnungsvorlage für Kleinunternehmer in Österreich als Word-Datei, mit ausgefülltem Muster als PDF, allen Pflichtangaben und dem richtigen Hinweis."
+  pfad="/vorlagen/rechnung-kleinunternehmer"
+  name="Rechnungsvorlage für Kleinunternehmer"
+  eyebrow="Kostenlose Vorlage"
+  h1="Rechnungsvorlage für Kleinunternehmer in Österreich"
+  image="/og/vorlage-rechnung.png"
+  geprueft="2026-12-26"
+  quellen={[Q.ustg11, Q.ustg6, Q.rechnung, Q.kleinunternehmer]}
+  weiterlesen={[
+    ['Kleinunternehmerregelung: Wann du keine Umsatzsteuer verrechnest', '/blog/kleinunternehmerregelung-55000-euro'],
+    ['Alle Funktionen von Klaro', '/funktionen'],
+  ]}
+  ctaTitel="Lieber nicht jedes Mal selbst ausfüllen?"
+  ctaText="Klaro vergibt die Rechnungsnummer, setzt den Hinweis und prüft die Pflichtangaben, bevor du die Rechnung ausstellst. Kostenlos in der Testphase."
+>
+  <p slot="einleitung">
+    Herunterladen, ausfüllen, als PDF speichern, verschicken. Die Vorlage enthält alles, was auf eine Rechnung ohne Umsatzsteuer gehört.
+    Ohne Registrierung.
+  </p>
+
+  <div class="downloads">
+    <a href="/vorlagen/rechnung-kleinunternehmer.docx" download class="btn btn-primary">Vorlage für Word laden</a>
+    <a href="/vorlagen/rechnung-kleinunternehmer-muster.pdf" class="btn btn-secondary">Ausgefülltes Muster ansehen (PDF)</a>
+  </div>
+
+  <h2>Was auf deiner Rechnung stehen muss</h2>
+  <p>
+    Als Kleinunternehmer:in reichen die vereinfachten Angaben, die sonst nur für Rechnungen bis 400 Euro gelten. Das gilt für dich{' '}
+    <strong>unabhängig vom Betrag</strong>:
+  </p>
+  <ol>
+    <li><strong>Dein Name und deine Adresse</strong></li>
+    <li><strong>Ausstellungsdatum</strong> der Rechnung</li>
+    <li><strong>Was du geleistet oder geliefert hast,</strong> mit Menge oder Umfang</li>
+    <li><strong>Wann</strong> du es geleistet hast, als Tag oder Zeitraum</li>
+    <li><strong>Der Betrag</strong></li>
+    <li><strong>Der Hinweis auf die Steuerbefreiung,</strong> zum Beispiel so:</li>
+  </ol>
+  <blockquote><p>{hinweis}</p></blockquote>
+  <p>Den Paragraphen musst du nicht dazuschreiben, er schadet aber nicht.</p>
+
+  <h2>Was wir trotzdem dazuschreiben würden</h2>
+  <p>Diese Angaben verlangt das Gesetz bei der vereinfachten Rechnung nicht. In der Vorlage sind sie drin, weil sie dir Arbeit sparen. Klaro verlangt die Rechnungsnummer immer und die Kundendaten bei Beträgen über 400 Euro:</p>
+  <ul>
+    <li><strong>Name und Adresse deiner Kund:innen:</strong> Firmen brauchen sie für ihre eigene Buchhaltung.</li>
+    <li><strong>Fortlaufende Rechnungsnummer:</strong> So findest du jede Zahlung wieder.</li>
+    <li><strong>Zahlungsziel und IBAN:</strong> Damit klar ist, bis wann und wohin überwiesen wird.</li>
+  </ul>
+
+  <h2>So füllst du die Vorlage aus</h2>
+  <ol>
+    <li>Ersetz alle Texte in eckigen Klammern durch deine Angaben.</li>
+    <li>Speichere die Datei einmal mit deinen eigenen Daten als deine Grundvorlage.</li>
+    <li>Vergib für jede Rechnung die nächste Nummer, zum Beispiel {new Date().getUTCFullYear()}-001, {new Date().getUTCFullYear()}-002.</li>
+    <li>Rechne den Gesamtbetrag nach, Word macht das nicht für dich.</li>
+    <li>Speichere die Rechnung als PDF und heb sie auf.</li>
+  </ol>
+
+  <h2>Häufige Fehler</h2>
+  <ul>
+    <li>
+      <strong>Umsatzsteuer ausgewiesen:</strong> Schreibst du „20 % USt“ auf eine Rechnung an ein Unternehmen, schuldest du sie dem
+      Finanzamt, obwohl du Kleinunternehmer:in bist. Korrigier so eine Rechnung sofort.
+    </li>
+    <li><strong>Hinweis vergessen:</strong> Ohne ihn ist nicht klar, warum keine Umsatzsteuer dabei ist.</li>
+    <li><strong>Leistungsdatum vergessen:</strong> Das Rechnungsdatum allein reicht nicht. Fällt beides auf denselben Tag, schreib das dazu.</li>
+  </ul>
+
+  <h2>Wann die Vorlage nicht passt</h2>
+  <ul>
+    <li><strong>Du verrechnest Umsatzsteuer,</strong> weil du die Kleinunternehmergrenze überschritten hast (<a href="/blog/kleinunternehmerregelung-55000-euro">55.000 Euro, mit Toleranz</a>) oder auf die Regelung verzichtet hast. Dann gelten mehr Pflichtangaben.</li>
+    <li><strong>Deine Kund:innen sind Unternehmen in einem anderen EU-Land.</strong> Dann reicht die vereinfachte Rechnung oft nicht. Frag vorher bei der WKO oder deiner Steuerberatung nach.</li>
+  </ul>
+</Seite>
+
+<style>
+  .downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0;
+  }
+</style>

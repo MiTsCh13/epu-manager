@@ -1,0 +1,30 @@
+---
+// Platzhalter für Screenshots aus der App. Sobald es ein Bild gibt: `bild` (z. B. /screenshots/rechnung.png) und `alt` setzen.
+// Ohne Bild erscheint der Platzhalter nur in der Entwicklung und in Vercel-Vorschauen, nie auf der Live-Seite.
+interface Props {
+  was: string;
+  bild?: string;
+  alt?: string;
+}
+const { was, bild, alt } = Astro.props;
+const live = process.env.VERCEL_ENV === 'production';
+---
+
+{bild ? <img src={bild} alt={alt ?? was} loading="lazy" /> : !live && <p class="platzhalter">Platzhalter: Screenshot „{was}“</p>}
+
+<style>
+  img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .platzhalter {
+    display: grid;
+    place-items: center;
+    min-height: 180px;
+    border: 2px dashed var(--muted);
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+</style>

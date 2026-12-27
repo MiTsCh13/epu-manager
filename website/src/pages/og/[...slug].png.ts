@@ -1,4 +1,4 @@
-// /og/standard.png, /og/logo.png, /og/rechner.png, /og/fuer-djs.png und /og/blog/<slug>.png
+// /og/standard.png, /og/logo.png, /og/rechner.png, Landingpages (/og/fuer-djs.png …) und /og/blog/<slug>.png
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import { renderLogo, renderOgImage } from '../../lib/ogImage';
@@ -18,6 +18,26 @@ export const getStaticPaths = (async () => {
     {
       params: { slug: 'fuer-djs' },
       props: { eyebrow: 'Klaro für DJs', title: 'Buchhaltung für DJs in Österreich' },
+    },
+    {
+      params: { slug: 'fuer-fotografen' },
+      props: { eyebrow: 'Klaro für Fotograf:innen', title: 'Buchhaltung für Fotografen in Österreich' },
+    },
+    {
+      params: { slug: 'fuer-trainer' },
+      props: { eyebrow: 'Klaro für Trainer:innen', title: 'Buchhaltung für Trainer in Österreich' },
+    },
+    {
+      params: { slug: 'funktionen' },
+      props: { eyebrow: 'Funktionen', title: 'Was Klaro kann und was nicht' },
+    },
+    {
+      params: { slug: 'vergleich-freefinance' },
+      props: { eyebrow: 'Vergleich', title: 'FreeFinance oder Klaro: Was passt zu dir?' },
+    },
+    {
+      params: { slug: 'vorlage-rechnung' },
+      props: { eyebrow: 'Kostenlose Vorlage', title: 'Rechnungsvorlage für Kleinunternehmer in Österreich' },
     },
     ...posts.map((p) => ({
       params: { slug: `blog/${p.id}` },

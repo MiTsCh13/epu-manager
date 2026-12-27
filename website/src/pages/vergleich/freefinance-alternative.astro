@@ -1,0 +1,93 @@
+---
+import Seite from '../../layouts/Seite.astro';
+import Tabelle from '../../components/Tabelle.astro';
+import { formatDate } from '../../lib/dates';
+
+const geprueft = '2026-12-26';
+const FF = 'https://www.freefinance.at';
+---
+
+<Seite
+  title="FreeFinance-Alternative für EPU: Klaro im Vergleich"
+  description="FreeFinance oder Klaro? Ein sachlicher Vergleich für Ein-Personen-Unternehmen in Österreich: Funktionen, Preise, Grenzen und für wen welches Programm passt."
+  pfad="/vergleich/freefinance-alternative"
+  name="FreeFinance-Alternative"
+  eyebrow="Vergleich"
+  h1="FreeFinance oder Klaro: Was passt zu dir?"
+  image="/og/vergleich-freefinance.png"
+  geprueft={geprueft}
+  quellen={[
+    ['FreeFinance – Preise', `${FF}/preise.html`],
+    ['FreeFinance – Finanzamt und FinanzOnline', `${FF}/wie-es-funktioniert/steuererklaerung.html`],
+    ['FreeFinance – Alle Funktionen', `${FF}/wie-es-funktioniert/alle-funktionen.html`],
+    ['FreeFinance – Sicherheit', `${FF}/sicherheit.html`],
+  ]}
+  weiterlesen={[
+    ['Alle Funktionen von Klaro', '/funktionen'],
+    ['Rechner: Wie viel für Steuer und SVS zurücklegen?', '/rechner/steuer-svs-ruecklage'],
+  ]}
+  ctaTitel="Probier beide aus"
+  ctaText="FreeFinance kannst du 30 Tage gratis testen, Klaro ist in der Testphase kostenlos. Nach einer Stunde mit deinen eigenen Zahlen weißt du mehr als nach jedem Vergleich."
+>
+  <p slot="einleitung">
+    FreeFinance ist ein umfangreiches Buchhaltungsprogramm aus Österreich, Klaro eine junge App für Ein-Personen-Unternehmen. Diese
+    Seite stammt von Klaro. Wir sagen dir trotzdem offen, wann FreeFinance die bessere Wahl ist.
+  </p>
+
+  <h2>Kurz gesagt</h2>
+  <ul>
+    <li><strong>FreeFinance passt besser,</strong> wenn du Umsatzsteuer meldest, dein Bankkonto anbinden willst, eine Registrierkasse brauchst oder Bilanz machst.</li>
+    <li><strong>Klaro passt besser,</strong> wenn du allein arbeitest, keine Umsatzsteuervoranmeldung brauchst und vor allem verstehen willst, was dir nach SVS und Steuer bleibt.</li>
+  </ul>
+
+  <h2>Der Vergleich im Detail</h2>
+  <Tabelle
+    titel="Vergleich FreeFinance und Klaro"
+    kopf={['Funktion', 'FreeFinance', 'Klaro']}
+    zeilen={[
+      ['Preis pro Monat', '12 bis 35 € netto bei 12 Monaten Laufzeit, 10 bis 32 € bei 36 Monaten; im Voraus zu zahlen', 'kostenlos in der Testphase'],
+      ['Testen', '30 Tage gratis', 'gratis, solange die Testphase läuft'],
+      ['Rechnungen schreiben', 'ja, ab dem Paket Plus (25 € bzw. 22 €)', 'ja'],
+      ['Angebote und Mahnungen', 'ja, ab dem Paket Plus', 'nein'],
+      ['Belege automatisch auslesen', 'ja, 1.000 Belege pro Jahr inklusive', 'ja, bis zu 50 Belege pro Tag'],
+      ['Umsatzsteuervoranmeldung', 'ja, direkt an FinanzOnline', 'nein'],
+      ['Steuererklärung (E1a)', 'erstellt das Formular, du übernimmst die Werte in FinanzOnline', 'zeigt die Kennzahl je Kategorie, du trägst die Werte selbst ein'],
+      ['SVS-Beiträge vorausberechnen', 'ja', 'ja'],
+      ['Bankkonto anbinden', 'ja, ab dem Paket Plus', 'nein'],
+      ['Kilometer- und Tagesgeld', 'ja, im Paket Premium oder um 4 € extra', 'ja'],
+      ['Registrierkasse', 'ja, im Paket Premium oder um 9 € extra', 'nein'],
+      ['Doppelte Buchhaltung', 'ja, eigene Pakete', 'nein'],
+      ['Speicherort der Daten', 'Österreich', 'Datenbank in Irland (EU); Belegfotos und Spracheingaben verarbeitet zusätzlich ein Anbieter in den USA'],
+      ['Seit wann', 'nach eigenen Angaben seit über 15 Jahren', 'neu, in der Testphase'],
+    ]}
+  />
+  <p class="note">
+    Angaben zu FreeFinance laut deren Website, abgerufen am {formatDate(new Date(geprueft))}. Preise für die Einnahmen-Ausgaben-Rechnung,
+    netto ohne 20 % Umsatzsteuer. Preise und Funktionen können sich ändern, schau vor deiner Entscheidung dort nach.
+  </p>
+
+  <h2>Wann FreeFinance die bessere Wahl ist</h2>
+  <ul>
+    <li>Du verrechnest Umsatzsteuer und willst die Voranmeldung direkt aus dem Programm an FinanzOnline schicken.</li>
+    <li>Du hast viele Zahlungen und willst sie über die Bankanbindung zuordnen lassen.</li>
+    <li>Du verkaufst vor Ort und brauchst eine Registrierkasse.</li>
+    <li>Du schreibst regelmäßig Angebote und Mahnungen.</li>
+    <li>Du hast eine GmbH, machst doppelte Buchhaltung oder willst wachsen, ohne das Programm zu wechseln.</li>
+    <li>Dir ist ein Programm wichtig, das seit vielen Jahren am Markt ist.</li>
+  </ul>
+
+  <h2>Wann Klaro die bessere Wahl ist</h2>
+  <ul>
+    <li>Du bist Kleinunternehmer:in und brauchst die Funktionen rund um die Umsatzsteuer nicht.</li>
+    <li>Du willst ohne Vorwissen starten. Klaro erklärt Fachbegriffe dort, wo sie auftauchen, und spricht dich per du an.</li>
+    <li>Deine wichtigste Frage ist: Wie viel von meinem Geld gehört wirklich mir?</li>
+    <li>Du willst Fahrten und Rechnungen per Sprache eintragen (in Chrome, Edge und Safari).</li>
+    <li>Du willst vorerst nichts bezahlen und kommst damit zurecht, dass Klaro noch in der Testphase ist.</li>
+  </ul>
+
+  <h2>Kannst du später wechseln?</h2>
+  <p>
+    Klaro liest Einnahmen und Ausgaben aus Excel-Dateien (.xlsx) und CSV-Dateien ein. Ob dein bisheriges Programm die Daten so ausgibt, wie du sie
+    brauchst, probierst du am besten mit ein paar Zeilen aus. Am einfachsten ist ein Wechsel zum Jahresanfang.
+  </p>
+</Seite>
