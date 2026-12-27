@@ -8,6 +8,9 @@ export const SVS_2026 = {
   registrationThreshold: 6613.2, // Versicherungsgrenze Neue Selbstständige (= 12 × Mindestbeitragsgrundlage)
   incomeTaxThreshold: 13539.0, // Ab hier Einkommensteuer (Tarifstufe 1, Wert 2026)
 
+  // Beitragszuschlag, wenn Neue Selbstständige die Überschreitung zu spät melden (später als 8 Wochen nach dem Steuerbescheid)
+  lateDeclarationSurcharge: 0.093,
+
   // Beitragsgrenzen
   minBasisMonthly: 551.1, // Mindestbeitragsgrundlage/Monat (KV + PV)
   maxBasisMonthly: 8085.0, // Höchstbeitragsgrundlage/Monat

@@ -273,3 +273,167 @@ describe('buildSvsTracker – Einstellungen pro Jahr', () => {
     expect(m.previous!.column.expenses).toBe(3400);
   });
 });
+
+describe('buildSvsTracker – Neue Selbstständige unter der Versicherungsgrenze', () => {
+  // 2. Jahr, 9.000 € Umsatz, 2.500 € Ausgaben, 28.000 € Gehalt. Einkünfte ohne SVS: 6.500 − 15 % = 5.525 € (< 6.613,20 €)
+  const figures = { revenueNet: 7000, revenueGross: 7000, pauschalExtras: { ku: 0, basis: 0 }, reimbursedTravel: 0, depreciation: 0, svsPaid: 0 };
+  const small: TrackerInput = {
+    ...base,
+    businessType: 'neue_selbstaendige',
+    otherIncome: 28000,
+    revenueEstimate: 9000,
+    current: { ...figures, deductibleExpenses: round2((2500 * monthsElapsedInYear(base.today)) / 12) },
+    previous: null,
+  };
+  const svsItems = (m: ReturnType<typeof buildSvsTracker>) => m.reserve.items.filter((i) => i.payee === 'svs');
+
+  it('nichts vorgeschrieben, nichts bezahlt: keine SVS in Rechnung, Rücklage, Zeitplan und Hinweisen', () => {
+    const m = buildSvsTracker({ ...small, today: new Date(2026, 10, 10), current: { ...small.current, deductibleExpenses: round2((2500 * monthsElapsedInYear(new Date(2026, 10, 10))) / 12) } });
+    expect(m.svs.notInsured).toBe(true);
+    expect(m.full.svs).toBe(0);
+    expect(m.ytd.svs).toBe(0);
+    expect(m.full.einkuenfte).toBeCloseTo(5525, 1);
+    expect(m.incomeTax.total).toBeCloseTo(1657.5, 1);
+    expect(svsItems(m)).toEqual([]);
+    expect(m.reserve.total).toBeCloseTo(1657.5, 1);
+    expect(m.remaining).toBeCloseTo(6500 - 1657.5, 1);
+    expect(m.timeline.filter((e) => e.payee === 'svs')).toEqual([]);
+    expect(m.timeline.at(-1)?.note).not.toContain('Mindestbeitrag');
+    expect(m.alerts.some((a) => a.id === 'svs-due')).toBe(false);
+    expect(m.svs).toMatchObject({ quarterlyAmount: 0, quartersDue: 0, quartersOpen: 0, unrecorded: 0, difference: 0, nextDue: null });
+    expect(m.svs.provisional.total).toBe(0);
+  });
+
+  it('Vorschreibung eingetragen (Überschreitungserklärung): versichert, Beiträge zählen, keine Rückzahlung', () => {
+    const m = buildSvsTracker({ ...small, quarterlyPrescription: 482.43 });
+    expect(m.svs.notInsured).toBe(false);
+    expect(m.full.svs).toBe(1929.72);
+    expect(m.svs.final.total).toBe(1929.72); // mindestens Mindestbeitrag
+    expect(svsItems(m)).toMatchObject([{ id: 'svs-quarters', amount: 482.43 }]);
+    expect(m.timeline.filter((e) => e.id.startsWith('svs-q'))).toHaveLength(4);
+    expect(m.svs.nextDue).toEqual(new Date(2026, 10, 30));
+  });
+
+  it('freiwillige Versicherung (Opting-in, KV + UV): genau die Vorschreibung, keine Nachbemessung', () => {
+    // (6.613,20 × 6,8 % + 155,40) / 4
+    const m = buildSvsTracker({ ...small, quarterlyPrescription: 151.27 });
+    expect(m.svs).toMatchObject({ notInsured: false, belowMinimum: true, difference: 0 });
+    expect(m.svs.final.total).toBe(605.08);
+    expect(m.full.svs).toBe(605.08);
+    expect(svsItems(m)).toMatchObject([{ id: 'svs-quarters', amount: 151.27 }]);
+  });
+
+  it('SVS für heuer schon bezahlt: gilt als versichert', () => {
+    const m = buildSvsTracker({ ...small, current: { ...small.current, svsPaid: 482.43, svsPaidForYear: 482.43 } });
+    expect(m.svs.notInsured).toBe(false);
+    expect(m.full.svs).toBe(1929.72);
+    expect(m.svs.unrecorded).toBe(964.86);
+  });
+
+  it('heuer nur eine Nachzahlung für Vorjahre bezahlt: zählt als Abzug, aber keine Quartale für heuer', () => {
+    const m = buildSvsTracker({ ...small, current: { ...small.current, svsPaid: 700, svsPaidForYear: 0 } });
+    expect(m.svs).toMatchObject({ notInsured: true, extraPaid: 700, quartersOpen: 0 });
+    expect(m.full.svs).toBe(700);
+    expect(svsItems(m)).toEqual([]);
+  });
+
+  it('kein Zirkelbezug: über der Grenze ohne SVS-Abzug bleibt versichert, auch wenn SVS die Einkünfte darunter drückt', () => {
+    // (8.500 − 0) × 85 % = 7.225 € > 6.613,20 €; nach SVS nur noch 5.584,74 €
+    const m = buildSvsTracker({ ...small, revenueEstimate: 11000, current: { ...small.current, svsPaid: 1447.29, svsPaidForYear: 1447.29 } });
+    expect(m.full.einkuenfte).toBeLessThan(6613.2);
+    expect(m.svs.notInsured).toBe(false);
+    expect(m.full.svs).toBe(1929.72);
+  });
+
+  it('die Grenze ist ein Jahresbetrag und wird im Anmeldejahr nicht gekürzt (§ 4 Abs 1 Z 5 GSVG)', () => {
+    const m = buildSvsTracker({ ...small, registrationDate: new Date(2026, 6, 1) });
+    expect(m.svs.notInsured).toBe(true);
+    expect(m.reserve.svs).toBe(0);
+  });
+
+  it('Vorjahr unter der Grenze: ohne Zahlung keine Gutschrift, mit Zahlung bleibt der Mindestbeitrag', () => {
+    const previous = { ...figures, revenueNet: 5000, revenueGross: 5000, deductibleExpenses: 1000 };
+    const none = buildSvsTracker({ ...small, previous });
+    expect(none.previous?.svs).toMatchObject({ notInsured: true, difference: 0 });
+    expect(svsItems(none)).toEqual([]);
+    expect(none.timeline.some((e) => e.id === 'prev-svs')).toBe(false);
+    const paid = buildSvsTracker({ ...small, previous: { ...previous, svsPaid: 1608.1, svsPaidForYear: 1608.1 } });
+    expect(paid.previous?.svs).toMatchObject({ notInsured: false, difference: 0 });
+  });
+
+  it('Vorjahr SVS bezahlt: Versicherung läuft weiter (Erklärung gilt bis auf Widerruf)', () => {
+    const m = buildSvsTracker({ ...small, previous: { ...figures, deductibleExpenses: 1000, svsPaid: 1608.1, svsPaidForYear: 1608.1 } });
+    expect(m.svs.notInsured).toBe(false);
+    expect(m.full.svs).toBe(1929.72);
+  });
+
+  it('Jänner ohne Umsatz: Vorjahr über der Grenze → weiter versichert; mit eigener niedriger Schätzung nicht', () => {
+    const january: TrackerInput = {
+      ...small,
+      today: new Date(2026, 0, 10),
+      revenueEstimate: null,
+      current: { ...figures, revenueNet: 0, revenueGross: 0, deductibleExpenses: 0 },
+      previous: { ...figures, revenueNet: 50000, revenueGross: 50000, deductibleExpenses: 5000 },
+    };
+    const m = buildSvsTracker(january);
+    expect(m.svs).toMatchObject({ notInsured: false, quartersOpen: 4, nextDue: new Date(2026, 1, 28) });
+    expect(buildSvsTracker({ ...january, revenueEstimate: 5000 }).svs.notInsured).toBe(true);
+    expect(buildSvsTracker({ ...january, today: new Date(2026, 2, 1) }).svs.notInsured).toBe(true);
+  });
+
+  it('Gewerbetreibende unter der Grenze zahlen weiter den Mindestbeitrag', () => {
+    const m = buildSvsTracker({ ...small, businessType: 'gewerbetreibend' });
+    expect(m.svs.notInsured).toBe(false);
+    expect(m.full.svs).toBe(1929.72);
+  });
+
+  describe('über der Grenze, aber nichts eingetragen oder bezahlt', () => {
+    // 11.000 − 2.500 = 8.500 €, Einkünfte 7.225 €. PV + KV: 7.225 × 25,3 %, Vorsorge vom Mindestbetrag, UV 155,40 €
+    const over: TrackerInput = { ...small, revenueEstimate: 11000 };
+    const expected = round2(round2(7225 * 0.185) + round2(7225 * 0.068) + round2(6613.2 * 0.0153) + 155.4);
+
+    it('vergangene Quartale gelten nicht als bezahlt: ganzer Jahresbeitrag in der Rücklage', () => {
+      const m = buildSvsTracker(over);
+      expect(m.svs).toMatchObject({ notInsured: false, undeclared: true, unrecorded: 0, quartersOpen: 0, nextDue: null });
+      expect(m.full.svs).toBe(0); // steuerlich zählt erst die Zahlung
+      expect(m.svs.final.total).toBeCloseTo(expected, 0);
+      expect(svsItems(m)).toMatchObject([{ id: 'svs-current', label: 'SVS-Beiträge 2026' }]);
+      expect(m.reserve.svs).toBeCloseTo(expected, 0);
+      expect(m.incomeTax.total).toBeCloseTo(7225 * 0.3, 0);
+      expect(m.timeline.some((e) => e.id.startsWith('svs-q'))).toBe(false);
+      expect(m.timeline.find((e) => e.id === 'svs-current')?.amount).toBe(m.reserve.svs);
+    });
+
+    it('vor der ersten Fälligkeit: normale Quartale, alles noch offen', () => {
+      const m = buildSvsTracker({ ...over, today: new Date(2026, 1, 10), current: { ...over.current, deductibleExpenses: 0 } });
+      expect(m.svs).toMatchObject({ undeclared: false, quartersOpen: 4 });
+    });
+
+    it('mit Vorschreibung oder Zahlung bleibt alles wie bisher', () => {
+      for (const extra of [{ quarterlyPrescription: 482.43 }, { current: { ...over.current, svsPaid: 482.43 } }]) {
+        const m = buildSvsTracker({ ...over, ...extra });
+        expect(m.svs).toMatchObject({ undeclared: false, quartersDue: 3, quartersOpen: 1 });
+        expect(m.full.svs).toBe(1929.72);
+      }
+    });
+
+    it('Vorjahr über der Grenze ohne Zahlung: ganzer Jahresbeitrag offen, auch ab Jahr 4', () => {
+      const previous = { ...figures, revenueNet: 20000, revenueGross: 20000, deductibleExpenses: 0 };
+      for (const registrationDate of [new Date(2025, 0, 1), new Date(2020, 0, 1)]) {
+        const m = buildSvsTracker({ ...over, registrationDate, previous });
+        // 17.000 × 25,3 % + 101,18 + 155,40
+        expect(m.previous?.svs?.difference).toBeCloseTo(4557.58, 1);
+        expect(m.reserve.items.find((i) => i.id === 'svs-previous')?.label).toBe('SVS-Beiträge 2025');
+        expect(m.timeline.find((e) => e.id === 'prev-svs')?.note).toContain('8 Wochen');
+      }
+      // SVS heuer bekannt: Zahlungen vom Vorjahr sind vermutlich nur nicht erfasst
+      const known = buildSvsTracker({ ...over, registrationDate: new Date(2025, 0, 1), quarterlyPrescription: 482.43, previous });
+      expect(known.previous?.svs?.provisional.total).toBe(1929.72);
+    });
+
+    it('Gewerbetreibende: weiter Annahme, dass fällige Quartale bezahlt sind', () => {
+      const m = buildSvsTracker({ ...over, businessType: 'gewerbetreibend' });
+      expect(m.svs).toMatchObject({ undeclared: false, unrecorded: 1447.29 });
+    });
+  });
+});

@@ -24,18 +24,32 @@ export function SVSDashboardCard({ model }: { model: SvsTrackerModel }) {
         </Link>
       </div>
       <p className="mt-1 text-sm text-slate-700" data-testid="svs-card-text">
-        Du bist im <strong>{model.svsYear}. Jahr</strong> bei der SVS ({PHASE_INFO[model.phase].title}). Nächste <Term k="vorschreibung" />:{' '}
-        <strong className="tabular-nums">{formatEuro(svs.quarterlyAmount)}</strong> am <strong>{formatDate(toISODate(svs.nextDue))}</strong>.
+        {svs.nextDue ? (
+          <>
+            Du bist im <strong>{model.svsYear}. Jahr</strong> bei der SVS ({PHASE_INFO[model.phase].title}). Nächste <Term k="vorschreibung" />:{' '}
+            <strong className="tabular-nums">{formatEuro(svs.quarterlyAmount)}</strong> am <strong>{formatDate(toISODate(svs.nextDue))}</strong>.
+          </>
+        ) : svs.undeclared ? (
+          <>
+            Für {year} ist noch <strong>keine SVS-Vorschreibung und keine SVS-Zahlung</strong> eingetragen. Klaro legt deshalb den ganzen
+            Jahresbeitrag zurück. Was du tun kannst, steht bei den Details.
+          </>
+        ) : (
+          <>
+            Deine Einkünfte liegen voraussichtlich <strong>unter der Versicherungsgrenze</strong> der SVS. Klaro rechnet deshalb ohne
+            SVS-Beiträge für {year}.
+          </>
+        )}
       </p>
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className={`rounded-xl p-3 ${nachzahlung ? 'bg-amber-50 ring-1 ring-inset ring-amber-200' : 'bg-slate-50'}`}>
           <dt className="flex items-center gap-1.5 text-xs text-slate-600">
             {nachzahlung && <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />}
-            SVS-{svs.difference >= 0 ? 'Nachzahlung' : 'Gutschrift'} für {year}
+            SVS-{svs.undeclared ? 'Beiträge' : svs.difference >= 0 ? 'Nachzahlung' : 'Gutschrift'} für {year}
           </dt>
           <dd className="text-lg font-semibold tabular-nums text-slate-900">ca. {formatEuro(Math.abs(svs.notInsured ? 0 : svs.difference), true)}</dd>
-          <dd className="text-xs text-slate-500">kommt nach deinem Steuerbescheid {year}</dd>
+          <dd className="text-xs text-slate-500">{svs.notInsured && !svs.exempt ? 'nicht pflichtversichert' : `kommt nach deinem Steuerbescheid ${year}`}</dd>
         </div>
         <div className="rounded-xl bg-slate-50 p-3">
           <dt className="text-xs text-slate-600">Einkommensteuer {year}, noch offen</dt>

@@ -82,7 +82,7 @@ export function calculateSVSContributions(
   basisGrundlage: number; // Verwendete Beitragsgrundlage
 } {
   // Neue Selbstständige unter der Versicherungsgrenze sind nicht pflichtversichert
-  if (options.businessType === 'neue_selbstaendige' && annualProfit < SVS_2026.registrationThreshold) {
+  if (isBelowInsuranceThreshold(annualProfit, options.businessType)) {
     return { health: 0, pension: 0, provision: 0, accident: 0, total: 0, basisGrundlage: 0 };
   }
   // Kleinstunternehmer-Ausnahme: nur Unfallversicherung
@@ -232,6 +232,16 @@ export function getNachzahlungsWarning(params: {
 
 // ─── Vorläufig vs. endgültig (ein Kalenderjahr) ─────────────
 
+/**
+ * Neue Selbstständige: Liegen die Einkünfte unter der Versicherungsgrenze?
+ * Dann besteht keine Pflichtversicherung – außer mit Überschreitungserklärung (§ 4 Abs 1 Z 5 GSVG).
+ * Die Grenze ist ein Jahresbetrag und wird im Anmeldejahr nicht gekürzt.
+ * `einkuenfteBeforeSvs`: Einkünfte ohne SVS-Abzug – sonst hinge das Ergebnis von sich selbst ab.
+ */
+export function isBelowInsuranceThreshold(einkuenfteBeforeSvs: number, businessType?: BusinessType | null): boolean {
+  return businessType === 'neue_selbstaendige' && einkuenfteBeforeSvs <= SVS_2026.registrationThreshold;
+}
+
 export interface SvsAmounts {
   pv: number;
   kv: number;
@@ -249,7 +259,7 @@ export interface SvsYearResult {
   minBasis: number;
   maxBasis: number;
   difference: number; // > 0 Nachzahlung, < 0 Gutschrift
-  notInsured: boolean; // Neue Selbstständige unter der Versicherungsgrenze bzw. Ausnahme
+  notInsured: boolean; // nicht pflichtversichert: Neue Selbstständige unter der Versicherungsgrenze bzw. Ausnahme
   kvFixed: boolean; // KV bleibt beim Mindestbeitrag (Gewerbetreibende Jahr 1–2)
 }
 
@@ -268,6 +278,10 @@ const amounts = (pv: number, kv: number, sv: number, uv: number): SvsAmounts => 
  * - `extraPrescribed`: im Jahr zusätzlich vorgeschriebene Nachzahlungen für Vorjahre (zählen zur Hinzurechnung)
  * - `months`: versicherte Monate im Jahr (Anmeldejahr anteilig)
  * - `svsYear`: Kalenderjahr der Versicherung (Anmeldejahr = 1) – Gewerbetreibende: in Jahr 1–2 bleibt die KV beim Mindestbeitrag
+ * - `insured`: nur Neue Selbstständige – steht schon fest, ob die Person versichert ist (siehe `isBelowInsuranceThreshold`)?
+ *   Bei `false` schreibt die SVS nichts vor. Ohne Angabe entscheidet die Basis inkl. Hinzurechnung.
+ * - `prescribed: false`: Im Jahr wurde nichts vorgeschrieben (Versicherung erst im Nachhinein festgestellt) – der ganze
+ *   Beitrag ist offen, und es gibt keine Hinzurechnung.
  */
 export function calculateSvsYear(params: {
   einkuenfte: number;
@@ -275,6 +289,8 @@ export function calculateSvsYear(params: {
   extraPrescribed?: number;
   months?: number;
   svsYear: number;
+  insured?: boolean;
+  prescribed?: boolean;
   options?: SVSOptions;
 }): SvsYearResult {
   const months = params.months ?? 12;
@@ -289,15 +305,22 @@ export function calculateSvsYear(params: {
     return { provisional: onlyUv, final: onlyUv, hinzurechnung: 0, basisRaw: 0, basis: 0, minBasis, maxBasis, difference: 0, notInsured: true, kvFixed };
   }
 
-  const provisional = amounts(B0 * pension, B0 * health, B0 * provision, uv);
+  const none = amounts(0, 0, 0, 0);
+  const isNs = params.options?.businessType === 'neue_selbstaendige';
+  if (isNs && params.insured === false) {
+    const extra = round2(params.extraPrescribed ?? 0);
+    return { provisional: none, final: none, hinzurechnung: extra, basisRaw: round2(params.einkuenfte + extra), basis: 0, minBasis, maxBasis, difference: 0, notInsured: true, kvFixed };
+  }
+
+  const onProvisionalBasis = amounts(B0 * pension, B0 * health, B0 * provision, uv);
+  const provisional = params.prescribed === false ? none : onProvisionalBasis;
   const hinzurechnung = round2(provisional.pv + provisional.kv + (params.extraPrescribed ?? 0));
   const basisRaw = round2(params.einkuenfte + hinzurechnung);
-  const notInsured =
-    params.options?.businessType === 'neue_selbstaendige' && basisRaw < (SVS_2026.registrationThreshold * months) / 12;
+  const notInsured = isNs && !(params.insured ?? basisRaw > SVS_2026.registrationThreshold);
   const basis = round2(Math.min(Math.max(basisRaw, minBasis), maxBasis));
   const final = notInsured
-    ? amounts(0, 0, 0, 0)
-    : amounts(basis * pension, kvFixed ? provisional.kv : basis * health, provisional.sv, uv);
+    ? none
+    : amounts(basis * pension, kvFixed ? onProvisionalBasis.kv : basis * health, onProvisionalBasis.sv, uv);
 
   return {
     provisional,
