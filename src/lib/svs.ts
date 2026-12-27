@@ -371,6 +371,8 @@ export function getSVSAlerts(params: {
   quarterlyAmount: number;
   /** Ausnahme beantragt, aber Gewinn oder Umsatz liegen voraussichtlich über der Grenze */
   exemptionLost?: boolean;
+  /** … und die SVS schreibt laut eingetragenem Brief schon volle Beiträge vor */
+  billedInFull?: boolean;
   today?: Date;
 }): AppAlert[] {
   const alerts: AppAlert[] = [];
@@ -386,7 +388,14 @@ export function getSVSAlerts(params: {
     });
   }
 
-  if (params.exemptionLost) {
+  if (params.exemptionLost && params.billedInFull) {
+    alerts.push({
+      id: 'exemption-lost',
+      urgency: 'warning',
+      message:
+        'In den Einstellungen steht noch, dass du von der SVS-Pflichtversicherung ausgenommen bist. Die Vorschreibung, die du eingetragen hast, enthält aber schon volle Beiträge, und damit rechnet Klaro. Hat die SVS die Ausnahme beendet, stell das in den Einstellungen unter „Über dich & SVS“ um. Zahlst du weiterhin nur die Unfallversicherung, ändere den Betrag unter „Gewinn & Rücklagen“.',
+    });
+  } else if (params.exemptionLost) {
     alerts.push({
       id: 'exemption-lost',
       urgency: 'critical',

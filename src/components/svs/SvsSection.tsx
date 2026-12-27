@@ -111,7 +111,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         ? ' (als Gewerbetreibende:r bleibt es in Jahr 1 und 2 beim Mindestbeitrag)'
         : model.svsYear <= 2 && ' (als Neue:r Selbstständige:r wird sie schon ab dem 1. Jahr nachberechnet)'}
       <br />
-      Selbständigenvorsorge {percent(values.rates.provision)}: {formatEuro(svs.final.sv)} {model.exemptionLost ? '(fällt an, weil die Ausnahme wegfällt)' : '(wird nie nachverrechnet)'}
+      Selbständigenvorsorge {percent(values.rates.provision)}: {formatEuro(svs.final.sv)} {model.exemptionLost && !model.billedInFull ? '(fällt an, weil die Ausnahme wegfällt)' : '(wird nie nachverrechnet)'}
       <br />
       Unfallversicherung: {formatEuro(svs.final.uv)}
     </>
