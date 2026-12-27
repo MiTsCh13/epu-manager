@@ -107,6 +107,7 @@ describe('validateInvoiceUStG11', () => {
     lineItems: [{ description: 'Website', quantity: 1 }],
     total: 4200,
   };
+  const vatIssuer = { ...valid.issuer, isKleinunternehmer: false, uid_number: 'ATU12345678' };
 
   it('vollständige Rechnung ist gültig', () => {
     expect(validateInvoiceUStG11(valid)).toEqual({ valid: true, errors: [], warnings: [] });
@@ -143,23 +144,36 @@ describe('validateInvoiceUStG11', () => {
   });
 
   it('Kleinbetragsrechnung (≤ 400 €): keine Empfängerangaben nötig', () => {
-    expect(validateInvoiceUStG11({ ...valid, recipient: null, total: 400 }).valid).toBe(true);
+    expect(validateInvoiceUStG11({ ...valid, issuer: vatIssuer, recipient: null, total: 400 }).valid).toBe(true);
   });
 
-  it('Empfänger ohne vollständige Adresse', () => {
-    const r = validateInvoiceUStG11({ ...valid, recipient: { name: 'Huber', city: 'Salzburg' } });
+  it('Kleinunternehmer: keine Empfängerangaben und keine Kunden-UID, egal wie hoch der Betrag', () => {
+    for (const total of [400.01, 12000]) {
+      expect(validateInvoiceUStG11({ ...valid, recipient: null, total })).toEqual({ valid: true, errors: [], warnings: [] });
+      expect(validateInvoiceUStG11({ ...valid, recipient: { name: 'Huber', country: 'AT' }, total }).warnings).toEqual([]);
+    }
+  });
+
+  it('Kleinunternehmer mit Kunde im Ausland: volle Angaben', () => {
+    const r = validateInvoiceUStG11({ ...valid, recipient: { name: 'Müller GmbH', country: 'DE' }, total: 12000 });
+    expect(r.errors).toEqual(['Vollständige Anschrift des Kunden fehlt.']);
+    expect(r.warnings).toHaveLength(1);
+  });
+
+  it('USt-pflichtig: Empfänger ohne vollständige Adresse', () => {
+    const r = validateInvoiceUStG11({ ...valid, issuer: vatIssuer, recipient: { name: 'Huber', city: 'Salzburg' } });
     expect(r.errors).toEqual(['Vollständige Anschrift des Kunden fehlt.']);
   });
 
   it('USt-pflichtig mit UID ist gültig', () => {
-    const r = validateInvoiceUStG11({ ...valid, issuer: { ...valid.issuer, isKleinunternehmer: false, uid_number: 'ATU12345678' } });
+    const r = validateInvoiceUStG11({ ...valid, issuer: vatIssuer });
     expect(r.valid).toBe(true);
   });
 
   it('über 10.000 €: Warnung bei fehlender Kunden-UID', () => {
-    expect(validateInvoiceUStG11({ ...valid, total: 12000 }).warnings).toHaveLength(1);
+    expect(validateInvoiceUStG11({ ...valid, issuer: vatIssuer, total: 12000 }).warnings).toHaveLength(1);
     expect(
-      validateInvoiceUStG11({ ...valid, total: 12000, recipient: { ...valid.recipient, uid_number: 'ATU1' } }).warnings,
+      validateInvoiceUStG11({ ...valid, issuer: vatIssuer, total: 12000, recipient: { ...valid.recipient, uid_number: 'ATU1' } }).warnings,
     ).toEqual([]);
   });
 });

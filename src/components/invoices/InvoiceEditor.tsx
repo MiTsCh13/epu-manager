@@ -25,7 +25,7 @@ import {
   formatDate,
 } from '@/lib/invoices';
 import { formatDecimalInput, formatEuro } from '@/lib/money';
-import { calculateInvoiceTotals, validateInvoiceUStG11 } from '@/lib/tax';
+import { calculateInvoiceTotals, isSimplifiedForKleinunternehmer, validateInvoiceUStG11 } from '@/lib/tax';
 import type { ClientFormData } from '@/lib/validation';
 import { lineToProductForm, type ProductFormData } from '@/lib/products';
 import { KLEINUNTERNEHMER_NOTE, VAT_RATES } from '@/constants/tax2026';
@@ -359,6 +359,11 @@ export function InvoiceEditor({ invoice, prefill }: { invoice: Invoice | null; p
       setUstErrors([]);
       return;
     }
+    // Kunde gewählt, aber (noch) nicht geladen: Land und Anschrift sind unbekannt – nicht als „ohne Kunde“ prüfen
+    if (form.clientId && !client) {
+      toast.error(clientsLoading ? 'Dein Kunde wird noch geladen. Bitte versuch es gleich noch einmal.' : 'Der Kunde konnte nicht geladen werden. Bitte lade die Seite neu.');
+      return;
+    }
     const check = validateInvoiceUStG11({
       issuer: {
         name: profile?.business_name || profile?.full_name,
@@ -507,7 +512,12 @@ export function InvoiceEditor({ invoice, prefill }: { invoice: Invoice | null; p
           </div>
           {client && (
             <p className="text-sm text-slate-600">
-              {clientAddress || <span className="text-amber-700">Keine Adresse hinterlegt – bei Rechnungen über 400 € Pflicht.</span>}
+              {clientAddress ||
+                (isSimplifiedForKleinunternehmer(isKU, client.country) ? (
+                  'Keine Adresse hinterlegt.'
+                ) : (
+                  <span className="text-amber-700">Keine Adresse hinterlegt – bei Rechnungen über 400 € Pflicht.</span>
+                ))}
               {client.uid_number && <span className="text-slate-500"> · {client.uid_number}</span>}
             </p>
           )}

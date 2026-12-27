@@ -80,6 +80,7 @@ export interface InvoiceParty {
   zip_code?: string | null;
   city?: string | null;
   uid_number?: string | null;
+  country?: string | null; // ISO-Code, leer = Österreich
 }
 
 export interface UStG11Input {
@@ -96,8 +97,16 @@ const hasText = (v: string | null | undefined): boolean => !!v && v.trim().lengt
 const hasAddress = (p: InvoiceParty): boolean => hasText(p.address) && hasText(p.zip_code) && hasText(p.city);
 
 /**
+ * Vereinfachte Rechnung für Kleinunternehmer bei jedem Betrag (§ 11 Abs. 6 UStG, seit 2025). Bei Kunden im Ausland
+ * bleibt Klaro bei den vollen Angaben, weil die Vereinfachung im übrigen EU-Gebiet ausgeschlossen sein kann.
+ */
+export function isSimplifiedForKleinunternehmer(isKleinunternehmer: boolean, recipientCountry?: string | null): boolean {
+  return isKleinunternehmer && (recipientCountry || 'AT') === 'AT';
+}
+
+/**
  * Prüft die Pflichtangaben nach § 11 UStG (plus IBAN als Klaro-Pflichtfeld).
- * Kleinbetragsrechnungen (≤ 400 € brutto) brauchen keine Empfängerangaben und keine UID.
+ * Kleinbetragsrechnungen (≤ 400 € brutto) und Rechnungen von Kleinunternehmern brauchen keine Empfängerangaben und keine UID.
  */
 export function validateInvoiceUStG11(input: UStG11Input): {
   valid: boolean;
@@ -106,12 +115,14 @@ export function validateInvoiceUStG11(input: UStG11Input): {
 } {
   const errors: string[] = [];
   const warnings: string[] = [];
-  const isKleinbetrag = input.total <= KLEINBETRAGSRECHNUNG_LIMIT;
+  const isSimplified =
+    input.total <= KLEINBETRAGSRECHNUNG_LIMIT ||
+    isSimplifiedForKleinunternehmer(input.issuer.isKleinunternehmer, input.recipient?.country);
 
   if (!hasText(input.issuer.name)) errors.push('Dein Name bzw. Firmenname fehlt.');
   if (!hasAddress(input.issuer)) errors.push('Deine vollständige Anschrift fehlt.');
 
-  if (!isKleinbetrag) {
+  if (!isSimplified) {
     if (!input.recipient || !hasText(input.recipient.name)) errors.push('Name des Kunden fehlt.');
     if (!input.recipient || !hasAddress(input.recipient)) errors.push('Vollständige Anschrift des Kunden fehlt.');
     if (!input.issuer.isKleinunternehmer && !hasText(input.issuer.uid_number)) {
