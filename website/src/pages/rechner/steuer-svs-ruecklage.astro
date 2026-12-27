@@ -8,13 +8,15 @@ import { berechne, type Eingabe } from '../../rechner/berechnung';
 import { REGEL_QUELLEN, WERTE, freigegebeneJahre } from '../../rechner/werte';
 
 const jahr = freigegebeneJahre[freigegebeneJahre.length - 1]!;
-const werte = WERTE[jahr]!;
 const start: Eingabe = { jahr, umsatz: 40000, ausgaben: 8000, gruendungsjahr: jahr - 1, taetigkeit: 'neu', gehalt: 0 };
 const startErgebnis = berechne(start);
 const a = anzeige(start, startErgebnis);
 const sichtbar = hinweisSichtbar(startErgebnis);
 
-const quellen = [...werte.quellen, ...REGEL_QUELLEN];
+// Quellen für jedes auswählbare Jahr, das neueste zuerst
+const quellenProJahr = [...freigegebeneJahre].reverse().map((j) => ({ titel: `Werte ${j}`, quellen: WERTE[j]!.quellen }));
+const quellenGruppen = [...quellenProJahr, { titel: 'Regeln, die in jedem Jahr gelten', quellen: REGEL_QUELLEN }];
+const quellen = quellenGruppen.flatMap((g) => g.quellen);
 const stand = new Date(quellen.map((q) => q.abgerufen).sort().at(-1)!);
 
 // Rechenbeispiele: werden beim Build mit derselben Formel gerechnet wie der Rechner
@@ -49,7 +51,7 @@ const jsonLd = [
       <p class="eyebrow">Rechner für Selbstständige in Österreich</p>
       <h1>Wie viel für Steuer und SVS zurücklegen?</h1>
       <p class="lead">
-        Gib ein, was du {jahr} ungefähr einnimmst und ausgibst. Der Rechner schätzt deine SVS-Beiträge und deine
+        Gib ein, was du im Jahr ungefähr einnimmst und ausgibst. Der Rechner schätzt deine SVS-Beiträge und deine
         Einkommensteuer und zeigt dir, wie viel du pro Monat zur Seite legen solltest.
       </p>
       <p class="note">Ohne Registrierung · deine Eingaben bleiben in deinem Browser und werden nicht übertragen</p>
@@ -263,20 +265,25 @@ const jsonLd = [
       <p>
         Im Beitrag <a href="/blog/wie-viel-zuruecklegen-steuer-svs">Wie viel für Steuer und SVS zurücklegen?</a> rechnen wir die
         SVS bewusst einfach vom ganzen Gewinn. Der Rechner zieht auch den Grundfreibetrag ab und unterscheidet, was du heuer zahlst und
-        was später kommt. Er ist deshalb genauer, die Beträge weichen etwas ab.
+        was später kommt. Er ist deshalb genauer. Vor allem in den ersten drei Jahren kann seine Rücklage deutlich anders ausfallen als im Beitrag.
       </p>
 
       <h2>Quellen</h2>
-      <p>Alle Werte für {jahr}, Stand: {formatDate(stand)}.</p>
-      <ul>
-        {
-          quellen.map((q) => (
-            <li>
-              <a href={q.url}>{q.titel}</a>: {q.belegt} (abgerufen am {formatDate(new Date(q.abgerufen))})
-            </li>
-          ))
-        }
-      </ul>
+      <p>Stand: {formatDate(stand)}.</p>
+      {
+        quellenGruppen.map((g) => (
+          <>
+            <h3>{g.titel}</h3>
+            <ul>
+              {g.quellen.map((q) => (
+                <li>
+                  <a href={q.url}>{q.titel}</a>: {q.belegt} (abgerufen am {formatDate(new Date(q.abgerufen))})
+                </li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
       <aside class="note">
         <p>
           <strong>Hinweis:</strong> Der Rechner liefert eine Schätzung und ersetzt keine Steuerberatung. Verbindlich sind dein

@@ -1,7 +1,6 @@
 // Website-Rechner „Steuer & SVS zurücklegen“ (website/src/rechner)
 import { describe, expect, it } from 'vitest';
-import { INCOME_TAX_BRACKETS_2026 } from '@/constants/tax2026';
-import { SVS_2026 } from '@/constants/svs2026';
+import { svsValues, taxValues } from '@/constants/yearValues';
 import { calculateGrundfreibetrag } from '@/lib/profit';
 import { calculateSvsYear } from '@/lib/svs';
 import { calculateAdditionalIncomeTax } from '@/lib/tax';
@@ -32,28 +31,30 @@ describe('Vergleich mit dem SVS-Beitragsrechner (svs.at, Beitragsjahr 2026, abge
   });
 });
 
-describe('Vergleich mit der App (2026)', () => {
+describe.each(freigegebeneJahre)('Vergleich mit der App (%i)', (jahr) => {
   it('verwendet dieselben Werte', () => {
-    const { svs, steuer } = WERTE[2026]!;
-    expect(svs.mindestbasisMonat).toBe(SVS_2026.minBasisMonthly);
-    expect(svs.hoechstbasisMonat).toBe(SVS_2026.maxBasisMonthly);
-    expect(svs.versicherungsgrenze).toBe(SVS_2026.registrationThreshold);
-    expect(svs.ausnahmeUmsatzgrenze).toBe(SVS_2026.exemptionRevenueLimit);
-    expect(svs.pensionsversicherung).toBe(SVS_2026.rates.pension);
-    expect(svs.krankenversicherung).toBe(SVS_2026.rates.health);
-    expect(svs.selbstaendigenvorsorge).toBe(SVS_2026.rates.provision);
-    expect(svs.unfallversicherungMonat * 12).toBeCloseTo(SVS_2026.accidentFixed, 6);
-    expect(steuer.tarif.map((t) => [t.bis, t.satz])).toEqual(INCOME_TAX_BRACKETS_2026.map((t) => [t.upTo, t.rate]));
+    const { svs, steuer } = WERTE[jahr]!;
+    const app = svsValues(jahr);
+    expect(svs.mindestbasisMonat).toBe(app.minBasisMonthly);
+    expect(svs.hoechstbasisMonat).toBe(app.maxBasisMonthly);
+    expect(svs.versicherungsgrenze).toBe(app.registrationThreshold);
+    expect(svs.ausnahmeUmsatzgrenze).toBe(app.exemptionRevenueLimit);
+    expect(svs.pensionsversicherung).toBe(app.rates.pension);
+    expect(svs.krankenversicherung).toBe(app.rates.health);
+    expect(svs.selbstaendigenvorsorge).toBe(app.rates.provision);
+    expect(svs.unfallversicherungMonat * 12).toBeCloseTo(app.accidentFixed, 6);
+    expect(steuer.tarif.map((t) => [t.bis, t.satz])).toEqual(taxValues(jahr).incomeTaxBrackets.map((t) => [t.upTo, t.rate]));
   });
 
   it('rechnet SVS und Einkommensteuer gleich', () => {
     for (const taetigkeit of ['gewerbe', 'neu'] as const)
-      for (const gruendungsjahr of [2026, 2025, 2024, 2015])
+      for (const gruendungsjahr of [jahr, jahr - 1, jahr - 2, 2015])
         for (const umsatz of [12000, 26000, 45000, 90000, 160000]) {
-          const r = fall({ taetigkeit, gruendungsjahr, umsatz });
+          const r = fall({ jahr, taetigkeit, gruendungsjahr, umsatz });
           const provisionalBasis = r.svsJahr <= 3 ? 6613.2 : r.basis;
           const nachSvs = umsatz - r.laufend.gesamt;
           const app = calculateSvsYear({
+            year: jahr,
             einkuenfte: nachSvs - calculateGrundfreibetrag(nachSvs),
             provisionalBasis,
             svsYear: r.svsJahr,
@@ -61,7 +62,7 @@ describe('Vergleich mit der App (2026)', () => {
           });
           expect(r.laufend.gesamt).toBeCloseTo(app.provisional.total, 1);
           expect(r.endgueltig.gesamt).toBeCloseTo(app.final.total, 1);
-          expect(r.einkommensteuer).toBeCloseTo(calculateAdditionalIncomeTax(r.einkuenfte, 0), 2);
+          expect(r.einkommensteuer).toBeCloseTo(calculateAdditionalIncomeTax(r.einkuenfte, 0, jahr), 2);
         }
   });
 });
@@ -199,8 +200,8 @@ describe('Ergebnis und Hinweise', () => {
 });
 
 describe('Werte', () => {
-  it('2027 ist noch nicht freigegeben, rechnet aber richtig (Mindestbeiträge 1.936,80 € laut WKO)', () => {
-    expect(freigegebeneJahre).toEqual([2026]);
+  it('2026 und 2027 sind freigegeben (Mindestbeiträge 1.936,80 € laut WKO)', () => {
+    expect(freigegebeneJahre).toEqual([2026, 2027]);
     // Die WKO rundet jeden Monatsbeitrag auf Cent und rechnet dann mal 12
     expect(Math.abs(fall({ jahr: 2027, umsatz: 0 }).endgueltig.gesamt - 1936.8)).toBeLessThan(0.13);
   });

@@ -2,7 +2,8 @@
 title: 'Kleinunternehmerregelung 2026: die 55.000-Euro-Grenze einfach erklärt'
 description: 'Bis zu welchem Umsatz du keine Umsatzsteuer verrechnen musst, was die 10-%-Toleranz bedeutet und was passiert, wenn du die Grenze mitten im Jahr überschreitest.'
 date: 2026-11-22
-checked: 'November 2026'
+updated: 2026-12-27
+checked: 'Dezember 2026'
 related:
   - steuer-fristen-selbststaendige
   - wie-viel-zuruecklegen-steuer-svs
@@ -13,10 +14,11 @@ Als Kleinunternehmer:in verrechnest du **keine Umsatzsteuer** auf deinen Rechnun
 
 ## Die Grenze: 55.000 Euro im Jahr
 
-Die Kleinunternehmerregelung gilt, solange dein Umsatz **55.000 Euro netto pro Kalenderjahr** nicht überschreitet (bis Ende 2024 waren es 35.000 Euro). Wichtig dabei:
+Die Kleinunternehmerregelung gilt, solange dein Umsatz **55.000 Euro brutto pro Kalenderjahr** nicht überschreitet (bis Ende 2024 waren es 35.000 Euro). Wichtig dabei:
 
 - Die Grenze darf **weder im laufenden noch im vorangegangenen Jahr** überschritten worden sein.
-- Gezählt werden deine Umsätze (netto) – nicht dein Gewinn. Der Gewinn zählt erst bei der Frage, [wie viel du für Steuer und SVS zurücklegen solltest](/blog/wie-viel-zuruecklegen-steuer-svs).
+- **Brutto** heißt: Es zählt der Betrag, den deine Kund:innen tatsächlich zahlen. Du rechnest keine Umsatzsteuer heraus (bis Ende 2024 war das noch anders).
+- Gezählt werden deine Umsätze – nicht dein Gewinn. Der Gewinn zählt erst bei der Frage, [wie viel du für Steuer und SVS zurücklegen solltest](/blog/wie-viel-zuruecklegen-steuer-svs).
 - Die Regelung gilt automatisch. Wer trotzdem Umsatzsteuer verrechnen will (z. B. weil viel Vorsteuer anfällt), kann darauf verzichten – ist dann aber fünf Jahre daran gebunden.
 
 ## Die 10-%-Toleranz
@@ -39,4 +41,8 @@ Die Kleinunternehmerregelung gilt, solange dein Umsatz **55.000 Euro netto pro K
 
 Klaro zählt deine Umsätze mit und warnt dich in Stufen: wenn du dich der Grenze näherst, wenn du in der 10-%-Toleranz bist und wenn du darüber liegst. Den Kleinunternehmer-Hinweis setzt Klaro automatisch auf deine Rechnungen.
 
-**Offizielle Quelle:** [Unternehmensserviceportal (USP) – Kleinunternehmen](https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/weitere-steuertatbestaende-und-befreiungen/kleinunternehmen.html)
+**Offizielle Quellen:**
+
+- [USP – Kleinunternehmen](https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/weitere-steuertatbestaende-und-befreiungen/kleinunternehmen.html)
+- [WKO – Kleinunternehmerregelung (Umsatzsteuer)](https://www.wko.at/steuern/kleinunternehmerregelung-umsatzsteuer)
+- [RIS – Umsatzsteuergesetz, § 6 Abs. 1 Z 27](https://ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6)

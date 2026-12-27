@@ -1,6 +1,6 @@
 // Zentrale Werte für den Rechner „Steuer & SVS zurücklegen“ – ein Eintrag pro Kalenderjahr.
 // Neues Jahr: Eintrag ergänzen, jeden Wert mit offizieller Quelle belegen, Testfälle freigeben, dann `freigegeben: true`.
-// Die App hat eigene Werte (src/constants/svs2026.ts, tax2026.ts); tests/unit/rechner.test.ts vergleicht beide für 2026.
+// Die App hat eigene Werte (src/constants/svs20XX.ts, tax20XX.ts); tests/unit/rechner.test.ts vergleicht beide für jedes freigegebene Jahr.
 
 export interface Quelle {
   titel: string;
@@ -90,8 +90,7 @@ export const WERTE: Readonly<Record<number, Jahreswerte>> = {
   },
   2027: {
     jahr: 2027,
-    // Unfallversicherung ist bisher nur als „voraussichtlicher Wert“ veröffentlicht (WKO, Stand Dezember 2026)
-    freigegeben: false,
+    freigegeben: true,
     svs: {
       mindestbasisMonat: 551.1,
       hoechstbasisMonat: 8645,
@@ -100,7 +99,7 @@ export const WERTE: Readonly<Record<number, Jahreswerte>> = {
       pensionsversicherung: 0.185,
       krankenversicherung: 0.068,
       selbstaendigenvorsorge: 0.0153,
-      unfallversicherungMonat: 13.55,
+      unfallversicherungMonat: 13.55, // § 74 Abs. 1 Z 1 ASVG
     },
     steuer: {
       tarif: [
@@ -116,16 +115,28 @@ export const WERTE: Readonly<Record<number, Jahreswerte>> = {
     },
     quellen: [
       {
+        titel: 'RIS – Kundmachung der Sozialversicherungswerte 2027 (BGBl. II Nr. 386/2026)',
+        url: 'https://ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_II_386/BGBLA_2026_II_386.html',
+        belegt: 'Höchstbeitragsgrundlage, Unfallversicherung',
+        abgerufen: '2026-12-27',
+      },
+      {
         titel: 'WKO – Neuerungen für EPU 2027',
         url: 'https://www.wko.at/epu/neuerungen',
-        belegt: 'Beitragssätze, Mindestbeiträge, Unfallversicherung (voraussichtlich), Tarifstufen, Grundfreibetrag, Grenzen für die Ausnahme',
-        abgerufen: '2026-12-26',
+        belegt: 'Beitragssätze, Mindestbeiträge, Tarifstufen, Grundfreibetrag, Grenzen für die Ausnahme',
+        abgerufen: '2026-12-27',
       },
       {
         titel: 'SVS – Neuerungen zum 1. Jänner 2027',
         url: 'https://www.svs.at/cdscontent/?contentid=10007.914499&portal=svsportal',
-        belegt: 'Höchstbeitragsgrundlage, Geringfügigkeitsgrenze',
+        belegt: 'Höchstbeitragsgrundlage, Geringfügigkeitsgrenze (daraus folgen Mindestbeitragsgrundlage und Versicherungsgrenze)',
         abgerufen: '2026-12-25',
+      },
+      {
+        titel: 'RIS – Inflationsanpassungsverordnung 2027 (BGBl. II Nr. 260/2026)',
+        url: 'https://ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_II_260/BGBLA_2026_II_260.html',
+        belegt: 'Tarifstufen 2027',
+        abgerufen: '2026-12-27',
       },
       {
         titel: 'RIS – Einkommensteuergesetz, § 33 (Tarif)',
