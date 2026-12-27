@@ -260,8 +260,8 @@ describe('buildSvsTracker – Varianten', () => {
       expect(dj(7780.24, 0).svs.notInsured).toBe(true);
       const over = dj(7790, 0);
       expect(over.svs.notInsured).toBe(false);
-      expect(over.svs.quartersDue).toBe(4);
-      expect(over.svs.final.total).toBeGreaterThan(1900);
+      expect(over.svs.unbilled).toBe(true);
+      expect(over.svs.final.total).toBe(1931.82); // PV 1.224,98 + KV 450,26 + Vorsorge 101,18 + UV 155,40
     });
 
     it('mit Vorschreibung oder Zahlung: versichert, mindestens Mindestbeitrag, keine Rückzahlung', () => {
@@ -283,7 +283,59 @@ describe('buildSvsTracker – Varianten', () => {
       expect(below.previous!.svs).toMatchObject({ notInsured: true, difference: 0 });
       expect(below.reserve.items.some((i) => i.id === 'svs-previous')).toBe(false);
       const above = dj(9000, 2500, { previous: figures(30000, 0) });
-      expect(above.previous!.svs!.difference).toBeGreaterThan(0);
+      // 10 Monate, 25.500 €: PV 4.717,50 + KV 1.734,00 + Vorsorge 84,32 + UV 129,50
+      expect(above.previous!.svs!.difference).toBe(6665.32);
+      expect(above.reserve.items.find((i) => i.id === 'svs-previous')!.label).toBe('SVS-Beiträge 2025');
+      expect(above.timeline.find((e) => e.id === 'prev-svs')!.title).toBe('SVS-Beiträge 2025');
+      // Mit erfassten Zahlungen bleibt es bei der Differenz zum Mindestbeitrag
+      const paid = dj(9000, 2500, { previous: figures(30000, 0, 1608.1) });
+      expect(paid.previous!.svs!.provisional.total).toBeGreaterThan(1600);
+      expect(paid.reserve.items.find((i) => i.id === 'svs-previous')!.label).toBe('Nachzahlung 2025');
+    });
+
+    it('Vorjahr ab dem 4. Jahr ohne Zahlung: ganzer Jahresbeitrag offen', () => {
+      const m = dj(9000, 2500, { registrationDate: new Date(2020, 0, 1), previous: figures(30000, 0) });
+      expect(m.previous!.svs!.difference).toBe(6708.08); // 6.451,50 + Vorsorge 101,18 + UV 155,40
+    });
+
+    it('darüber ohne Vorschreibung und Zahlung: ganzer Jahresbeitrag offen, nichts als bezahlt unterstellt', () => {
+      const m = dj(30000, 0);
+      expect(m.svs).toMatchObject({ unbilled: true, notInsured: false, quartersDue: 0, quartersOpen: 0, quarterlyAmount: 0, unrecorded: 0, hinzurechnung: 0 });
+      expect(m.full).toMatchObject({ svs: 0, einkuenfte: 25500 });
+      expect(m.svs.final.total).toBe(6708.08);
+      expect(m.svs.difference).toBe(6708.08);
+      expect(m.reserve.svs).toBe(6708.08);
+      expect(m.reserve.items.find((i) => i.id === 'svs-current')!.label).toBe('SVS-Beiträge 2026');
+      expect(m.timeline.filter((e) => e.payee === 'svs').map((e) => e.title)).toEqual(['SVS-Beiträge 2026']);
+      expect(m.timeline.find((e) => e.id === 'outlook')!.note).toContain('Trag den Betrag in Klaro ein');
+      const nov = dj(30000, 0, { today: new Date(2026, 10, 20) });
+      expect(nov.alerts.some((a) => a.id === 'svs-due')).toBe(false);
+    });
+
+    it('ab dem 4. Jahr ohne Vorschreibung: Vorsorge von der Mindestbasis, in beiden Jahren gleich', () => {
+      const m = dj(30000, 0, { registrationDate: new Date(2020, 0, 1), previous: figures(30000, 0) });
+      expect(m.svs.difference).toBe(6708.08);
+      expect(m.previous!.svsOpen).toBe(6708.08);
+    });
+
+    it('Vorjahresbeiträge erst heuer bezahlt: nicht doppelt offen', () => {
+      const m = dj(30000, 0, { quarterlyPrescription: 482.43, current: figures(30000, 0, 1929.72 + 5000), previous: figures(30000, 0) });
+      expect(m.svs.extraPaid).toBe(5000);
+      expect(m.previous!.svsOpen).toBe(1665.32); // 6.665,32 − 5.000
+      const all = dj(30000, 0, { quarterlyPrescription: 482.43, current: figures(30000, 0, 1929.72 + 6665.32), previous: figures(30000, 0) });
+      expect(all.reserve.items.some((i) => i.id === 'svs-previous')).toBe(false);
+      expect(all.timeline.some((e) => e.id === 'prev-svs')).toBe(false);
+    });
+
+    it('darüber mit Vorschreibung oder Zahlung: Quartale wie bisher', () => {
+      for (const m of [dj(30000, 0, { quarterlyPrescription: 482.43 }), dj(30000, 0, { current: figures(30000, 0, 482.43) })]) {
+        expect(m.svs).toMatchObject({ unbilled: false, quartersDue: 4 });
+        expect(m.full.svs).toBe(1929.72);
+      }
+    });
+
+    it('Gewerbetreibende ohne erfasste Zahlung: Quartale bleiben unterstellt (Pflichtversicherung ab Anmeldung)', () => {
+      expect(dj(30000, 0, { businessType: 'gewerbetreibend' }).svs).toMatchObject({ unbilled: false, quartersDue: 4 });
     });
 
     it('Gewerbetreibende: Mindestbeitrag bleibt auch unter der Grenze', () => {

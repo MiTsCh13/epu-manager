@@ -31,6 +31,11 @@ export function SVSDashboardCard({ model }: { model: SvsTrackerModel }) {
             Deine Einkünfte liegen voraussichtlich unter der Versicherungsgrenze von {formatEuro(SVS_2026.registrationThreshold)}. Klaro rechnet
             deshalb <strong>ohne SVS-Beiträge</strong>.
           </>
+        ) : svs.unbilled ? (
+          <>
+            Deine Einkünfte liegen voraussichtlich über der Versicherungsgrenze, aber es ist keine SVS-Vorschreibung oder Zahlung eingetragen. Für Klaro
+            sind deshalb <strong>alle Beiträge für {year} noch offen</strong>. Du zahlst schon? Dann trag es unter „Details“ ein.
+          </>
         ) : (
           <>
             Du bist im <strong>{model.svsYear}. Jahr</strong> bei der SVS ({PHASE_INFO[model.phase].title}). Nächste <Term k="vorschreibung" />:{' '}
@@ -43,10 +48,10 @@ export function SVSDashboardCard({ model }: { model: SvsTrackerModel }) {
         <div className={`rounded-xl p-3 ${nachzahlung ? 'bg-amber-50 ring-1 ring-inset ring-amber-200' : 'bg-slate-50'}`}>
           <dt className="flex items-center gap-1.5 text-xs text-slate-600">
             {nachzahlung && <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />}
-            {belowLimit ? `SVS-Beiträge ${year}` : `SVS-${svs.difference >= 0 ? 'Nachzahlung' : 'Gutschrift'} für ${year}`}
+            {belowLimit ? `SVS-Beiträge ${year}` : svs.unbilled ? `SVS-Beiträge ${year}, noch offen` : `SVS-${svs.difference >= 0 ? 'Nachzahlung' : 'Gutschrift'} für ${year}`}
           </dt>
           <dd className="text-lg font-semibold tabular-nums text-slate-900">ca. {formatEuro(Math.abs(svs.difference), true)}</dd>
-          <dd className="text-xs text-slate-500">{belowLimit ? 'solange du unter der Grenze bleibst' : `kommt nach deinem Steuerbescheid ${year}`}</dd>
+          <dd className="text-xs text-slate-500">{belowLimit ? 'solange du unter der Grenze bleibst' : svs.unbilled ? 'nach deiner Meldung bei der SVS oder dem Steuerbescheid' : `kommt nach deinem Steuerbescheid ${year}`}</dd>
         </div>
         <div className="rounded-xl bg-slate-50 p-3">
           <dt className="text-xs text-slate-600">Einkommensteuer {year}, noch offen</dt>

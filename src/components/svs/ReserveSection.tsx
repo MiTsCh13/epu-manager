@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfilePatch } from '@/hooks/useProfilePatch';
 import { formatEuro } from '@/lib/money';
@@ -76,10 +77,20 @@ export function ReserveSection({ model }: { model: SvsTrackerModel }) {
         </p>
       )}
 
+      {previous?.unbilled && previous.svsOpen >= 1 && (
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-200" data-testid="previous-unbilled">
+          Für {prevYear} ist keine SVS-Zahlung eingetragen. Hast du {prevYear} schon Beiträge bezahlt?{' '}
+          <Link to="/ausgaben" className="font-semibold underline">
+            Dann trag sie nach
+          </Link>
+          , sonst ist die Rücklage zu hoch.
+        </p>
+      )}
+
       {previous ? (
         <div className="flex flex-col gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700 sm:flex-row sm:items-center sm:justify-between">
           <span>
-            Ist dein Steuerbescheid {prevYear} schon da und sind Steuer und SVS-Nachzahlung für {prevYear} bezahlt?
+            Ist dein Steuerbescheid {prevYear} schon da und sind Steuer und SVS für {prevYear} bezahlt?
           </span>
           <Button variant="secondary" loading={busy} onClick={() => void markAssessed(prevYear)}>
             Ja, {prevYear} ist erledigt

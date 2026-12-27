@@ -241,6 +241,9 @@ export function buildSvsTracker(input: TrackerInput) {
   const belowThreshold = isNewSelfEmployed && isBelowInsuranceThreshold(column(revenueExpected, expensesExpected, depreciationFull, app, 0).einkuenfte);
   const paysSvs = prescription !== null || current.svsPaid > 0 || (input.previous?.svsPaid ?? 0) > 0;
   const insuredNow = isNewSelfEmployed ? paysSvs || !belowThreshold : undefined;
+  // Über der Grenze, aber weder Vorschreibung noch Zahlung eingetragen: Die SVS hat vermutlich noch nichts verlangt.
+  // Dann ist der ganze Jahresbeitrag offen – keine Quartale unterstellen, die als bezahlt gelten würden.
+  const unbilled = isNewSelfEmployed && !paysSvs && !belowThreshold;
   const previousBasis = prevColumn ? round2(prevColumn.einkuenfte + prevColumn.svs) : undefined;
   const provisionalBasisAnnual = prescription
     ? basisFromQuarterlyPrescription(prescription)
@@ -250,8 +253,9 @@ export function buildSvsTracker(input: TrackerInput) {
     : phase === 'year4plus' && previousBasis !== undefined
       ? 'previous'
       : 'minimum';
-  const provisionalBasis = round2((provisionalBasisAnnual * insured) / 12);
-  const dueDates = insuredNow === false ? [] : svsDueDates(year, reg);
+  // Ohne Vorschreibung: Mindestbasis (zählt dann nur für die Selbständigenvorsorge), gleich wie beim Vorjahr
+  const provisionalBasis = unbilled ? round2(SVS_2026.minBasisMonthly * insured) : round2((provisionalBasisAnnual * insured) / 12);
+  const dueDates = insuredNow === false || unbilled ? [] : svsDueDates(year, reg);
   const provisionalOnly = calculateSvsYear({ einkuenfte: 0, provisionalBasis, months: insured, svsYear, options });
   const quarterlyAmount = prescription ?? (dueDates.length ? round2(provisionalOnly.provisional.total / dueDates.length) : 0);
   const quartersDue = dueDates.filter((d) => d < todayStart).length;
@@ -289,6 +293,7 @@ export function buildSvsTracker(input: TrackerInput) {
     svsYear,
     options,
     insured: insuredNow,
+    billed: !unbilled,
   });
 
   // ─── 3 Einkommensteuer ───
@@ -311,20 +316,25 @@ export function buildSvsTracker(input: TrackerInput) {
         const col = prevColumn!;
         // Vorläufige Basis des Vorjahres kennt Klaro nur in der Gründungsphase sicher (Mindestbasis)
         const prevMonths = insuredMonths(reg, prevYear);
+        // Ohne erfasste SVS-Zahlung im Vorjahr ist bei Neuen Selbstständigen der ganze Jahresbeitrag offen
+        const prevUnbilled = isNewSelfEmployed && input.previous!.svsPaid <= 0;
         const svsResult =
-          prevSvsYear <= 3
+          prevSvsYear <= 3 || prevUnbilled
             ? calculateSvsYear({
                 einkuenfte: col.einkuenfte,
                 provisionalBasis: SVS_2026.minBasisMonthly * prevMonths,
                 months: prevMonths,
                 svsYear: prevSvsYear,
                 options: { businessType: options.businessType, exempt: prevSettings.exempt && input.businessType === 'gewerbetreibend' },
-                insured: isNewSelfEmployed ? input.previous!.svsPaid > 0 || !isBelowInsuranceThreshold(col.einkuenfte) : undefined,
+                insured: isNewSelfEmployed ? !prevUnbilled || !isBelowInsuranceThreshold(col.einkuenfte) : undefined,
+                billed: !prevUnbilled,
               })
             : null;
         // Wer Vorauszahlungen zahlt, hat die Vorjahressteuer meist schon großteils vorausbezahlt
         const tax = prepaymentQuarterly > 0 ? null : calculateAdditionalIncomeTax(col.einkuenfte, prevSettings.otherIncome ?? 0);
-        return { year: prevYear, column: col, svs: svsResult, incomeTax: tax };
+        // Heuer schon mehr bezahlt als die fälligen Quartale: Das war für das Vorjahr und ist dort nicht mehr offen
+        const svsOpen = !svsResult ? 0 : prevUnbilled ? round2(Math.max(0, svsResult.difference - extraPaid)) : svsResult.difference;
+        return { year: prevYear, column: col, svs: svsResult, svsOpen, unbilled: prevUnbilled, incomeTax: tax };
       })()
     : null;
 
@@ -340,21 +350,21 @@ export function buildSvsTracker(input: TrackerInput) {
       amount: round2(quartersOpen * quarterlyAmount),
     });
   }
-  if (previous?.svs && Math.abs(previous.svs.difference) >= 1) {
+  if (previous && Math.abs(previous.svsOpen) >= 1) {
     items.push({
       id: 'svs-previous',
       payee: 'svs',
-      label: previous.svs.difference > 0 ? `Nachzahlung ${prevYear}` : `Gutschrift ${prevYear}`,
-      note: `nach deinem Steuerbescheid ${prevYear}`,
-      amount: previous.svs.difference,
+      label: previous.unbilled ? `SVS-Beiträge ${prevYear}` : previous.svsOpen > 0 ? `Nachzahlung ${prevYear}` : `Gutschrift ${prevYear}`,
+      note: previous.unbilled ? `alle Beiträge, weil für ${prevYear} keine SVS-Zahlung eingetragen ist` : `nach deinem Steuerbescheid ${prevYear}`,
+      amount: previous.svsOpen,
     });
   }
   if (!svs.notInsured && Math.abs(svs.difference) >= 1) {
     items.push({
       id: 'svs-current',
       payee: 'svs',
-      label: svs.difference > 0 ? `Nachzahlung ${year}` : `Gutschrift ${year}`,
-      note: `nach deinem Steuerbescheid ${year}`,
+      label: unbilled ? `SVS-Beiträge ${year}` : svs.difference > 0 ? `Nachzahlung ${year}` : `Gutschrift ${year}`,
+      note: unbilled ? 'alle Beiträge, weil keine Vorschreibung oder Zahlung eingetragen ist' : `nach deinem Steuerbescheid ${year}`,
       amount: svs.difference,
     });
   }
@@ -436,17 +446,17 @@ export function buildSvsTracker(input: TrackerInput) {
     if (previous.incomeTax && previous.incomeTax >= 1) {
       events.push({ id: 'prev-est', payee: 'finanzamt', group: gp, date: null, dateLabel: '1 Monat danach', title: `Einkommensteuer ${prevYear}`, amount: previous.incomeTax, status: 'estimate', note: 'Fällig einen Monat nach dem Bescheid.' });
     }
-    if (previous.svs && Math.abs(previous.svs.difference) >= 1) {
+    if (Math.abs(previous.svsOpen) >= 1) {
       events.push({
         id: 'prev-svs',
         payee: 'svs',
         group: gp,
         date: null,
         dateLabel: 'danach',
-        title: previous.svs.difference > 0 ? `SVS-Nachzahlung ${prevYear}` : `SVS-Gutschrift ${prevYear}`,
-        amount: previous.svs.difference,
+        title: previous.unbilled ? `SVS-Beiträge ${prevYear}` : previous.svsOpen > 0 ? `SVS-Nachzahlung ${prevYear}` : `SVS-Gutschrift ${prevYear}`,
+        amount: previous.svsOpen,
         status: 'estimate',
-        note: `Kommt mit der nächsten Quartalsvorschreibung nach dem Bescheid.${prevSvsYear <= 3 ? ' In den ersten drei Jahren kannst du sie auf Antrag in Raten zahlen.' : ''}`,
+        note: `${previous.unbilled ? 'Schreibt dir die SVS nach deiner Meldung oder nach dem Bescheid vor.' : 'Kommt mit der nächsten Quartalsvorschreibung nach dem Bescheid.'}${prevSvsYear <= 3 ? ' In den ersten drei Jahren kannst du sie auf Antrag in Raten zahlen.' : ''}`,
       });
     }
   }
@@ -481,16 +491,20 @@ export function buildSvsTracker(input: TrackerInput) {
       group: gn,
       date: null,
       dateLabel: 'danach',
-      title: svs.difference > 0 ? `SVS-Nachzahlung ${year}` : `SVS-Gutschrift ${year}`,
+      title: unbilled ? `SVS-Beiträge ${year}` : svs.difference > 0 ? `SVS-Nachzahlung ${year}` : `SVS-Gutschrift ${year}`,
       amount: svs.difference,
       status: 'estimate',
-      note: `Die SVS rechnet ${year} mit deinen echten Einkünften nach und verrechnet die Differenz mit der nächsten Quartalsvorschreibung.`,
+      note: unbilled
+        ? `Sobald die SVS von deinen Einkünften erfährt – durch deine Meldung oder deinen Steuerbescheid ${year} –, schreibt sie dir alle Beiträge für ${year} vor.`
+        : `Die SVS rechnet ${year} mit deinen echten Einkünften nach und verrechnet die Differenz mit der nächsten Quartalsvorschreibung.`,
     });
   }
   const nextSvsYear = svsYear + 1;
   const outlook = insuredNow === false
     ? `Steigen deine Einkünfte ${year + 1} über ${formatEuro(SVS_2026.registrationThreshold)}, bist du bei der SVS versichert und zahlst Beiträge fürs ganze Jahr. Melde das der SVS.`
-    : nextSvsYear <= 3
+    : unbilled
+      ? `Bist du bei der SVS gemeldet, schickt sie dir jedes Quartal eine Vorschreibung. Trag den Betrag in Klaro ein, dann stimmt der Zeitplan.`
+      : nextSvsYear <= 3
       ? `${year + 1} ist dein ${nextSvsYear}. Jahr: Die SVS verrechnet vorläufig weiter den Mindestbeitrag.`
       : nextSvsYear === 4
         ? `${year + 1} ist dein 4. Jahr: Ab jetzt rechnet die SVS vorläufig mit deinen Einkünften von vor drei Jahren statt mit dem Mindestbeitrag. Die Quartale werden höher, Nachzahlungen dafür kleiner.`
@@ -511,7 +525,7 @@ export function buildSvsTracker(input: TrackerInput) {
     quarterlyAmount,
     exemptionLost,
     today,
-  }).filter((a) => !a.id.startsWith('phase-') && !(insuredNow === false && a.id === 'svs-due'));
+  }).filter((a) => !a.id.startsWith('phase-') && !((insuredNow === false || unbilled) && a.id === 'svs-due'));
 
   // Im Folgejahr gibt es immer vier Fälligkeiten (ohne Anmeldedatum wird nichts gefiltert)
   const nextDue = dueDates.find((d) => d >= todayStart) ?? svsDueDates(year + 1, null)[0]!;
@@ -532,6 +546,7 @@ export function buildSvsTracker(input: TrackerInput) {
       ...svs,
       exempt: !!options.exempt,
       insuredBelowThreshold: belowThreshold && paysSvs, // versichert, obwohl die Einkünfte unter der Grenze liegen
+      unbilled, // über der Grenze, aber noch nichts vorgeschrieben: ganzer Jahresbeitrag offen
       quarterlyAmount,
       prescriptionKnown: prescription !== null,
       provisionalReason,

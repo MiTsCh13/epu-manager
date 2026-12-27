@@ -289,6 +289,8 @@ export function calculateSvsYear(params: {
    * auch unter der Grenze (Überschreitungserklärung). Ohne Angabe entscheidet die Versicherungsgrenze.
    */
   insured?: boolean;
+  /** `false`: Die SVS hat für das Jahr noch nichts vorgeschrieben – der ganze Jahresbeitrag ist offen. */
+  billed?: boolean;
 }): SvsYearResult {
   const months = params.months ?? 12;
   const minBasis = round2(SVS_2026.minBasisMonthly * months);
@@ -307,7 +309,8 @@ export function calculateSvsYear(params: {
     return { provisional: none, final: none, hinzurechnung: 0, basisRaw: round2(params.einkuenfte), basis: 0, minBasis, maxBasis, difference: 0, notInsured: true, kvFixed };
   }
 
-  const provisional = amounts(B0 * pension, B0 * health, B0 * provision, uv);
+  const billed = amounts(B0 * pension, B0 * health, B0 * provision, uv);
+  const provisional = params.billed === false ? amounts(0, 0, 0, 0) : billed;
   const hinzurechnung = round2(provisional.pv + provisional.kv + (params.extraPrescribed ?? 0));
   const basisRaw = round2(params.einkuenfte + hinzurechnung);
   const notInsured =
@@ -315,7 +318,7 @@ export function calculateSvsYear(params: {
   const basis = round2(Math.min(Math.max(basisRaw, minBasis), maxBasis));
   const final = notInsured
     ? amounts(0, 0, 0, 0)
-    : amounts(basis * pension, kvFixed ? provisional.kv : basis * health, provisional.sv, uv);
+    : amounts(basis * pension, kvFixed ? billed.kv : basis * health, billed.sv, uv);
 
   return {
     provisional,

@@ -6,6 +6,9 @@ export const SVS_2026 = {
 
   // Versicherungsgrenzen
   registrationThreshold: 6613.2, // Versicherungsgrenze Neue Selbstständige (= 12 × Mindestbeitragsgrundlage)
+  // Zuschlag, wenn die SVS erst durch den Steuerbescheid von der Pflichtversicherung erfährt (WKO „Neue Selbständige“).
+  // Entfällt bei Meldung binnen 8 Wochen ab Ausstellung des Bescheids.
+  lateRegistrationSurcharge: 0.093,
   incomeTaxThreshold: 13539.0, // Ab hier Einkommensteuer (Tarifstufe 1, Wert 2026)
 
   // Beitragsgrenzen

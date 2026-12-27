@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Lightbulb } from 'lucide-react';
 import { useProfilePatch } from '@/hooks/useProfilePatch';
 import { SVS_2026 } from '@/constants/svs2026';
@@ -97,8 +98,10 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
   return (
     <StepCard step={2} eyebrow="SVS-Beiträge" title={`Was die SVS für ${year} verlangt`}>
       <p className="-mt-2 text-sm text-slate-600">
-        Die <Term k="svs" /> rechnet mit deinen Einkünften aus Schritt 1. Die Pensions- und Krankenversicherungsbeiträge, die
-        du dort abgezogen hast, zählt sie wieder dazu – sonst würden die Beiträge sich selbst kleiner rechnen.
+        Die <Term k="svs" /> rechnet mit deinen Einkünften aus Schritt 1.{' '}
+        {svs.unbilled
+          ? 'Bezahlte Pensions- und Krankenversicherungsbeiträge würde sie wieder dazuzählen. Bisher sind keine eingetragen.'
+          : 'Die Pensions- und Krankenversicherungsbeiträge, die du dort abgezogen hast, zählt sie wieder dazu – sonst würden die Beiträge sich selbst kleiner rechnen.'}
       </p>
 
       <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:items-stretch">
@@ -151,10 +154,10 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         <SumLine
           op="−"
           label={<Term k="vorlaeufig">Vorläufig verrechnet</Term>}
-          sub={`${quarters} Quartale à ${formatEuro(svs.quarterlyAmount)} · ${provisionalSource}`}
+          sub={svs.unbilled ? 'keine Vorschreibung oder Zahlung eingetragen' : `${quarters} Quartale à ${formatEuro(svs.quarterlyAmount)} · ${provisionalSource}`}
           amount={formatEuro(svs.provisional.total, true)}
         />
-        <SumLine op="=" total label={diff >= 0 ? 'Nachzahlung' : 'Gutschrift'} amount={formatEuro(Math.abs(diff), true)} testId="nachzahlung" />
+        <SumLine op="=" total label={svs.unbilled ? 'Noch offen' : diff >= 0 ? 'Nachzahlung' : 'Gutschrift'} amount={formatEuro(Math.abs(diff), true)} testId="nachzahlung" />
       </div>
       {editor}
 
@@ -169,7 +172,30 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         </p>
       )}
 
-      {diff >= 1 ? (
+      {svs.unbilled ? (
+        <div className="flex gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-200" role="status" data-testid="svs-unbilled">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="space-y-1">
+            <p>
+              <strong>Du bist voraussichtlich bei der SVS versichert.</strong> Deine Einkünfte liegen voraussichtlich über{' '}
+              {formatEuro(SVS_2026.registrationThreshold)}. Weil keine Vorschreibung und keine SVS-Zahlung eingetragen ist, sind für Klaro
+              alle Beiträge für {year} noch offen.
+            </p>
+            <p>
+              <strong>Du zahlst schon?</strong> Trag deine Vorschreibung oben ein oder{' '}
+              <Link to="/ausgaben" className="font-semibold underline">
+                erfasse deine SVS-Zahlungen
+              </Link>
+              .
+            </p>
+            <p>
+              <strong>Noch nicht gemeldet?</strong> Melde dich bei der SVS. Erfährt sie es erst durch den Steuerbescheid, kommen{' '}
+              {(SVS_2026.lateRegistrationSurcharge * 100).toLocaleString('de-AT')} % Zuschlag dazu –
+              außer du meldest es spätestens acht Wochen nach dem Bescheid.
+            </p>
+          </div>
+        </div>
+      ) : diff >= 1 ? (
         <p className="flex gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-200" role="status">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
@@ -217,7 +243,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         </ol>
       </details>
 
-      {diff > TIP_FROM && (
+      {diff > TIP_FROM && !svs.unbilled && (
         <p className="flex gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>
