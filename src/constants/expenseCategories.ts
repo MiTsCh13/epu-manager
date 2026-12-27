@@ -42,6 +42,9 @@ export interface ExpenseTile {
   question?: string; // Unterauswahl, wenn mehrere Kategorien angeboten werden
 }
 
+/** Kennzahl für die Abschreibung (AfA), auch für Anschaffungen anderer Kategorien, die auf mehrere Jahre verteilt werden. */
+export const AFA_KZ = '9130';
+
 /** Bezeichnung der Kennzahl im E1a (FinanzOnline), gekürzt. */
 export const E1A_KZ_NAMES: Record<string, string> = {
   '9100': 'Waren, Rohstoffe, Hilfsstoffe',

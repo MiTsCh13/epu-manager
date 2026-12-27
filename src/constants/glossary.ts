@@ -110,7 +110,7 @@ export const GLOSSARY = {
   },
   abschreibung: {
     term: 'Abschreibung',
-    text: 'Ein Gerät über 1.000 €, das du mehrere Jahre nutzt, setzt du nicht auf einmal ab. Der Kaufpreis wird gleichmäßig auf die Nutzungsdauer verteilt, z. B. ein Laptop um 1.500 € auf 3 Jahre mit je 500 €. Kaufst du ab Juli, zählt im ersten Jahr nur die Hälfte. Im Steuerformular heißt das AfA (Kennzahl 9130).',
+    text: 'Ein Gerät über 1.000 €, das du mehrere Jahre nutzt, setzt du nicht auf einmal ab. Der Kaufpreis wird gleichmäßig auf die Nutzungsdauer verteilt, z. B. ein Laptop um 1.500 € auf 3 Jahre mit je 500 €. Los geht es, sobald du das Gerät beruflich nutzt (Inbetriebnahme), nicht schon mit dem Kauf. Nutzt du es erst ab Juli, zählt im ersten Jahr nur die Hälfte. Im Steuerformular heißt das AfA (Kennzahl 9130).',
   },
   vorschreibung: {
     term: 'Vorschreibung',

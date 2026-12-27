@@ -1,6 +1,6 @@
 // Ausgaben erfassen: Beträge berechnen (Kilometergeld, Diäten, Netto, Bewirtung 50 %) und Eingaben prüfen.
 // Über 1.000 € wird aus einem Gerät eine Anlage, die über mehrere Jahre abgeschrieben wird.
-import { countsUnder, findCategoryById, findCategoryByLabel, type CategoryContext, type ExpenseCategory } from '@/constants/expenseCategories';
+import { AFA_KZ, countsUnder, findCategoryById, findCategoryByLabel, type CategoryContext, type ExpenseCategory } from '@/constants/expenseCategories';
 import { BUEROMOEBEL_LIMIT, TAGESGELD_INPUT_HOURS } from '@/constants/tax2026';
 import { taxValues } from '@/constants/yearValues';
 import type { BusinessType, OtherIncomeKind, PauschType, Profile, ProfitMethod, VatRate, Vehicle } from '@/types';
@@ -85,6 +85,11 @@ export function entryKind(input: ExpenseFormInput, isKleinunternehmer: boolean):
   if (!exceedsGwgLimit(amountNet ?? amount)) return 'expense';
   if (cat.asset === 'always') return 'asset';
   return input.spread === null ? 'ask' : input.spread ? 'asset' : 'expense';
+}
+
+/** E1a-Kennzahl zur Anzeige: Verteilte Anschaffungen gehören zur Abschreibung (9130), egal in welcher Kategorie. */
+export function displayKz(category: Pick<ExpenseCategory, 'kz'>, kind: ReturnType<typeof entryKind>): string {
+  return kind === 'asset' ? AFA_KZ : category.kz;
 }
 
 export function validateExpenseForm(input: ExpenseFormInput, today: string, isKleinunternehmer: boolean): ExpenseFormErrors {

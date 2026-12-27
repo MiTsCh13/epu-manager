@@ -34,13 +34,16 @@ export interface DepreciationYear {
   half: boolean; // Halbjahres-AfA (erstes oder letztes Jahr)
 }
 
-/** Kaufjahr ab 1. Juli: höchstens 6 Monate genutzt → halbe Jahres-AfA. */
+/**
+ * Inbetriebnahme ab 1. Juli: höchstens 6 Monate genutzt → halbe Jahres-AfA (§ 7 Abs. 2 EStG).
+ * Maßgeblich ist der Beginn der Nutzung, nicht der Kauf (usp.gv.at „Abschreibung“, Stand 1.1.2026).
+ */
 export function isHalfYearStart(purchaseDate: string): boolean {
   return Number(purchaseDate.slice(5, 7)) >= AFA_HALF_YEAR_FROM_MONTH;
 }
 
 /**
- * Linearer Abschreibungsplan. Bei Halbjahres-AfA im Kaufjahr verlängert sich der Plan um ein Jahr, das die
+ * Linearer Abschreibungsplan. Bei Halbjahres-AfA im ersten Jahr verlängert sich der Plan um ein Jahr, das die
  * zweite Hälfte trägt. Rundungsdifferenzen fallen ins letzte Jahr, damit die Summe genau dem Kaufpreis entspricht.
  */
 export function depreciationSchedule(input: DepreciationInput): DepreciationYear[] {
@@ -63,12 +66,12 @@ export function depreciationSchedule(input: DepreciationInput): DepreciationYear
   return plan;
 }
 
-/** Abschreibung eines Jahres (0 vor dem Kauf und nach dem Ende der Nutzungsdauer). */
+/** Abschreibung eines Jahres (0 vor der Inbetriebnahme und nach dem Ende der Nutzungsdauer). */
 export function depreciationForYear(input: DepreciationInput, year: number): number {
   return depreciationSchedule(input).find((y) => y.year === year)?.amount ?? 0;
 }
 
-/** Restwert am Ende eines Jahres (vor dem Kaufjahr: voller Kaufpreis). */
+/** Restwert am Ende eines Jahres (vor dem Jahr der Inbetriebnahme: voller Kaufpreis). */
 export function bookValueAtYearEnd(input: DepreciationInput, year: number): number {
   const plan = depreciationSchedule(input);
   if (!plan[0] || year < plan[0].year) return round2(input.cost);
