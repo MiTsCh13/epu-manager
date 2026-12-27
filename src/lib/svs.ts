@@ -82,7 +82,7 @@ export function calculateSVSContributions(
   basisGrundlage: number; // Verwendete Beitragsgrundlage
 } {
   // Neue Selbstständige unter der Versicherungsgrenze sind nicht pflichtversichert
-  if (options.businessType === 'neue_selbstaendige' && annualProfit < SVS_2026.registrationThreshold) {
+  if (options.businessType === 'neue_selbstaendige' && isBelowInsuranceThreshold(annualProfit)) {
     return { health: 0, pension: 0, provision: 0, accident: 0, total: 0, basisGrundlage: 0 };
   }
   // Kleinstunternehmer-Ausnahme: nur Unfallversicherung
@@ -262,6 +262,14 @@ const amounts = (pv: number, kv: number, sv: number, uv: number): SvsAmounts => 
 });
 
 /**
+ * Neue Selbstständige sind erst pflichtversichert, wenn ihre Einkünfte die Versicherungsgrenze übersteigen
+ * (§ 4 Abs. 1 Z 5 GSVG). Die Grenze gilt fürs Kalenderjahr und wird im Anmeldejahr nicht gekürzt.
+ */
+export function isBelowInsuranceThreshold(einkuenfte: number): boolean {
+  return einkuenfte <= SVS_2026.registrationThreshold;
+}
+
+/**
  * SVS eines Kalenderjahres: vorläufig verrechnet vs. endgültig nach dem Steuerbescheid.
  * - `einkuenfte`: Einkünfte laut Steuerbescheid (Gewinn nach SVS und Grundfreibetrag)
  * - `provisionalBasis`: vorläufige Beitragsgrundlage fürs ganze Jahr (bzw. die versicherten Monate)
@@ -276,6 +284,11 @@ export function calculateSvsYear(params: {
   months?: number;
   svsYear: number;
   options?: SVSOptions;
+  /**
+   * Neue Selbstständige: steht schon fest, ob die Person versichert ist? `false` = keine Beiträge, `true` = versichert,
+   * auch unter der Grenze (Überschreitungserklärung). Ohne Angabe entscheidet die Versicherungsgrenze.
+   */
+  insured?: boolean;
 }): SvsYearResult {
   const months = params.months ?? 12;
   const minBasis = round2(SVS_2026.minBasisMonthly * months);
@@ -289,11 +302,16 @@ export function calculateSvsYear(params: {
     return { provisional: onlyUv, final: onlyUv, hinzurechnung: 0, basisRaw: 0, basis: 0, minBasis, maxBasis, difference: 0, notInsured: true, kvFixed };
   }
 
+  if (params.insured === false) {
+    const none = amounts(0, 0, 0, 0);
+    return { provisional: none, final: none, hinzurechnung: 0, basisRaw: round2(params.einkuenfte), basis: 0, minBasis, maxBasis, difference: 0, notInsured: true, kvFixed };
+  }
+
   const provisional = amounts(B0 * pension, B0 * health, B0 * provision, uv);
   const hinzurechnung = round2(provisional.pv + provisional.kv + (params.extraPrescribed ?? 0));
   const basisRaw = round2(params.einkuenfte + hinzurechnung);
   const notInsured =
-    params.options?.businessType === 'neue_selbstaendige' && basisRaw < (SVS_2026.registrationThreshold * months) / 12;
+    params.insured === undefined && params.options?.businessType === 'neue_selbstaendige' && isBelowInsuranceThreshold(basisRaw);
   const basis = round2(Math.min(Math.max(basisRaw, minBasis), maxBasis));
   const final = notInsured
     ? amounts(0, 0, 0, 0)

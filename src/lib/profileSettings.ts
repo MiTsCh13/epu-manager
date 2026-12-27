@@ -124,7 +124,7 @@ export function describeSvsChange(saved: SettingsData, next: SettingsData, today
             id: 'business-type',
             type: 'info',
             title: 'Neue Selbstständige',
-            text: `Du bist erst ab ${formatEuro(SVS_2026.registrationThreshold)} Einkünften im Jahr bei der SVS pflichtversichert. Neue Rechnungen und Entwürfe heißen ab jetzt Honorarnote. ${BUSINESS_TYPE_CHANGE_NOTE}`,
+            text: `Du bist bei der SVS erst pflichtversichert, wenn deine Einkünfte im Jahr über ${formatEuro(SVS_2026.registrationThreshold)} liegen. Neue Rechnungen und Entwürfe heißen ab jetzt Honorarnote. ${BUSINESS_TYPE_CHANGE_NOTE}`,
           }
         : {
             id: 'business-type',

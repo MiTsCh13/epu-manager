@@ -38,7 +38,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
     <p className="text-sm text-slate-600">
       {svs.prescriptionKnown
         ? <>Berechnet mit deiner <Term k="vorschreibung" /> von {formatEuro(svs.quarterlyAmount)} pro Quartal. </>
-        : <>Genauer wird es mit dem Betrag deiner aktuellen <Term k="vorschreibung" />. </>}
+        : !svs.notInsured && <>Genauer wird es mit dem Betrag deiner aktuellen <Term k="vorschreibung" />. </>}
       <button type="button" className="font-semibold text-primary hover:underline" onClick={() => setEditing(true)}>
         {svs.prescriptionKnown ? 'Ändern' : 'Vorschreibung eintragen'}
       </button>
@@ -53,6 +53,26 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
           Unfallversicherung: <strong className="tabular-nums">{formatEuro(svs.final.total, true)}</strong> im Jahr. Eine Nachzahlung gibt es
           nicht, solange du unter den Grenzen bleibst.
         </p>
+      </StepCard>
+    );
+  }
+
+  if (svs.notInsured) {
+    return (
+      <StepCard step={2} eyebrow="SVS-Beiträge" title={`Was die SVS für ${year} verlangt`}>
+        <div className="flex gap-2 rounded-lg bg-primary-50 p-3 text-sm text-primary-900" data-testid="svs-not-insured">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p>
+            <strong>Voraussichtlich keine SVS-Beiträge.</strong> Als Neue:r Selbstständige:r bist du erst versichert, wenn deine Einkünfte im
+            Jahr über {formatEuro(SVS_2026.registrationThreshold)} liegen. Klaro erwartet für {year} {formatEuro(full.einkuenfte, true)}.
+          </p>
+        </div>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+          <li>Kommst du doch über die Grenze, zahlst du Beiträge fürs ganze Jahr. Melde das der SVS rechtzeitig, sonst kann ein Zuschlag dazukommen.</li>
+          <li>Unter der Grenze bist du über diese Tätigkeit nicht kranken- und pensionsversichert.</li>
+          <li>Schickt dir die SVS trotzdem eine Rechnung (Vorschreibung), bist du versichert. Trag dann den Betrag hier ein.</li>
+        </ul>
+        {editor}
       </StepCard>
     );
   }
@@ -104,12 +124,12 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
             <Term k="berechnungsbasis">Berechnungsbasis für die SVS</Term>
           </p>
           <p className="text-lg font-semibold tabular-nums text-primary-800" data-testid="svs-basis">
-            {formatEuro(svs.notInsured ? svs.basisRaw : svs.basis, true)}
+            {formatEuro(svs.basis, true)}
           </p>
           <p className="text-xs text-primary-900/80">
             {svs.basisRaw > svs.maxBasis
               ? `Gedeckelt: mehr als ${formatEuro(svs.maxBasis, true)} zählt nicht.`
-              : svs.basisRaw < svs.minBasis && !svs.notInsured
+              : svs.basisRaw < svs.minBasis
                 ? `Angehoben auf den Mindestbetrag von ${formatEuro(svs.minBasis, true)}.`
                 : `mind. ${formatEuro(svs.minBasis, true)}, höchstens ${formatEuro(svs.maxBasis, true)}`}
           </p>
@@ -138,15 +158,18 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
       </div>
       {editor}
 
-      {svs.notInsured ? (
-        <p className="flex gap-2 rounded-lg bg-primary-50 p-3 text-sm text-primary-900">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      {svs.insuredBelowThreshold && (
+        <p className="flex gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>
-            <strong>Unter der Versicherungsgrenze.</strong> Als Neue:r Selbstständige:r bist du erst ab{' '}
-            {formatEuro(SVS_2026.registrationThreshold)} Berechnungsbasis im Jahr versichert. Bereits bezahlte Beiträge bekommst du zurück.
+            <strong>Unter der Versicherungsgrenze.</strong> Deine Einkünfte liegen voraussichtlich unter{' '}
+            {formatEuro(SVS_2026.registrationThreshold)}. Weil du eine Vorschreibung oder SVS-Zahlungen eingetragen hast, geht Klaro davon
+            aus, dass du trotzdem versichert bist. Das bleibst du, bis du deine Erklärung bei der SVS widerrufst. Rückwirkend geht das nicht.
           </span>
         </p>
-      ) : diff >= 1 ? (
+      )}
+
+      {diff >= 1 ? (
         <p className="flex gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-200" role="status">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
@@ -194,7 +217,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         </ol>
       </details>
 
-      {diff > TIP_FROM && !svs.notInsured && (
+      {diff > TIP_FROM && (
         <p className="flex gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>

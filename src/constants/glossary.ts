@@ -45,7 +45,7 @@ export const GLOSSARY = {
   },
   neueSelbstaendige: {
     term: 'Neue Selbstständige',
-    text: `Du arbeitest selbstständig ohne Gewerbe (z. B. Vortragende, Psychotherapeut:innen, Journalist:innen, Künstler:innen). Bei der SVS bist du erst ab ${formatEuro(SVS_2026.registrationThreshold)} Einkünften im Jahr versichert.`,
+    text: `Du arbeitest selbstständig ohne Gewerbe (z. B. Vortragende, Psychotherapeut:innen, Journalist:innen, Künstler:innen). Bei der SVS bist du erst versichert, wenn deine Einkünfte im Jahr über ${formatEuro(SVS_2026.registrationThreshold)} liegen.`,
   },
   iban: {
     term: 'IBAN',

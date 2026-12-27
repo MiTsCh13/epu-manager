@@ -220,6 +220,78 @@ describe('buildSvsTracker – Varianten', () => {
     expect(m.reserve.items.some((i) => i.id === 'svs-current')).toBe(false);
   });
 
+  describe('Versicherungsgrenze Neue Selbstständige (6.613,20 € Einkünfte im Kalenderjahr, § 4 Abs. 1 Z 5 GSVG)', () => {
+    const figures = (revenueNet: number, deductibleExpenses: number, svsPaid = 0) => ({
+      revenueNet, revenueGross: revenueNet, deductibleExpenses, pauschalExtras: { ku: 0, basis: 0 }, reimbursedTravel: 0, depreciation: 0, svsPaid,
+    });
+    // Stichtag 31.12.: Ausgaben praktisch nicht mehr hochgerechnet
+    const dj = (revenue: number, expenses: number, over: Partial<TrackerInput> = {}) =>
+      buildSvsTracker({
+        ...base,
+        today: new Date(2026, 11, 31, 23, 59, 59),
+        businessType: 'neue_selbstaendige',
+        otherIncome: 20000,
+        revenueEstimate: revenue,
+        current: figures(revenue, expenses),
+        previous: null,
+        ...over,
+      });
+
+    it('darunter: keine Quartale, keine SVS in Rücklage, Zeitplan und Hinweisen', () => {
+      const m = dj(9000, 2500, { today: new Date(2026, 10, 20), current: figures(9000, 0), revenueEstimate: 7000 });
+      expect(m.svs).toMatchObject({ notInsured: true, quarterlyAmount: 0, quartersDue: 0, quartersOpen: 0, unrecorded: 0, insuredBelowThreshold: false });
+      expect(m.full.svs).toBe(0);
+      expect(m.full.einkuenfte).toBe(5950); // 7.000 − 15 %
+      expect(m.reserve.svs).toBe(0);
+      expect(m.timeline.some((e) => e.payee === 'svs')).toBe(false);
+      expect(m.alerts.some((a) => a.id === 'svs-due')).toBe(false);
+      expect(m.timeline.find((e) => e.id === 'outlook')!.note).toMatch(/6.?613,20/);
+    });
+
+    it('darunter: Steuer auf die vollen Einkünfte (ohne SVS-Abzug), „was bleibt“ ohne SVS', () => {
+      const m = dj(9000, 2500);
+      expect(m.full.einkuenfte).toBeCloseTo(5525, 1); // (9.000 − 2.500) − 15 %
+      expect(m.reserve.total).toBe(m.incomeTax.total);
+      expect(m.remaining).toBeCloseTo(6500 - m.incomeTax.total, 1);
+    });
+
+    it('genau an der Grenze nicht versichert, knapp darüber versichert', () => {
+      // 85 % von 7.780,24 = 6.613,20
+      expect(dj(7780.24, 0).svs.notInsured).toBe(true);
+      const over = dj(7790, 0);
+      expect(over.svs.notInsured).toBe(false);
+      expect(over.svs.quartersDue).toBe(4);
+      expect(over.svs.final.total).toBeGreaterThan(1900);
+    });
+
+    it('mit Vorschreibung oder Zahlung: versichert, mindestens Mindestbeitrag, keine Rückzahlung', () => {
+      for (const m of [dj(5000, 0, { quarterlyPrescription: 482.43 }), dj(5000, 0, { current: figures(5000, 0, 482.43) }), dj(5000, 0, { previous: figures(5000, 0, 1929.72) })]) {
+        expect(m.svs).toMatchObject({ notInsured: false, insuredBelowThreshold: true, quartersDue: 4 });
+        expect(m.svs.final.total).toBe(1929.72);
+        expect(Math.abs(m.svs.difference)).toBeLessThan(1);
+        expect(m.full.svs).toBe(1929.72);
+      }
+    });
+
+    it('Anmeldejahr: Grenze wird nicht gekürzt', () => {
+      const m = dj(6000, 0, { registrationDate: new Date(2026, 6, 1) }); // 5.100 € Einkünfte in 6 Monaten
+      expect(m.svs.notInsured).toBe(true);
+    });
+
+    it('Vorjahr darunter: weder Nachzahlung noch Gutschrift; darüber: Nachzahlung', () => {
+      const below = dj(9000, 2500, { previous: figures(6000, 0) });
+      expect(below.previous!.svs).toMatchObject({ notInsured: true, difference: 0 });
+      expect(below.reserve.items.some((i) => i.id === 'svs-previous')).toBe(false);
+      const above = dj(9000, 2500, { previous: figures(30000, 0) });
+      expect(above.previous!.svs!.difference).toBeGreaterThan(0);
+    });
+
+    it('Gewerbetreibende: Mindestbeitrag bleibt auch unter der Grenze', () => {
+      const m = dj(5000, 0, { businessType: 'gewerbetreibend' });
+      expect(m.svs).toMatchObject({ notInsured: false, insuredBelowThreshold: false, quartersDue: 4 });
+    });
+  });
+
   it('Neue Selbstständige Jahr 2 über der Grenze: KV wird nachbemessen', () => {
     const gt = buildSvsTracker(base);
     const ns = buildSvsTracker({ ...base, businessType: 'neue_selbstaendige' });

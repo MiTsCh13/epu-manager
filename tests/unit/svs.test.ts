@@ -302,6 +302,13 @@ describe('calculateSvsYear', () => {
     expect(r.difference).toBe(-1929.72);
   });
 
+  it('Neue Selbstständige: Grenze gilt fürs Kalenderjahr, auch im Anmeldejahr ungekürzt', () => {
+    const params = { provisionalBasis: 0, months: 6, svsYear: 1, options: { businessType: 'neue_selbstaendige' as const } };
+    // Hinzurechnung 25,3 % von 3.306,60 = 836,57
+    expect(calculateSvsYear({ ...params, einkuenfte: 5000 }).notInsured).toBe(true);
+    expect(calculateSvsYear({ ...params, einkuenfte: 6000 }).notInsured).toBe(false);
+  });
+
   it('Ausnahme (Kleinstunternehmer): nur Unfallversicherung, keine Nachzahlung', () => {
     const r = calculateSvsYear({ einkuenfte: 3000, provisionalBasis: 6613.2, svsYear: 2, options: { exempt: true } });
     expect(r.provisional.total).toBe(155.4);
