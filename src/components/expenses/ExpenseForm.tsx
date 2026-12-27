@@ -321,6 +321,7 @@ export function ExpenseFormModal({
           onChange={(categoryId) => set({ categoryId })}
           error={errors.categoryId}
           context={context}
+          kind={kind}
         />
         {scan?.prefill.categoryReason && form.categoryId && form.categoryId === scan.prefill.form.categoryId && (
           <p className="-mt-3 text-sm text-slate-600">
@@ -420,8 +421,15 @@ export function ExpenseFormModal({
               // Datum in ein Jahr mit anderem Kleinunternehmer-Status verschoben → passenden USt-Satz vorschlagen
               set({ date, ...(kuIn(date) !== isKU && { vatRate: kuIn(date) ? 0 : 20 }) });
             }}
+            {...(kind === 'asset' && !errors.date && { 'aria-describedby': 'asset-date-hint' })}
           />
         </div>
+        {kind === 'asset' && (
+          <p id="asset-date-hint" className="-mt-3 text-xs text-slate-500">
+            Trag hier den Tag ein, ab dem du es beruflich nutzt (Inbetriebnahme). Meist ist das der Kauftag. Nutzt du es erst
+            später, zählt der spätere Tag. Nutzt du es noch gar nicht, erfasse es erst, wenn es so weit ist.
+          </p>
+        )}
 
         {!isKU && !calculated && (
           <Select

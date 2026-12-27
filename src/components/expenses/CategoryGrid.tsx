@@ -1,28 +1,32 @@
 import { useState } from 'react';
 import { Info } from 'lucide-react';
 import { E1A_KZ_NAMES, tileOf, tilesFor, type CategoryContext } from '@/constants/expenseCategories';
+import { displayKz, type entryKind } from '@/lib/expenses';
 import { CategoryIcon } from './CategoryIcon';
 
 /**
  * Visuelle Kategorie-Auswahl: große Kacheln fürs Handy. Fasst eine Kachel mehrere Kategorien zusammen
  * (z. B. Bankgebühren / Kreditzinsen), fragt Klaro darunter nach. Unten steht, was zur gewählten Kategorie gehört
- * und in welche E1a-Kennzahl sie fällt.
+ * und in welche E1a-Kennzahl die Ausgabe fällt.
  */
 export function CategoryGrid({
   value,
   onChange,
   error,
   context,
+  kind,
 }: {
   value: string; // Kategorie-ID
   onChange: (categoryId: string) => void;
   error?: string;
   context: CategoryContext;
+  kind: ReturnType<typeof entryKind>; // Anlage: Kennzahl der Abschreibung statt jener der Kategorie
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const tiles = tilesFor(context, value);
   const selectedTile = tiles.find((t) => t.tile.id === tileOf(value)?.id);
   const selected = selectedTile?.categories.find((c) => c.id === value);
+  const kz = selected && displayKz(selected, kind);
   const hoveredTile = hovered ? tiles.find((t) => t.tile.id === hovered) : undefined;
 
   return (
@@ -89,13 +93,13 @@ export function CategoryGrid({
               </p>
             ))}
           </div>
-        ) : selected ? (
+        ) : selected && kz ? (
           <div>
             <p>
               <span className="font-medium text-slate-900">{selected.label}:</span> {selected.hint}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              In FinanzOnline (Formular E1a): Kennzahl {selected.kz} · {E1A_KZ_NAMES[selected.kz]}
+              In FinanzOnline (Formular E1a): Kennzahl {kz} · {E1A_KZ_NAMES[kz]}
             </p>
           </div>
         ) : (

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  displayKz,
   computeAssetValues,
   countsAlongsidePauschal,
   expenseTotals,
@@ -152,6 +153,18 @@ describe('Anlagen: Ausgabe oder auf mehrere Jahre verteilen', () => {
     expect(entryKind({ ...software, spread: true }, true)).toBe('asset');
     expect(entryKind({ ...software, spread: false }, true)).toBe('expense');
     expect(entryKind({ ...base, categoryId: 'miete', amount: '1500' }, true)).toBe('expense');
+  });
+
+  it('Kennzahl: verteilte Anschaffungen zählen zur Abschreibung (9130)', () => {
+    for (const id of ['buero', 'sonstiges']) {
+      const cat = findCategoryById(id)!;
+      const kz = (patch: object) => displayKz(cat, entryKind({ ...base, categoryId: id, amount: '1500', ...patch }, true));
+      expect(kz({ spread: true }), id).toBe('9130');
+      expect(kz({ spread: false }), id).toBe('9230');
+      expect(kz({ spread: null }), id).toBe('9230'); // Frage noch offen
+      expect(kz({ spread: true, amount: '1000' }), id).toBe('9230'); // bis 1.000 € sofort absetzbar
+    }
+    expect(displayKz(findCategoryById('geraete')!, 'expense')).toBe('9130');
   });
 
   it('Validierung: Frage beantworten, Nutzungsdauer angeben', () => {
