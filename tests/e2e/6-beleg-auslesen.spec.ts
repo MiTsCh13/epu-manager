@@ -7,6 +7,7 @@ import { completeProfile, createUser, expect, login, test } from './support';
 
 const PDF = { name: 'mediamarkt-maus.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% Klaro E2E\n%%EOF\n') };
 const year = new Date().getFullYear();
+// Belegdaten am 1. Jänner: liegt nie in der Zukunft (Klaro übernimmt Zukunftsdaten nicht)
 
 async function mockReadReceipt(page: Page, result: Record<string, unknown>) {
   const requests: Record<string, unknown>[] = [];
@@ -32,7 +33,7 @@ test('Beleg auslesen: Formular ist vorausgefüllt, Beleg hängt an, gespeichert 
   const requests = await mockReadReceipt(page, {
     ...base,
     kind: 'expense',
-    date: `${year}-01-20`,
+    date: `${year}-01-01`,
     total: 43.98,
     vat: [{ rate: 20, amount: 5.83 }],
     description: 'Logitech Maus',
@@ -50,7 +51,7 @@ test('Beleg auslesen: Formular ist vorausgefüllt, Beleg hängt an, gespeichert 
   await expect(dialog.getByText('8,99 € Garantieversicherung')).toBeVisible();
   await expect(dialog.getByText('Vorschlag von Klaro:')).toBeVisible();
   await expect(dialog.getByLabel('Betrag (brutto, €)')).toHaveValue('43,98');
-  await expect(dialog.getByLabel('Datum')).toHaveValue(`${year}-01-20`);
+  await expect(dialog.getByLabel('Datum')).toHaveValue(`${year}-01-01`);
   await expect(dialog.getByLabel('Beschreibung')).toHaveValue('Logitech Maus – MediaMarkt');
   await expect(dialog.getByText('mediamarkt-maus.pdf')).toBeVisible();
 
@@ -65,7 +66,7 @@ test('Beleg auslesen: Formular ist vorausgefüllt, Beleg hängt an, gespeichert 
 
   const { data } = await client.from('expenses').select('amount, category_label, receipt_url, expense_date');
   expect(data).toHaveLength(1);
-  expect(data![0]).toMatchObject({ amount: 43.98, category_label: 'Geräte & Ausrüstung', expense_date: `${year}-01-20` });
+  expect(data![0]).toMatchObject({ amount: 43.98, category_label: 'Geräte & Ausrüstung', expense_date: `${year}-01-01` });
   expect(data![0]!.receipt_url).toMatch(/\.pdf$/);
 });
 
@@ -121,7 +122,7 @@ test('Fehler beim Auslesen: Hinweis und selbst eintragen mit angehängtem Beleg'
 const maus = {
   ...base,
   kind: 'expense',
-  date: `${year}-01-20`,
+  date: `${year}-01-01`,
   total: 43.98,
   vat: [{ rate: 20, amount: 5.83 }],
   description: 'Logitech Maus',
