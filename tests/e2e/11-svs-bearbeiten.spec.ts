@@ -6,7 +6,8 @@ test('SVS-Beitrag erfassen, bearbeiten und löschen', async ({ page, cleanup }) 
   await completeProfile(client);
   await login(page, email);
   const year = new Date().getFullYear();
-  await client.from('svs_payments').insert({ amount: 480, quarter: 'Q1', year, payment_date: `${year}-01-02`, notes: 'aus Import' });
+  // Zahlungen am 1. Jänner: liegen nie in der Zukunft (das lehnt Klaro ab)
+  await client.from('svs_payments').insert({ amount: 480, quarter: 'Q1', year, payment_date: `${year}-01-01`, notes: 'aus Import' });
 
   await page.goto('/ausgaben');
   const list = page.getByTestId('svs-list');
@@ -38,7 +39,7 @@ test('SVS-Beitrag erfassen, bearbeiten und löschen', async ({ page, cleanup }) 
   const neu = page.getByRole('form', { name: 'SVS-Beitrag erfassen' });
   await neu.getByLabel('Betrag (€)').fill('600');
   await neu.getByLabel('Beitrag für').selectOption(`Q4|${year - 1}`);
-  await neu.getByLabel('Bezahlt am').fill(`${year}-01-08`);
+  await neu.getByLabel('Bezahlt am').fill(`${year}-01-01`);
   await neu.getByRole('button', { name: 'Speichern' }).click();
   await expect(list).toContainText(`Q4 ${year - 1}`);
   await expect(list).toContainText(`zählt für ${year}`);
