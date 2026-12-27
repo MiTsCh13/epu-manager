@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { hasValuesFor, LATEST_VALUES_YEAR } from '@/constants/yearValues';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSvsTracker } from '@/hooks/useSvsTracker';
 import { PageWrapper } from '@/components/layout/PageWrapper';
@@ -79,7 +80,7 @@ export default function SVSTracker() {
           <PaymentTimeline model={model} />
 
           <p className="px-1 text-xs leading-relaxed text-slate-500">
-            Alle Werte sind Schätzungen mit den Werten {year} (SVS-Beitragssätze, Einkommensteuertarif, ohne Absetzbeträge). Sie ersetzen
+            Alle Werte sind Schätzungen mit den Werten {hasValuesFor(year) ? year : LATEST_VALUES_YEAR} (SVS-Beitragssätze, Einkommensteuertarif, ohne Absetzbeträge). Sie ersetzen
             keine Steuerberatung.
           </p>
         </div>

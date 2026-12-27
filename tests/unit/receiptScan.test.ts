@@ -9,8 +9,8 @@ import {
   parseRequest,
 } from '../../supabase/functions/read-receipt/receipt';
 
-const euer: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'euer', pauschType: null, smallApp: false };
-const pauschalKU: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'pauschal', pauschType: 'ku', smallApp: false };
+const euer: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'euer', pauschType: null, officeFurniture: false };
+const pauschalKU: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'pauschal', pauschType: 'ku', officeFurniture: false };
 const TODAY = '2026-10-06';
 
 const maus: ScanResult = {
@@ -37,7 +37,7 @@ describe('scanCategories', () => {
     expect(ids).not.toContain('tagesgeld');
     expect(ids).not.toContain('naechtigung');
     expect(ids).not.toContain('wko'); // nur für Gewerbetreibende
-    expect(ids).not.toContain('bueromoebel'); // nur mit kleiner Arbeitsplatzpauschale
+    expect(ids).not.toContain('bueromoebel'); // nur, wenn im Jahr absetzbar
     expect(scanCategories(euer)[0]).toHaveProperty('hint');
   });
 });

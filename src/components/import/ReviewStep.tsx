@@ -29,6 +29,7 @@ export function ReviewStep({
   rows,
   isKU,
   context,
+  contextAt,
   saving,
   onChange,
   onChangeMany,
@@ -38,6 +39,7 @@ export function ReviewStep({
   rows: ReviewRow[];
   isKU: KuStatus;
   context: CategoryContext;
+  contextAt: (date: string | null) => CategoryContext; // je nach Jahr der Zeile
   saving: boolean;
   onChange: (id: number, patch: Partial<ReviewRow>) => void;
   onChangeMany: (ids: readonly number[], patch: (r: ReviewRow) => Partial<ReviewRow>) => void;
@@ -162,7 +164,7 @@ export function ReviewStep({
 
       <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200" data-testid="import-review-list">
         {visible.slice(0, shown).map((r) => (
-          <ReviewItem key={r.id} row={r} kind={kinds.get(r.id)!} isKU={isKU} context={context} onChange={(patch) => onChange(r.id, patch)} />
+          <ReviewItem key={r.id} row={r} kind={kinds.get(r.id)!} isKU={isKU} context={contextAt(r.date?.iso ?? null)} onChange={(patch) => onChange(r.id, patch)} />
         ))}
         {visible.length === 0 && <li className="py-10 text-center text-sm text-slate-500">Keine Zeilen in dieser Ansicht.</li>}
       </ul>

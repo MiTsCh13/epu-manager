@@ -11,7 +11,7 @@ import {
   type CategoryContext,
 } from '@/constants/expenseCategories';
 
-const euer: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'euer', pauschType: null, smallApp: false };
+const euer: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'euer', pauschType: null, officeFurniture: false };
 const ids = (ctx: CategoryContext, keep?: string) => tilesFor(ctx, keep).flatMap((t) => t.categories.map((c) => c.id));
 const tileIds = (ctx: CategoryContext) => tilesFor(ctx).map((t) => t.tile.id);
 
@@ -60,12 +60,12 @@ describe('EXPENSE_TILES', () => {
     expect(tileOf('zinsen')?.id).toBe('bank');
   });
 
-  it('Einnahmen-Ausgaben-Rechnung: 12 Kacheln (WKO nur Gewerbe, Büromöbel nur mit kleiner Arbeitsplatzpauschale)', () => {
+  it('Einnahmen-Ausgaben-Rechnung: 12 Kacheln (WKO nur Gewerbe, Büromöbel nur, wenn im Jahr absetzbar)', () => {
     expect(tileIds(euer)).toHaveLength(12);
     expect(tileIds(euer)).not.toContain('wko');
     expect(tileIds({ ...euer, businessType: 'gewerbetreibend' })).toContain('wko');
     expect(tileIds(euer)).not.toContain('bueromoebel');
-    expect(tileIds({ ...euer, smallApp: true })).toContain('bueromoebel');
+    expect(tileIds({ ...euer, officeFurniture: true })).toContain('bueromoebel');
     // Beim Bearbeiten bleibt die gespeicherte Kategorie sichtbar
     expect(ids(euer, 'wko')).toContain('wko');
   });
