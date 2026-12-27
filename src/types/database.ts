@@ -527,6 +527,7 @@ export type Database = {
           subscription_status: string
           svs_exempt: boolean
           svs_quarterly_prescription: number | null
+          svs_quarterly_prescription_year: number | null
           svs_registration_date: string | null
           trial_ends_at: string
           uid_number: string | null
@@ -563,6 +564,7 @@ export type Database = {
           subscription_status?: string
           svs_exempt?: boolean
           svs_quarterly_prescription?: number | null
+          svs_quarterly_prescription_year?: number | null
           svs_registration_date?: string | null
           trial_ends_at?: string
           uid_number?: string | null
@@ -599,6 +601,7 @@ export type Database = {
           subscription_status?: string
           svs_exempt?: boolean
           svs_quarterly_prescription?: number | null
+          svs_quarterly_prescription_year?: number | null
           svs_registration_date?: string | null
           trial_ends_at?: string
           uid_number?: string | null
