@@ -10,10 +10,21 @@ const STYLES: Record<AlertType, { box: string; Icon: typeof Info }> = {
   critical: { box: 'bg-red-50 text-red-900 ring-red-200', Icon: XCircle },
 };
 
-export function Alert({ type = 'info', title, children }: { type?: AlertType; title?: string; children?: ReactNode }) {
+/** `interactive`: enthält Knöpfe oder Felder – dann keine Live-Region, sonst liest der Screenreader alles bei jeder Eingabe neu vor. */
+export function Alert({
+  type = 'info',
+  title,
+  interactive = false,
+  children,
+}: {
+  type?: AlertType;
+  title?: string;
+  interactive?: boolean;
+  children?: ReactNode;
+}) {
   const { box, Icon } = STYLES[type];
   return (
-    <div role={type === 'critical' ? 'alert' : 'status'} className={`flex gap-3 rounded-lg p-3 text-sm ring-1 ring-inset ${box}`}>
+    <div role={interactive ? undefined : type === 'critical' ? 'alert' : 'status'} className={`flex gap-3 rounded-lg p-3 text-sm ring-1 ring-inset ${box}`}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div className="space-y-1">
         {title && <p className="font-semibold">{title}</p>}

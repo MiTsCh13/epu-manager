@@ -7,6 +7,7 @@ import { PageWrapper } from '@/components/layout/PageWrapper';
 import { IncomeTaxSection } from '@/components/svs/IncomeTaxSection';
 import { PaymentTimeline } from '@/components/svs/PaymentTimeline';
 import { Bridge } from '@/components/svs/parts';
+import { PrescriptionReminder } from '@/components/svs/PrescriptionReminder';
 import { ReserveSection } from '@/components/svs/ReserveSection';
 import { SvsSection } from '@/components/svs/SvsSection';
 import { YearBreakdown } from '@/components/svs/YearBreakdown';
@@ -57,6 +58,7 @@ export default function SVSTracker() {
               {a.message}
             </Alert>
           ))}
+          <PrescriptionReminder model={model} />
           {!profile?.svs_registration_date && (
             <Alert type="warning">
               Dein Anmeldedatum bei der SVS fehlt – ohne kann Klaro nicht bestimmen, in welchem Jahr du bist.{' '}

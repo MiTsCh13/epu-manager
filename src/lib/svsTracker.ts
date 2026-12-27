@@ -252,7 +252,9 @@ export function buildSvsTracker(input: TrackerInput) {
   const options: SVSOptions = { businessType: input.businessType ?? undefined, exempt: exemptRequested && !exemptionLost };
 
   // ─── Vorläufige SVS (Quartalsvorschreibungen) ───
-  const prescription = input.quarterlyPrescription !== null && input.quarterlyPrescription > 0 ? input.quarterlyPrescription : null;
+  const enteredPrescription = input.quarterlyPrescription !== null && input.quarterlyPrescription > 0 ? input.quarterlyPrescription : null;
+  // Mit Ausnahme schreibt die SVS heuer nur die Unfallversicherung vor – ein früher eingetragener Betrag zählt dann nur noch fürs Vorjahr
+  const prescription = options.exempt ? null : enteredPrescription;
   const previousBasis = prevColumn ? round2(prevColumn.einkuenfte + prevColumn.svs) : undefined;
   // Neue Selbstständige unter der Versicherungsgrenze: Die SVS schreibt nur etwas vor, wenn sie davon weiß – per
   // Überschreitungserklärung oder freiwilliger Versicherung. Das erkennt Klaro an der eingetragenen Vorschreibung oder
@@ -369,7 +371,7 @@ export function buildSvsTracker(input: TrackerInput) {
         // fehlen die Zahlungen des Vorjahres vermutlich nur in Klaro.
         // Eine Nachzahlung allein heißt nicht, dass im Vorjahr Quartale vorgeschrieben waren.
         const backPaid = input.previous!.svsBackPaidForYear ?? 0;
-        const billedKnown = prescription !== null || paidForYear(current) > 0 || round2(paidForYear(input.previous!) - backPaid) > 0;
+        const billedKnown = enteredPrescription !== null || paidForYear(current) > 0 || round2(paidForYear(input.previous!) - backPaid) > 0;
         const prevUndeclared = input.businessType === 'neue_selbstaendige' && !prevBelowThreshold && !billedKnown;
         // Ausnahme im Vorjahr, aber über den Grenzen: volle Beiträge, bezahlt ist meist nur die Unfallversicherung
         const prevExempt = prevSettings.exempt && input.businessType === 'gewerbetreibend';
@@ -377,7 +379,7 @@ export function buildSvsTracker(input: TrackerInput) {
           prevExempt && overExemptionLimits(prevYear, col.revenue, col.revenue - col.expenses - col.depreciation - col.arbeitsplatzpauschale);
         const prevUv = round2((svsValues(prevYear).accidentFixed * prevMonths) / 12);
         // Volle Quartale laut Brief zählen, soweit sie bezahlt sind
-        const prevPrescribed = Math.max(prevUv, Math.min(col.svs, (prescription ?? 0) * svsDueDates(prevYear, reg).length));
+        const prevPrescribed = Math.max(prevUv, Math.min(col.svs, (enteredPrescription ?? 0) * svsDueDates(prevYear, reg).length));
         const svsResult =
           prevSvsYear <= 3 || prevExempt || prevUndeclared
             ? calculateSvsYear({
