@@ -1,0 +1,81 @@
+---
+import Seite from '../layouts/Seite.astro';
+import Screenshot from '../components/Screenshot.astro';
+import { RECHNER_PATH } from '../consts';
+---
+
+<Seite
+  title="Funktionen: Was Klaro kann und was nicht"
+  description="Rechnungen, Belege, Fahrten, SVS und Einkommensteuer: alle Funktionen von Klaro für Ein-Personen-Unternehmen in Österreich, auch was Klaro nicht kann."
+  pfad="/funktionen"
+  name="Funktionen"
+  eyebrow="Funktionen"
+  h1="Was Klaro kann und was nicht"
+  image="/og/funktionen.png"
+  geprueft="2026-12-26"
+  weiterlesen={[
+    ['Klaro für DJs', '/fuer/djs'],
+    ['Klaro für Fotograf:innen', '/fuer/fotografen'],
+    ['Klaro für Trainer:innen', '/fuer/trainer'],
+    ['Klaro und FreeFinance im Vergleich', '/vergleich/freefinance-alternative'],
+  ]}
+  ctaTitel="Am schnellsten siehst du es selbst"
+  ctaText="Registrieren, ein paar Fragen beantworten, loslegen. Kostenlos in der Testphase."
+>
+  <p slot="einleitung">
+    Klaro ist für Ein-Personen-Unternehmen in Österreich gemacht, die ihre Einnahmen und Ausgaben selbst im Griff haben wollen. Hier
+    siehst du alle Funktionen, bevor du dich registrierst.
+  </p>
+
+  <h2>Rechnungen und Honorarnoten</h2>
+  <ul>
+    <li><strong>Pflichtangaben:</strong> Klaro setzt sie selbst und prüft vor dem Ausstellen, ob etwas fehlt.</li>
+    <li><strong>Fortlaufende Nummern:</strong> Jede Rechnung bekommt automatisch die nächste.</li>
+    <li><strong>Kleinunternehmer:</strong> Der Hinweis auf die Steuerbefreiung steht automatisch drauf.</li>
+    <li><strong>Eigenes Design:</strong> Logo, Farbe und Schrift wählst du selbst. Oder du lädst eine alte Rechnung hoch und Klaro übernimmt ihr Aussehen als Vorlage.</li>
+    <li><strong>QR-Code zum Bezahlen:</strong> Zahlen deine Kund:innen per Überweisung, können sie ihn mit der Banking-App scannen.</li>
+    <li><strong>Verschicken:</strong> Klaro bereitet die E-Mail vor, du schickst sie aus deinem eigenen Postfach.</li>
+    <li><strong>Stornieren:</strong> Klaro erstellt die Stornorechnung mit Verweis auf das Original.</li>
+  </ul>
+  <Screenshot was="Rechnung schreiben" bild="/screenshots/rechnung.webp" breite={1688} hoehe={2274} alt="Neue Honorarnote in Klaro: Kunde, fortlaufende Nummer, Leistungsdatum und ein Workshop mit 6 Stunden um 780 Euro, darunter der Hinweis auf die Kleinunternehmerregelung" />
+
+  <h2>Ausgaben, Belege und Fahrten</h2>
+  <ul>
+    <li><strong>Beleg fotografieren oder hochladen:</strong> Klaro liest Betrag, Datum und Kategorie aus. Du prüfst und speicherst.</li>
+    <li><strong>Kilometergeld und Tagesgeld:</strong> Strecke oder Reisedauer eingeben, Klaro rechnet den Betrag aus.</li>
+    <li><strong>Teure Geräte:</strong> Klaro verteilt den Kaufpreis über die Jahre, die du angibst.</li>
+    <li><strong>Wiederkehrende Ausgaben:</strong> Handyvertrag oder Software trägst du einmal ein. Klaro schlägt dir jede fällige Zahlung vor oder bucht sie auf Wunsch automatisch.</li>
+    <li><strong>Steuererklärung:</strong> Beim Eintragen siehst du, zu welcher Kennzahl im Formular E1a die Kategorie gehört.</li>
+  </ul>
+  <Screenshot was="Beleg einlesen" bild="/screenshots/beleg.webp" breite={1024} hoehe={2172} schmal alt="Beleg prüfen in Klaro: Kategorie Büro und Software, Betrag 43,85 Euro und Datum sind schon ausgefüllt" />
+
+  <h2>Gewinn, SVS und Einkommensteuer</h2>
+  <ul>
+    <li><strong>Rücklage:</strong> Klaro schätzt laufend, wie viel du für SVS und Finanzamt zur Seite legen solltest.</li>
+    <li><strong>SVS-Nachzahlung:</strong> Du siehst früh, was in den ersten Jahren später noch kommt.</li>
+    <li><strong>Deine Regeln:</strong> Neue Selbstständige und Gewerbetreibende rechnet Klaro unterschiedlich, Pauschalierung ist möglich.</li>
+    <li><strong>Nebenberuflich:</strong> Dein Gehalt oder deine Pension fließt in die Schätzung der Einkommensteuer ein.</li>
+    <li><strong>Kleinunternehmergrenze:</strong> Klaro warnt dich, bevor du sie überschreitest.</li>
+  </ul>
+  <p>Wie hoch deine Rücklage ungefähr sein sollte, kannst du ohne Registrierung mit dem <a href={RECHNER_PATH}>Rechner für Steuer und SVS</a> ausprobieren.</p>
+  <Screenshot was="Gewinn und Rücklagen" bild="/screenshots/gewinn.webp" breite={1688} hoehe={1150} alt="Übersicht in Klaro: Einnahmen, offene Rechnungen, erwartete Einkünfte und empfohlene Rücklage, darunter die geschätzte SVS-Nachzahlung und Einkommensteuer" />
+
+  <h2>Weniger tippen</h2>
+  <ul>
+    <li><strong>Sprachsteuerung:</strong> Sag „Fahrt von Linz nach Wien“ oder „Rechnung für Café Sonne mit 3 Stunden Beratung“. Klaro füllt das Formular aus, du prüfst. Das geht in Chrome, Edge und Safari.</li>
+    <li><strong>Excel-Übernahme:</strong> Deine bisherigen Zahlen liest Klaro aus Excel-Dateien (.xlsx) oder CSV-Dateien ein.</li>
+    <li><strong>Am Computer und am Handy:</strong> Klaro läuft im Browser, ohne Installation.</li>
+  </ul>
+
+  <h2>Was Klaro nicht kann</h2>
+  <p>Damit du keine Zeit verlierst: Dafür brauchst du ein anderes Programm.</p>
+  <ul>
+    <li><strong>Umsatzsteuervoranmeldung:</strong> Klaro erstellt und übermittelt keine. Auch sonst schickt Klaro nichts an FinanzOnline.</li>
+    <li><strong>Bankkonto verbinden:</strong> Zahlungen markierst du selbst als bezahlt.</li>
+    <li><strong>Teilzahlungen:</strong> Eine Rechnung ist entweder offen oder ganz bezahlt. Für eine Anzahlung schreibst du eine eigene Rechnung.</li>
+    <li><strong>Angebote und Mahnungen:</strong> gibt es derzeit nicht.</li>
+    <li><strong>Registrierkasse:</strong> Klaro ist keine.</li>
+    <li><strong>Bilanz und Angestellte:</strong> Klaro ist für die Einnahmen-Ausgaben-Rechnung von Einzelpersonen gemacht.</li>
+    <li><strong>Steuerberatung:</strong> Die Ergebnisse sind Schätzungen und ersetzen sie nicht.</li>
+  </ul>
+</Seite>

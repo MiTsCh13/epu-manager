@@ -2,7 +2,12 @@
 title: 'Gewinnfreibetrag 2026: Der Grundfreibetrag einfach erklärt'
 description: 'Mit dem Grundfreibetrag sind 15 % deines Gewinns bis 33.000 Euro steuerfrei – automatisch. Was er bringt und wann der investitionsbedingte Teil dazukommt.'
 date: 2026-12-20
+updated: 2026-12-26
 checked: 'Dezember 2026'
+related:
+  - einkommensteuer-tarifstufen-oesterreich
+  - wie-viel-zuruecklegen-steuer-svs
+  - svs-nachzahlung-erklaert
 ---
 
 Als Selbstständige:r musst du nicht deinen ganzen Gewinn versteuern. Der **Grundfreibetrag** macht **15 % deines Gewinns** steuerfrei – berücksichtigt wird dabei ein Gewinn bis **33.000 Euro**, also höchstens **4.950 Euro** im Jahr. Du musst dafür nichts kaufen und nichts beantragen: Das Finanzamt zieht ihn automatisch ab.
@@ -59,7 +64,7 @@ Wie die einzelnen Steuerstufen funktionieren, erklären wir im Beitrag zu den [E
 
 ## Bonus: Er senkt auch die SVS
 
-Die SVS rechnet ihre endgültigen Beiträge von den Einkünften, die in deinem **Einkommensteuerbescheid** stehen. Weil der Grundfreibetrag diese Einkünfte senkt, sinkt auch die Basis für deine SVS-Beiträge – der Freibetrag wirkt also doppelt. Mehr dazu im Beitrag zur [SVS-Nachzahlung](/blog/svs-nachzahlung-erklaert).
+Die SVS rechnet ihre endgültigen Beiträge von den Einkünften, die in deinem **Einkommensteuerbescheid** stehen. Weil der Grundfreibetrag diese Einkünfte senkt, sinkt auch die Basis für deine SVS-Beiträge – der Freibetrag wirkt also doppelt. Mehr dazu im Beitrag zur [SVS-Nachzahlung](/blog/svs-nachzahlung-erklaert). Der [Rechner für Steuer und SVS](/rechner/steuer-svs-ruecklage) berücksichtigt beides.
 
 ## Der investitionsbedingte Gewinnfreibetrag
 
@@ -94,7 +99,7 @@ Begünstigt sind Wirtschaftsgüter, die
 - sich **abnutzen** und dauerhaft in deinem Betrieb bleiben (zum Beispiel Maschinen, Büromöbel oder Hardware),
 - und eine übliche **Nutzungsdauer von mindestens vier Jahren** haben.
 
-Nicht begünstigt sind unter anderem **gebrauchte** Wirtschaftsgüter, **Pkw** und **Software**.
+Nicht begünstigt sind unter anderem **gebrauchte** Wirtschaftsgüter, **Pkw** und **Software**. Auch **geringwertige Wirtschaftsgüter** (Anschaffungen bis 1.000 Euro) zählen nicht, wenn du sie sofort als Betriebsausgabe absetzt.
 
 Außerdem musst du das Wirtschaftsgut **mindestens vier Jahre** im Betrieb behalten. Scheidet es früher aus, wird der Freibetrag nachträglich versteuert.
 

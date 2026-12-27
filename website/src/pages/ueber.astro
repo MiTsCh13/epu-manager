@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { OPERATOR, REGISTER_URL } from '../consts';
+---
+
+<Base
+  title="Über Klaro und Michael Ahrer"
+  description="Wer hinter Klaro steht, warum es die Buchhaltungs-App für Ein-Personen-Unternehmen in Österreich gibt und wie die Beiträge im Blog entstehen."
+>
+  <section>
+    <div class="container prose">
+      <p class="eyebrow">Wer hinter Klaro steht</p>
+      <h1>Hallo, ich bin Michael.</h1>
+      <p>
+        Ich heiße {OPERATOR.name}, bin selbst selbstständig und kenne das Gefühl: Rechnungen schreiben geht ja noch – aber
+        wie viel ich der SVS und dem Finanzamt schulde, war mir lange ein Rätsel. Die Infos dazu sind über viele Seiten
+        verstreut und voller Fachbegriffe.
+      </p>
+      <p>
+        Deshalb baue ich in Linz <a href="/">Klaro</a>: eine App, die die österreichischen Regeln kennt, sie verständlich
+        erklärt und dir zeigt, was dir wirklich bleibt. Klaro ist gerade in der Testphase und kostenlos.
+      </p>
+
+      <h2>Wie die Beiträge im Blog entstehen</h2>
+      <ul>
+        <li>
+          <strong>Offizielle Quellen:</strong> Beträge, Grenzen und Fristen kommen von Behörden und Kammern, zum Beispiel USP,
+          BMF, RIS, SVS und WKO. Die Quellen sind in jedem Beitrag verlinkt.
+        </li>
+        <li>
+          <strong>Mit Datum:</strong> In jedem Beitrag steht, wann er veröffentlicht und zuletzt aktualisiert wurde und zu
+          welchem Zeitpunkt die Regeln geprüft wurden.
+        </li>
+        <li>
+          <strong>KI hilft mit:</strong> Bei Recherche und Entwurf unterstützt mich künstliche Intelligenz. Veröffentlicht wird
+          ein Beitrag erst, wenn ich ihn gelesen und freigegeben habe.
+        </li>
+      </ul>
+
+      <h2>Was ich nicht bin</h2>
+      <p>
+        Ich bin kein Steuerberater. Die Beiträge und die Berechnungen in Klaro helfen dir, den Überblick zu behalten, ersetzen
+        aber keine Steuerberatung. Bei Fragen zu deiner persönlichen Situation ist eine Steuerberatung die richtige Adresse.
+      </p>
+
+      <h2>Schreib mir</h2>
+      <p>
+        Hast du einen Fehler gefunden oder eine Frage, die der Blog beantworten soll? Schreib mir an <a
+          href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a
+        >.
+      </p>
+      <p class="links">
+        <a href={REGISTER_URL} class="btn btn-primary">Kostenlos starten</a>
+        <a href="/blog" class="btn btn-secondary">Zum Blog</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    margin: 0 0 18px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+</style>

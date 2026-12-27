@@ -61,7 +61,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ### 12. Arbeitszimmer und Homeoffice: Was du absetzen kannst
 - **Suchbegriffe:** Arbeitszimmer absetzen Selbstständige, Homeoffice Pauschale, Arbeitsplatzpauschale
-- **Inhalt:** Voraussetzungen für das Arbeitszimmer, Arbeitsplatzpauschale, Beispiele.
+- **Inhalt:** Voraussetzungen für das Arbeitszimmer, Beispiele. Achtung: Die Arbeitsplatzpauschale entfällt ab 2027 (WKO).
 - **Quellen:** RIS (§ 4 Abs. 4 Z 8 EStG, § 20 EStG), BMF
 - **Klaro-Bezug:** Ausgaben in Klaro richtig zuordnen.
 
@@ -117,7 +117,7 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## In Prüfung
 
-- `gewinnfreibetrag-grundfreibetrag` – Gewinnfreibetrag: Der Grundfreibetrag einfach erklärt (Entwurf 20.12.2026, Branch `blog/gewinnfreibetrag-grundfreibetrag`, Draft-PR – Primärquellen-Prüfung offen)
+(derzeit nichts)
 
 ---
 
@@ -128,3 +128,4 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 - `steuer-fristen-selbststaendige` – Steuer-Fristen für Selbstständige (November 2026)
 - `einkommensteuer-tarifstufen-oesterreich` – Einkommensteuer-Tarifstufen (Dezember 2026)
 - `wie-viel-zuruecklegen-steuer-svs` – Wie viel für Steuer und SVS zurücklegen? (Dezember 2026)
+- `gewinnfreibetrag-grundfreibetrag` – Gewinnfreibetrag (Dezember 2026)

@@ -1,0 +1,161 @@
+---
+import Seite from '../../layouts/Seite.astro';
+import Tabelle from '../../components/Tabelle.astro';
+import { AUTHOR_PATH, RECHNER_PATH } from '../../consts';
+import { Q } from '../../lib/quellen';
+import { euro, euroCent, prozent } from '../../rechner/anzeige';
+import { berechne, type Eingabe } from '../../rechner/berechnung';
+import { WERTE, freigegebeneJahre } from '../../rechner/werte';
+
+const jahr = freigegebeneJahre[freigegebeneJahre.length - 1]!;
+const grenze = WERTE[jahr]!.svs.versicherungsgrenze;
+
+// Beispiel: DJ neben einer Anstellung – gerechnet mit derselben Formel wie der Rechner
+const basis = { jahr, gruendungsjahr: jahr - 1, taetigkeit: 'neu', gehalt: 28000 } as const;
+const klein: Eingabe = { ...basis, umsatz: 10000, ausgaben: 2500 };
+const gross: Eingabe = { ...basis, umsatz: 20000, ausgaben: 4000 };
+const k = berechne(klein);
+const g = berechne(gross);
+if (k.versichert || !g.versichert) throw new Error('DJ-Beispiel passt nicht mehr zur Versicherungsgrenze');
+const zeilen = [
+  ['Umsatz', euro(klein.umsatz), euro(gross.umsatz)],
+  ['Ausgaben', euro(klein.ausgaben), euro(gross.ausgaben)],
+  ['Gewinn', euro(k.gewinn), euro(g.gewinn)],
+  ['SVS fürs ganze Jahr', euro(k.endgueltig.gesamt), euro(g.endgueltig.gesamt)],
+  ['zusätzliche Einkommensteuer', euro(k.einkommensteuer), euro(g.einkommensteuer)],
+  ['Rücklage pro Monat', euro(k.ruecklageMonat), euro(g.ruecklageMonat)],
+  ['bleibt vom Gewinn', euro(k.bleibt), euro(g.bleibt)],
+];
+
+---
+
+<Seite
+  title="Buchhaltung für DJs in Österreich"
+  description="Gewerbe oder nicht, was du als DJ absetzen kannst, wie viel für SVS und Steuer weggeht und welche Fehler oft passieren – mit Rechenbeispiel für Österreich."
+  pfad="/fuer/djs"
+  name="Klaro für DJs"
+  eyebrow="Klaro für DJs"
+  h1="Buchhaltung für DJs in Österreich"
+  image="/og/fuer-djs.png"
+  geprueft="2026-12-26"
+  quellen={[Q.gewerbeordnung, Q.neueSelbstaendige, Q.technikverleih, Q.betriebsausgaben, Q.einnahmenAusgaben, Q.oeffi, Q.registrierkasse, Q.reisen, Q.akm]}
+  weiterlesen={[
+    ['Kleinunternehmerregelung: Wann du keine Umsatzsteuer verrechnest', '/blog/kleinunternehmerregelung-55000-euro'],
+    ['SVS-Nachzahlung: Warum sie kommt und wie du vorsorgst', '/blog/svs-nachzahlung-erklaert'],
+    ['Steuer-Fristen für Selbstständige', '/blog/steuer-fristen-selbststaendige'],
+  ]}
+  ctaTitel="Mehr auflegen, weniger rechnen"
+  ctaText="Probier Klaro mit deinen eigenen Gagen aus. Kostenlos in der Testphase."
+>
+  <p slot="einleitung">
+    Am Samstag die Hochzeit, am Freitag davor die Bar, dazwischen ein neuer Controller: Hier liest du, was davon in deine
+        Buchhaltung gehört, wie viel für SVS und Steuer weggeht und welche Fehler oft passieren. Das Praxiswissen dazu kommt aus erster Hand: <a href={AUTHOR_PATH}>Michael</a>, der Klaro baut, legt selbst als DJ auf.
+  </p>
+
+  <h2>Brauchst du als DJ ein Gewerbe?</h2>
+  <p>
+    <strong>Fürs Auflegen in der Regel nicht.</strong> Musikalische Darbietungen sind von der Gewerbeordnung ausgenommen. Als
+    DJ bist du damit üblicherweise Neue:r Selbstständige:r, das hat uns auch die WKO auf Nachfrage bestätigt.
+  </p>
+  <p>
+    <strong>Aufpassen beim Technikverleih:</strong> Vermietest du Licht- oder Tontechnik auch, ohne selbst aufzulegen, ist das
+    laut WKO ein freies Gewerbe. Dafür brauchst du keine Prüfung, aber eine Anmeldung. Mit Gewerbe bist du außerdem
+    grundsätzlich ab dem ersten Euro bei der SVS versichert, eine Ausnahme gibt es nur auf Antrag. Frag im Zweifel bei der WKO in deinem Bundesland nach.
+  </p>
+
+  <h2>Womit DJs Geld verdienen</h2>
+  <ul>
+    <li>
+      <strong>Clubs, Bars, Restaurants:</strong> Die Anlage steht meist schon dort, oft reichen USB-Sticks und Kopfhörer. Die
+      Gage ist dafür eher niedriger.
+    </li>
+    <li>
+      <strong>Hochzeiten und Firmenfeiern:</strong> Du bringst fast immer deine eigene Technik mit und stimmst Programm,
+      Musikwünsche und Ablauf ab. Rechne diese Stunden in deinen Preis ein, nicht nur die Zeit am Pult.
+    </li>
+    <li><strong>Technikverleih:</strong> Schreib ihn als eigene Zeile auf die Rechnung, dann behältst du den Überblick.</li>
+  </ul>
+  <p>
+    <strong>Und die AKM?</strong> Darum kümmert sich, wer die Veranstaltung macht. Laut WKO ist der Veranstalter für die Lizenz und
+    ihre Bezahlung verantwortlich, nicht du als gebuchter DJ. Veranstaltest du selbst, bist du dran.
+  </p>
+
+  <h2>Was du als DJ absetzen kannst</h2>
+  <p>Absetzen heißt: Die Ausgabe senkt deinen Gewinn und damit Steuer und SVS. Heb zu allem den Beleg auf.</p>
+  <p>
+    Die Tabellen gelten, wenn du deine echten Ausgaben absetzt. Nutzt du eine Pauschalierung, also einen fixen Prozentsatz statt
+    einzelner Ausgaben, zählt das meiste davon nicht extra.
+  </p>
+  <Tabelle
+    titel="Typische Ausgaben"
+    kopf={['Ausgabe', 'So viel zählt']}
+    zeilen={[
+      ['Musik, die du für Auftritte kaufst', 'ganz'],
+      ['Controller, Boxen, Licht, Kopfhörer', 'bis 1.000 Euro pro Gerät sofort, darüber auf mehrere Jahre verteilt'],
+      ['Fahrt mit dem privaten Auto', '0,50 Euro Kilometergeld pro Kilometer, mit Fahrtenbuch oder Liste'],
+    ]}
+  />
+  <h3>Wird oft vergessen</h3>
+  <Tabelle
+    titel="Oft vergessene Ausgaben"
+    kopf={['Ausgabe', 'So viel zählt']}
+    zeilen={[
+      ['Handy- und Internetrechnung', 'nur der berufliche Anteil, den du nachvollziehbar schätzt'],
+      ['KlimaTicket', 'pauschal 50 %, wenn du es auch beruflich nutzt'],
+      ['Notebook', 'nur der berufliche Anteil; ohne Nachweis geht man von mindestens 40 % privat aus. Über 1.000 Euro ebenfalls auf mehrere Jahre verteilt'],
+      ['Zubehör: Kabel, Taschen, USB-Sticks, Adapter, Ständer', 'ganz, wenn du es nur beruflich nutzt'],
+      ['Essen bei Auftritten ab 25 km Entfernung', 'Tagesgeld nach festen Sätzen, wenn du länger als 3 Stunden unterwegs bist. Am selben Ort nur für 5 Tage, wenn du jede Woche dort auflegst, sonst für 15 Tage im Jahr'],
+    ]}
+  />
+
+  <h2>Rechenbeispiel: DJ neben dem Job</h2>
+  <p>
+    Tom ist angestellt und legt seit letztem Jahr nebenbei auf. Sein steuerpflichtiges Einkommen aus dem Job ist{' '}
+    {euro(basis.gehalt)} im Jahr. Was passiert, wenn er mehr Auftritte annimmt?
+  </p>
+  <Tabelle titel="Rechenbeispiel" kopf={[String(jahr), 'Wenige Auftritte', 'Mehr Auftritte']} zeilen={zeilen} />
+  <p>
+    <strong>Der Unterschied kommt von der SVS:</strong> Neue Selbstständige sind erst pflichtversichert, wenn ihre Einkünfte im
+    Jahr über {euroCent(grenze)} liegen. Einkünfte heißt: Umsatz minus Ausgaben minus 15 % Grundfreibetrag. Bei
+    wenigen Auftritten sind das {euro(k.einkuenfte)}, Tom bleibt also darunter. Bei mehr Auftritten nicht. Dann sind für das ganze Jahr Beiträge fällig, nicht nur für den Teil über der Grenze. Von {euro(gross.umsatz)}{' '}
+    Umsatz sollte er {prozent(g.anteilUmsatz)} zurücklegen.
+  </p>
+  <p>
+    Einkommensteuer fällt auch bei wenigen Auftritten an, weil der Gewinn zum Gehalt dazugerechnet wird. Tom ist erfunden, gerechnet
+    hat unser <a href={RECHNER_PATH}>Rechner für Steuer und SVS</a>. Dort kannst du deine eigenen Zahlen eingeben und siehst,{' '}
+    <a href={`${RECHNER_PATH}#grenzen`}>was er nicht berücksichtigt</a>.
+  </p>
+
+  <h2>Drei Fehler, die bei DJs oft passieren</h2>
+  <h3>1. Rechnungsdatum statt Zahlungsdatum</h3>
+  <p>
+    Bei der Einnahmen-Ausgaben-Rechnung zählt der Tag, an dem das Geld bei dir ankommt. Du legst zu Silvester {jahr} auf und
+    bekommst die Gage im Februar {jahr + 1}? Dann gehört sie zu {jahr + 1}, auch wenn auf der Rechnung noch Dezember steht.
+  </p>
+  <h3>2. Teure Technik auf einmal abgesetzt</h3>
+  <p>
+    Ein Controller um 1.800 Euro kommt über die 1.000-Euro-Grenze. Du verteilst ihn auf die Jahre, die du ihn voraussichtlich
+    nutzt, zum Beispiel fünf: Das sind 360 Euro pro Jahr. Nimmst du ihn erst ab Juli in Betrieb, zählt im ersten Jahr nur die
+    Hälfte, also 180 Euro.
+  </p>
+  <h3>3. Falsche Kennzahl in FinanzOnline</h3>
+  <p>
+    Im Formular E1a hat jede Art von Ausgabe ihre eigene Zeile mit einer Nummer, der Kennzahl. Fahrten, Technik und Handyrechnung
+    gehören in verschiedene Zeilen. Ordne deine Ausgaben gleich beim Eintragen zu, dann musst du im Frühling nicht raten.
+  </p>
+
+  <h2>So hilft dir Klaro dabei</h2>
+  <ul>
+    <li><strong>Gage verrechnen:</strong> Leg „DJ-Set 4 Stunden“ oder „Technikpauschale“ einmal als Leistung an und nimm sie in jede Honorarnote.</li>
+    <li><strong>Richtiges Jahr:</strong> Du markierst die Rechnung als bezahlt, und Klaro zählt sie nach dem Zahlungsdatum.</li>
+    <li><strong>Fahrten:</strong> Sag „Fahrt von Linz nach Wien“, Klaro füllt den Eintrag aus und rechnet das Kilometergeld. Du prüfst und speicherst.</li>
+    <li><strong>Technik:</strong> Du wählst, wie viele Jahre du ein teures Gerät nutzt, Klaro verteilt den Kaufpreis und beachtet dabei die Halbjahresregel. Trag als Datum den Tag ein, ab dem du das Gerät beruflich nutzt.</li>
+    <li><strong>KlimaTicket:</strong> In der Kategorie „Öffi-Karte (50 %)“ setzt Klaro automatisch die Hälfte an.</li>
+    <li><strong>FinanzOnline:</strong> Beim Eintragen siehst du, zu welcher Kennzahl im Formular E1a die Kategorie gehört. Übertragen musst du die Werte selbst.</li>
+    <li><strong>SVS und Steuer:</strong> Klaro zeigt laufend, wie viel du zurücklegen solltest, auch neben einem Gehalt.</li>
+  </ul>
+  <p>
+    Klaro ist keine Registrierkasse. Die brauchst du, wenn dein Jahresumsatz über 15.000 Euro liegt und du davon mehr als 7.500
+    Euro bar oder mit Karte vor Ort bekommst, jeweils ohne Umsatzsteuer. Überweisungen zählen nicht dazu.
+  </p>
+</Seite>

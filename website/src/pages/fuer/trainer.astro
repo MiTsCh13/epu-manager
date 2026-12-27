@@ -1,0 +1,117 @@
+---
+import Seite from '../../layouts/Seite.astro';
+import Tabelle from '../../components/Tabelle.astro';
+import { RECHNER_PATH } from '../../consts';
+import { Q } from '../../lib/quellen';
+import { euro } from '../../rechner/anzeige';
+import { berechne, type Eingabe } from '../../rechner/berechnung';
+import { freigegebeneJahre } from '../../rechner/werte';
+
+const jahr = freigegebeneJahre[freigegebeneJahre.length - 1]!;
+// Reisen im Beispiel: 40 Seminartage, je 200 km hin und zurück, jeweils mehr als 11 Stunden unterwegs
+const tage = 40;
+const kilometer = tage * 200;
+const kilometergeld = kilometer * 0.5;
+const tagesgeld = tage * 30;
+const ohne: Eingabe = { jahr, umsatz: 45000, ausgaben: 6000, gruendungsjahr: jahr - 1, taetigkeit: 'neu', gehalt: 0 };
+const mit: Eingabe = { ...ohne, ausgaben: ohne.ausgaben + kilometergeld + tagesgeld };
+const o = berechne(ohne);
+const m = berechne(mit);
+const zeilen = [
+  ['Umsatz', euro(ohne.umsatz), euro(mit.umsatz)],
+  ['Ausgaben', euro(ohne.ausgaben), euro(mit.ausgaben)],
+  ['SVS fürs ganze Jahr', euro(o.endgueltig.gesamt), euro(m.endgueltig.gesamt)],
+  ['Einkommensteuer', euro(o.einkommensteuer), euro(m.einkommensteuer)],
+  ['SVS und Steuer zusammen', euro(o.ruecklage), euro(m.ruecklage)],
+];
+---
+
+<Seite
+  title="Buchhaltung für Trainer in Österreich"
+  description="Unterricht oder Gewerbe, Honorarnote ans Institut, Tagesgeld und Kilometergeld an Seminartagen: Buchhaltung für Trainer:innen in Österreich mit Beispiel."
+  pfad="/fuer/trainer"
+  name="Klaro für Trainer:innen"
+  eyebrow="Klaro für Trainer:innen"
+  h1="Buchhaltung für Trainer in Österreich"
+  image="/og/fuer-trainer.png"
+  geprueft="2026-12-26"
+  quellen={[Q.privatunterricht, Q.gewerbeordnung, Q.fitness, Q.neueSelbstaendige, Q.reisen, Q.betriebsausgaben]}
+  weiterlesen={[
+    ['Wie viel für Steuer und SVS zurücklegen?', '/blog/wie-viel-zuruecklegen-steuer-svs'],
+    ['Einkommensteuer: Die Tarifstufen einfach erklärt', '/blog/einkommensteuer-tarifstufen-oesterreich'],
+    ['Steuer-Fristen für Selbstständige', '/blog/steuer-fristen-selbststaendige'],
+  ]}
+  ctaTitel="Nach dem Seminar gleich fertig"
+  ctaText="Honorarnote schreiben, Fahrt eintragen, sehen, was dir bleibt. Kostenlos in der Testphase."
+>
+  <p slot="einleitung">
+    Heute Seminar in Graz, übermorgen Workshop in Salzburg, dazwischen drei Institute mit eigenen Abrechnungsregeln: Hier liest du,
+    was für Trainer:innen in der Buchhaltung zählt.
+  </p>
+
+  <h2>Unterricht oder Gewerbe?</h2>
+  <p>Beides heißt „Trainer:in“, wird aber unterschiedlich behandelt:</p>
+  <Tabelle
+    titel="Unterricht oder Gewerbe"
+    kopf={['Was du machst', 'Was gilt']}
+    zeilen={[
+      ['Seminare, Vorträge, Kurse in der Erwachsenenbildung', 'Unterricht ist von der Gewerbeordnung ausgenommen. Du bist üblicherweise Neue:r Selbstständige:r.'],
+      ['Trainingspläne und Fitnesskonzepte', 'Freies Gewerbe: anmelden, aber keine Prüfung nötig.'],
+      ['Sportwissenschaftliche Beratung', 'Reglementiertes Gewerbe: Du brauchst eine bestimmte Ausbildung.'],
+    ]}
+  />
+  <p>
+    Machst du mehr als Unterricht, zum Beispiel Beratung nach dem Seminar, kann dafür zusätzlich ein Gewerbe nötig sein. Frag im
+    Zweifel bei der WKO nach.
+  </p>
+
+  <h2>Mehrere Auftraggeber, mehrere Honorarnoten</h2>
+  <ul>
+    <li><strong>Eine Nummernreihe reicht:</strong> Du nummerierst alle Honorarnoten fortlaufend, egal für welches Institut.</li>
+    <li><strong>Datum der Leistung:</strong> Bei mehrtägigen Seminaren gibst du den Zeitraum an, zum Beispiel 3. bis 5. März.</li>
+    <li><strong>Weiterverrechnete Fahrtkosten:</strong> Ersetzt dir das Institut die Fahrt, ist der Betrag für dich eine Einnahme. Die Fahrt selbst trägst du als Ausgabe ein.</li>
+  </ul>
+
+  <h2>Seminartage auswärts: Tagesgeld und Kilometergeld</h2>
+  <p>Diese beiden Beträge werden oft liegen gelassen, weil es dafür keine Rechnung gibt:</p>
+  <ul>
+    <li>
+      <strong>Tagesgeld:</strong> Ab 25 km Entfernung und mehr als 3 Stunden Reisedauer kannst du 2,50 Euro pro angefangener Stunde
+      ansetzen, höchstens 30 Euro am Tag. Ob du mehr oder weniger fürs Essen ausgegeben hast, ist egal.
+    </li>
+    <li><strong>Kilometergeld:</strong> 0,50 Euro pro Kilometer mit dem privaten Auto. Damit sind Sprit, Versicherung und Abnutzung abgedeckt.</li>
+    <li>
+      <strong>Aufpassen bei Stammorten:</strong> Am selben Ort gibt es Tagesgeld nur für eine Anfangsphase: 5 Tage, wenn du dort durchgehend oder
+      jede Woche bist, 15 Tage im Jahr, wenn du unregelmäßig hinkommst.
+    </li>
+  </ul>
+
+  <h2>Rechenbeispiel: Was die Seminartage ausmachen</h2>
+  <p>
+    Eva hält Seminare in ganz Österreich und ist im zweiten Jahr selbstständig. An {tage} Tagen im Jahr fährt sie im Schnitt 200 km hin
+    und zurück und ist länger als 11 Stunden unterwegs, immer an wechselnden Orten. Sie setzt ihre echten Ausgaben ab, ohne Pauschalierung. Das ergibt {euro(kilometergeld)} Kilometergeld und{' '}
+    {euro(tagesgeld)} Tagesgeld. Einmal vergisst sie beides, einmal trägt sie es ein:
+  </p>
+  <Tabelle titel="Rechenbeispiel" kopf={[String(jahr), 'Reisen vergessen', 'Reisen eingetragen']} zeilen={zeilen} />
+  <p>
+    <strong>Der Unterschied: rund {euro(o.ruecklage - m.ruecklage)} weniger SVS und Steuer</strong>, und das nur mit einer ordentlichen
+    Liste der Fahrten. Eva ist erfunden, gerechnet hat unser <a href={RECHNER_PATH}>Rechner für Steuer und SVS</a>. Dort steht auch,{' '}
+    <a href={`${RECHNER_PATH}#grenzen`}>was er nicht berücksichtigt</a>.
+  </p>
+
+  <h2>Was Trainer:innen sonst noch absetzen</h2>
+  <ul>
+    <li>Raummiete, Flipchart, Moderationskoffer, Druckkosten für Unterlagen</li>
+    <li>eigene Fortbildungen, wenn sie zu deiner Tätigkeit passen</li>
+    <li>Lizenzen für Online-Seminare und Lernplattformen</li>
+    <li>Hotel laut Rechnung, wenn du auswärts übernachtest</li>
+  </ul>
+
+  <h2>So hilft dir Klaro dabei</h2>
+  <ul>
+    <li><strong>Honorarnoten:</strong> Als Neue:r Selbstständige:r schreibst du automatisch Honorarnoten statt Rechnungen, mit fortlaufender Nummer und Leistungszeitraum.</li>
+    <li><strong>Institute speichern:</strong> Adresse und UID-Nummer legst du einmal als Kunde an.</li>
+    <li><strong>Reisen:</strong> Klaro rechnet Tagesgeld und Kilometergeld aus. Fahrten kannst du auch per Sprache eintragen (in Chrome, Edge und Safari).</li>
+    <li><strong>SVS:</strong> Klaro rechnet nach den Regeln für Neue Selbstständige und zeigt dir die erwartete Nachzahlung.</li>
+  </ul>
+</Seite>

@@ -1,7 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { REGISTER_URL } from '../consts';
+import { APP_URL, AUTHOR_PATH, RECHNER_PATH, REGISTER_URL, SITE_NAME } from '../consts';
+import { ORG_ID, abs, organization } from '../lib/schema';
+
+const description =
+  'Rechnungen schreiben, Belege erfassen und immer wissen, wie viel du für SVS und Finanzamt zurücklegen solltest. Die Buchhaltungs-App für Ein-Personen-Unternehmen in Österreich – ohne Fachchinesisch.';
+
+const jsonLd = [
+  organization,
+  {
+    '@type': 'WebSite',
+    '@id': abs('/#website'),
+    name: SITE_NAME,
+    url: abs('/'),
+    inLanguage: 'de-AT',
+    publisher: { '@id': ORG_ID },
+  },
+  {
+    '@type': 'SoftwareApplication',
+    '@id': abs('/#app'),
+    name: SITE_NAME,
+    description,
+    url: APP_URL,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'de-AT',
+    publisher: { '@id': ORG_ID },
+    // Kostenlos in der Testphase – anpassen, sobald Klaro etwas kostet
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR', url: REGISTER_URL },
+  },
+];
 
 const usps = [
   {
@@ -12,7 +41,7 @@ const usps = [
   {
     icon: 'file',
     title: 'Rechnungen, die einfach passen',
-    text: 'Pflichtangaben nach § 11 UStG setzt Klaro selbst und prüft sie vor dem Ausstellen. Fortlaufende Nummern, Kleinunternehmer-Hinweis, Honorarnote und Stornorechnung inklusive – im eigenen Design und direkt per E-Mail verschickt.',
+    text: 'Pflichtangaben nach § 11 UStG setzt Klaro selbst und prüft sie vor dem Ausstellen. Fortlaufende Nummern, Kleinunternehmer-Hinweis, Honorarnote und Stornorechnung inklusive – im eigenen Design und mit vorbereiteter E-Mail zum Verschicken.',
   },
   {
     icon: 'sparkles',
@@ -27,7 +56,7 @@ const usps = [
   {
     icon: 'flag',
     title: 'Gemacht für Österreich',
-    text: 'Kleinunternehmergrenze samt 10-%-Toleranz, Basispauschalierung, Kilometergeld, Tagesgeld, Arbeitsplatzpauschale, SVS nach GSVG – Klaro kennt die österreichischen Regeln statt deutscher Begriffe.',
+    text: 'Kleinunternehmergrenze samt 10-%-Toleranz, Basispauschalierung, Kilometergeld, Tagesgeld, SVS nach GSVG – Klaro kennt die österreichischen Regeln statt deutscher Begriffe.',
   },
   {
     icon: 'receipt',
@@ -39,17 +68,17 @@ const usps = [
 const features = [
   'Rechnungen und Honorarnoten mit fortlaufender Nummer',
   'Vorlagen mit Logo, Farbe und Schrift – auch aus deiner bisherigen Rechnung',
-  'Rechnung per E-Mail senden, als bezahlt markieren, stornieren',
+  'E-Mail zur Rechnung vorbereiten, Rechnung als bezahlt markieren, stornieren',
   'Kunden sowie Leistungen & Produkte mit Preisen',
   'Ausgaben in verständlichen Kategorien, Belege hochladen',
   'Kilometergeld und Tagesgeld für Dienstreisen',
   'Anlagen mit Abschreibung (AfA) und geringwertige Wirtschaftsgüter',
-  'Wiederkehrende Ausgaben, die sich selbst buchen',
+  'Wiederkehrende Ausgaben, auf Wunsch automatisch gebucht',
   'SVS-Beiträge, Nachzahlung und Rücklage im Blick',
   'Gewinn und geschätzte Einkommensteuer fürs ganze Jahr',
   'Warnung vor der Kleinunternehmergrenze',
-  'Übernahme deiner bisherigen Zahlen aus Excel',
-  'Sprachsteuerung für Fahrten und Rechnungen',
+  'Übernahme deiner bisherigen Zahlen aus Excel oder CSV',
+  'Sprachsteuerung für Fahrten und Rechnungen (in Chrome, Edge und Safari)',
   'Ausgaben mit Kennzahl fürs Formular E1a (FinanzOnline)',
   'Am Computer und am Handy – ohne Installation',
 ];
@@ -65,15 +94,15 @@ const faqs = [
   },
   {
     q: 'Für wen ist Klaro gedacht?',
-    a: 'Für Ein-Personen-Unternehmen in Österreich mit Einnahmen-Ausgaben-Rechnung: Neue Selbstständige (z. B. Fotograf:innen, Trainer:innen, Designer:innen), Gewerbetreibende ohne Angestellte und alle, die nebenberuflich selbstständig sind.',
+    a: 'Für Ein-Personen-Unternehmen in Österreich mit Einnahmen-Ausgaben-Rechnung: Neue Selbstständige (z. B. DJs, Vortragende, Trainer:innen in der Erwachsenenbildung), Gewerbetreibende ohne Angestellte (z. B. Fotograf:innen, Grafikdesigner:innen) und alle, die nebenberuflich selbstständig sind.',
   },
   {
     q: 'Wofür ist Klaro (noch) nicht geeignet?',
-    a: 'Wenn du doppelte Buchführung (Bilanz) brauchst, Mitarbeiter:innen beschäftigst oder eine Registrierkasse brauchst. Klaro ist keine Registrierkasse und übermittelt nichts an FinanzOnline.',
+    a: 'Wenn du doppelte Buchführung (Bilanz) brauchst, Mitarbeiter:innen beschäftigst eine Registrierkasse oder eine Umsatzsteuervoranmeldung brauchst. Klaro ist keine Registrierkasse und übermittelt nichts an FinanzOnline.',
   },
   {
     q: 'Wo liegen meine Daten?',
-    a: 'In einer Datenbank von Supabase in einem Rechenzentrum in Irland (EU). Für einzelne Funktionen – KI, Routenplaner, Spracheingabe, E-Mail – gehen nur die dafür nötigen Daten an Dienstleister. Welche das sind, steht in der Datenschutzerklärung der App.',
+    a: 'In einer Datenbank von Supabase in einem Rechenzentrum in Irland (EU). Für einzelne Funktionen – KI, Routenplaner, Spracheingabe, E-Mail – gehen nur die dafür nötigen Daten an Dienstleister, bei der KI auch in die USA. Welche das sind, steht in der Datenschutzerklärung der App.',
   },
   {
     q: 'Muss ich etwas installieren?',
@@ -85,14 +114,17 @@ const faqs = [
 <Base
   fullTitle
   title="Klaro – Buchhaltung für EPUs in Österreich, verständlich erklärt"
-  description="Rechnungen schreiben, Belege erfassen und immer wissen, wie viel du für SVS und Finanzamt zurücklegen solltest. Die Buchhaltungs-App für Ein-Personen-Unternehmen in Österreich – ohne Fachchinesisch."
+  description={description}
+  jsonLd={jsonLd}
 >
   <!-- Einstieg -->
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <p class="eyebrow">Für Ein-Personen-Unternehmen in Österreich</p>
-        <h1>Wie viel bleibt dir <span class="hl">wirklich</span>?</h1>
+        <h1>
+          <span class="eyebrow h1-eyebrow">Buchhaltung für EPU in Österreich</span>{' '}
+          <span class="h1-claim">Wie viel bleibt dir <span class="hl">wirklich</span>?</span>
+        </h1>
         <p class="lead">
           Klaro schreibt deine Rechnungen, sammelt deine Belege – und sagt dir jederzeit, wie viel du für die SVS und das
           Finanzamt zurücklegen solltest. Ohne Fachchinesisch, ohne böse Überraschungen.
@@ -101,31 +133,31 @@ const faqs = [
           <a href={REGISTER_URL} class="btn btn-primary">Kostenlos starten</a>
           <a href="#funktionen" class="btn btn-secondary">Was Klaro kann</a>
         </div>
-        <p class="note">Kostenlos in der Testphase · keine Installation · Daten in der EU</p>
+        <p class="note">Kostenlos in der Testphase · keine Installation · Datenbank in der EU</p>
       </div>
 
-      <!-- Beispielansicht (vereinfacht, Beispielwerte) -->
+      <!-- Beispielansicht: 2027, zweites Jahr als Neue:r Selbstständige:r, gerechnet mit src/rechner/berechnung.ts -->
       <figure class="mock" aria-label="Beispiel: Übersicht Gewinn und Rücklagen in Klaro">
         <div class="mock-head">
-          <span>Gewinn &amp; Rücklagen 2026</span>
+          <span>Gewinn &amp; Rücklagen 2027</span>
           <span class="mock-tag">Beispiel</span>
         </div>
         <dl class="mock-rows">
           <div><dt>Einnahmen bisher</dt><dd>€ 31.400</dd></div>
           <div><dt>Ausgaben bisher</dt><dd>− € 4.820</dd></div>
-          <div><dt>Schon an die SVS bezahlt</dt><dd>− € 2.640</dd></div>
-          <div class="strong"><dt>Gewinn bisher</dt><dd>€ 23.940</dd></div>
+          <div><dt>Schon an die SVS bezahlt</dt><dd>− € 1.937</dd></div>
+          <div class="strong"><dt>Gewinn bisher</dt><dd>€ 24.643</dd></div>
         </dl>
         <div class="mock-box">
           <p class="mock-label">Solltest du noch zurücklegen</p>
           <div class="mock-split">
-            <div><span>SVS-Nachzahlung</span><strong>ca. € 3.900</strong></div>
-            <div><span>Einkommensteuer</span><strong>ca. € 2.100</strong></div>
+            <div><span>SVS-Nachzahlung</span><strong>ca. € 4.050</strong></div>
+            <div><span>Einkommensteuer</span><strong>ca. € 1.420</strong></div>
           </div>
         </div>
         <div class="mock-free">
           <span>Frei verfügbar</span>
-          <strong>ca. € 17.940</strong>
+          <strong>ca. € 19.170</strong>
         </div>
       </figure>
     </div>
@@ -172,6 +204,18 @@ const faqs = [
     </div>
   </section>
 
+  <!-- Rechner -->
+  <section class="rechner-teaser">
+    <div class="container teaser-box">
+      <div>
+        <p class="eyebrow">Kostenloser Rechner</p>
+        <h2>Wie viel solltest du für Steuer und SVS zurücklegen?</h2>
+        <p>Umsatz und Ausgaben eingeben, Ergebnis sofort sehen – ohne Registrierung und mit Rechenweg.</p>
+      </div>
+      <a href={RECHNER_PATH} class="btn btn-primary">Rücklage berechnen</a>
+    </div>
+  </section>
+
   <!-- Was Klaro anders macht -->
   <section id="funktionen">
     <div class="container">
@@ -195,7 +239,7 @@ const faqs = [
       </div>
       <p class="trust">
         <span class="trust-icon"><Icon name="shield" /></span>
-        Deine Daten liegen in einem Rechenzentrum in Irland (EU) – kein Tracking, keine Werbung, kein Verkauf von Daten.
+        Deine Datenbank liegt in einem Rechenzentrum in Irland (EU) – kein Tracking, keine Werbung, kein Verkauf von Daten.
       </p>
     </div>
   </section>
@@ -254,11 +298,11 @@ const faqs = [
       <div class="grid grid-3">
         <div class="card">
           <h3>Neue Selbstständige</h3>
-          <p>Fotograf:innen, Trainer:innen, Designer:innen, Vortragende – mit Honorarnoten und den SVS-Regeln für Neue Selbstständige.</p>
+          <p>Vortragende, Künstler:innen, <a href="/fuer/trainer">Trainer:innen</a> in der Erwachsenenbildung und <a href="/fuer/djs">DJs</a> – mit Honorarnoten und den SVS-Regeln für Neue Selbstständige.</p>
         </div>
         <div class="card">
           <h3>Gewerbetreibende EPUs</h3>
-          <p>Mit Gewerbeschein und ohne Angestellte – inklusive der besonderen SVS-Regeln in den ersten Jahren.</p>
+          <p>Zum Beispiel <a href="/fuer/fotografen">Fotograf:innen</a> oder Grafikdesigner:innen, mit Gewerbeschein und ohne Angestellte – inklusive der besonderen SVS-Regeln in den ersten Jahren.</p>
         </div>
         <div class="card">
           <h3>Nebenberuflich Selbstständige</h3>
@@ -285,6 +329,7 @@ const faqs = [
             Deshalb baue ich in Linz Klaro: eine App, die die österreichischen Regeln kennt, sie verständlich erklärt und dir
             zeigt, was dir wirklich bleibt. Klaro ist gerade in der Testphase – deine Rückmeldungen machen es jeden Tag besser.
           </p>
+          <p><a href={AUTHOR_PATH}>Mehr über Klaro und mich</a></p>
         </div>
       </div>
     </div>
@@ -339,6 +384,13 @@ const faqs = [
   h1 {
     font-size: clamp(2.2rem, 6vw, 3.6rem);
     margin: 0 0 18px;
+  }
+  .h1-eyebrow {
+    display: block;
+    line-height: 1.6;
+  }
+  .h1-claim {
+    display: block;
   }
   .hl {
     color: var(--primary);
@@ -444,6 +496,27 @@ const faqs = [
   .mock-free strong {
     font-size: 1.5rem;
     color: var(--primary);
+  }
+
+  .rechner-teaser {
+    padding-bottom: 0;
+  }
+  .teaser-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 40px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .teaser-box > div {
+    max-width: 680px;
+  }
+  .teaser-box h2 {
+    margin: 0 0 8px;
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+  }
+  .teaser-box p:not(.eyebrow) {
+    margin: 0;
   }
 
   .steps {
