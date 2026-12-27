@@ -606,3 +606,20 @@ describe('buildSvsTracker – Neue Selbstständige unter der Versicherungsgrenze
     });
   });
 });
+
+describe('buildSvsTracker – Ausnahme mit alter Vorschreibung', () => {
+  const small: TrackerInput = { ...base, exempt: true, previous: null, revenueEstimate: 5000, current: { ...base.current, revenueNet: 4000, revenueGross: 4000, deductibleExpenses: 500, svsPaid: 0 } };
+
+  it('wirksame Ausnahme: Betrag zählt nicht, nur die Unfallversicherung', () => {
+    const m = buildSvsTracker({ ...small, quarterlyPrescription: 482.43 });
+    expect(m.svs.exempt).toBe(true);
+    expect(m.svs.prescriptionKnown).toBe(false);
+    expect(m).toEqual(buildSvsTracker(small));
+  });
+
+  it('Ausnahme verloren: Die eingetragene Vorschreibung zählt weiter', () => {
+    const m = buildSvsTracker({ ...base, exempt: true, quarterlyPrescription: 482.43 });
+    expect(m.exemptionLost).toBe(true);
+    expect(m.svs.quarterlyAmount).toBe(482.43);
+  });
+});

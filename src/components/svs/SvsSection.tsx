@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Lightbulb } from 'lucide-react';
 import { useProfilePatch } from '@/hooks/useProfilePatch';
 import { svsValues } from '@/constants/yearValues';
 import { formatEuro } from '@/lib/money';
+import { prescriptionPatch } from '@/lib/prescription';
 import type { SvsTrackerModel } from '@/lib/svsTracker';
 import { InfoTip, Term } from '@/components/ui/Tooltip';
 import { AmountForm, Money, StepCard, SumLine } from './parts';
@@ -32,12 +33,12 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
 
   const editor = editing ? (
     <AmountForm
-      label="Betrag deiner aktuellen Quartals-Vorschreibung (€)"
-      hint="Steht auf dem letzten SVS-Brief. Leer lassen, um wieder zu schätzen."
+      label={`Quartals-Vorschreibung für ${year} (€)`}
+      hint={`Steht auf deinem SVS-Brief für ${year}. Leer lassen, um wieder zu schätzen.`}
       initial={svs.prescriptionKnown ? svs.quarterlyAmount : null}
       allowEmpty
       onCancel={() => setEditing(false)}
-      onSave={(value) => patch({ svs_quarterly_prescription: value }, 'Vorschreibung gespeichert – Berechnung aktualisiert')}
+      onSave={(value) => patch(prescriptionPatch(value, year), 'Vorschreibung gespeichert – Berechnung aktualisiert')}
     />
   ) : (
     <p className="text-sm text-slate-600">

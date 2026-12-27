@@ -18,6 +18,7 @@ import { ExpenseDonut } from '@/components/dashboard/ExpenseDonut';
 import { PeriodFilter } from '@/components/dashboard/PeriodFilter';
 import { RevenueChart } from '@/components/dashboard/RevenueChart';
 import { StatCard } from '@/components/dashboard/StatCard';
+import { PrescriptionReminder } from '@/components/svs/PrescriptionReminder';
 import { SVSDashboardCard } from '@/components/svs/SVSDashboardCard';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -129,6 +130,8 @@ export default function Dashboard() {
               {a.message}
             </Alert>
           ))}
+
+          <PrescriptionReminder model={svs.model} />
 
           {/* Jede Kennzahl führt dorthin, wo genau diese Zahl wieder steht */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
