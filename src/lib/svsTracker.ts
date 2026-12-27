@@ -573,12 +573,14 @@ export function buildSvsTracker(input: TrackerInput) {
     });
   }
   const nextSvsYear = svsYear + 1;
+  // Ausnahme weggefallen und laut Brief schon volle Beiträge: deutlich mehr als die Unfallversicherung allein
+  const billedInFull = exemptionLost && prescription !== null && prescription > (svsValues(year).accidentFixed / 4) * 1.5;
   const outlook =
     svs.notInsured && !options.exempt
       ? `Liegen deine Einkünfte ${year + 1} über der Versicherungsgrenze, melde das der SVS. Dann bist du versichert und zahlst Beiträge.`
       : undeclared
         ? 'Sobald die SVS von deinen Einkünften weiß, schreibt sie dir jedes Quartal Beiträge vor.'
-        : exemptRequested
+        : exemptRequested && !billedInFull
           ? `Solange die SVS dich als ausgenommen führt, zahlst du auch ${year + 1} nur die Unfallversicherung.${exemptionLost ? ' Die vollen Beiträge kommen erst im Nachhinein.' : ''}`
           : nextSvsYear <= 3
             ? `${year + 1} ist dein ${nextSvsYear}. Jahr: Die SVS verrechnet vorläufig weiter den Mindestbeitrag.`
@@ -600,6 +602,7 @@ export function buildSvsTracker(input: TrackerInput) {
     phase,
     quarterlyAmount,
     exemptionLost,
+    billedInFull,
     today,
   }).filter((a) => !a.id.startsWith('phase-') && ((isInsured && !undeclared) || a.id !== 'svs-due'));
 
@@ -651,6 +654,7 @@ export function buildSvsTracker(input: TrackerInput) {
     timeline: events,
     alerts,
     exemptionLost,
+    billedInFull,
   };
 }
 

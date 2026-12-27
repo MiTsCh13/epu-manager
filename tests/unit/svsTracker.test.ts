@@ -622,4 +622,21 @@ describe('buildSvsTracker – Ausnahme mit alter Vorschreibung', () => {
     expect(m.exemptionLost).toBe(true);
     expect(m.svs.quarterlyAmount).toBe(482.43);
   });
+
+  it('Ausblick: „nur die Unfallversicherung“ nur, solange die SVS nicht schon volle Beiträge vorschreibt', () => {
+    const outlook = (quarterlyPrescription: number | null) =>
+      buildSvsTracker({ ...base, exempt: true, quarterlyPrescription }).timeline.find((e) => e.id === 'outlook')!.note;
+    expect(outlook(null)).toContain('nur die Unfallversicherung');
+    expect(outlook(38.85)).toContain('nur die Unfallversicherung');
+    expect(outlook(482.43)).not.toContain('Unfallversicherung');
+    expect(outlook(482.43)).toContain('2027 ist dein 3. Jahr');
+  });
+
+  it('Hinweis: bei vollen Beiträgen laut Brief an die Einstellungen erinnern statt eine Nachverrechnung ankündigen', () => {
+    const alert = (quarterlyPrescription: number | null) =>
+      buildSvsTracker({ ...base, exempt: true, quarterlyPrescription }).alerts.filter((a) => a.id === 'exemption-lost');
+    expect(alert(null)).toMatchObject([{ urgency: 'critical', message: expect.stringContaining('verrechnet die vollen Beiträge nach') }]);
+    expect(alert(38.85)).toEqual(alert(null));
+    expect(alert(482.43)).toMatchObject([{ urgency: 'warning', message: expect.stringContaining('Hat die SVS die Ausnahme beendet, stell das in den Einstellungen') }]);
+  });
 });
