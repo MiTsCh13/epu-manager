@@ -1,0 +1,88 @@
+---
+// Gerüst für Landingpages (/fuer/…, /funktionen, /vergleich/…, /vorlagen/…): Kopf, Inhalt, Quellen, Aufruf zum Registrieren
+import Base from './Base.astro';
+import { REGISTER_URL } from '../consts';
+import { formatDate } from '../lib/dates';
+import { abs } from '../lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  pfad: string;
+  /** Kurzer Name für die Breadcrumb */
+  name: string;
+  eyebrow: string;
+  h1: string;
+  image: string;
+  /** Tag der letzten Prüfung (JJJJ-MM-TT) */
+  geprueft: string;
+  quellen?: [name: string, url: string][];
+  weiterlesen?: [name: string, url: string][];
+  ctaTitel: string;
+  ctaText: string;
+}
+const { title, description, pfad, name, eyebrow, h1, image, geprueft, quellen = [], weiterlesen = [], ctaTitel, ctaText } = Astro.props;
+const jsonLd = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Startseite', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name, item: abs(pfad) },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description} image={image} imageAlt={h1} jsonLd={jsonLd}>
+  <section>
+    <div class="container prose">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{h1}</h1>
+      <div class="lead"><slot name="einleitung" /></div>
+      <slot />
+      {
+        weiterlesen.length > 0 && (
+          <>
+            <h2>Weiterlesen</h2>
+            <ul>{weiterlesen.map(([text, url]) => (<li><a href={url}>{text}</a></li>))}</ul>
+          </>
+        )
+      }
+      {
+        quellen.length > 0 && (
+          <>
+            <h2>Quellen</h2>
+            <p>Zuletzt geprüft am {formatDate(new Date(geprueft))}.</p>
+            <ul>{quellen.map(([text, url]) => (<li><a href={url}>{text}</a></li>))}</ul>
+            <aside class="note">
+              <p><strong>Hinweis:</strong> Diese Seite gibt einen Überblick und ersetzt keine Steuerberatung.</p>
+            </aside>
+          </>
+        )
+      }
+      <div class="cta card">
+        <h2>{ctaTitel}</h2>
+        <p>{ctaText}</p>
+        <a href={REGISTER_URL} class="btn btn-primary">Kostenlos starten</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lead {
+    font-size: 1.15rem;
+  }
+  .cta {
+    margin-top: 32px;
+    background: var(--primary-50);
+    border-color: var(--primary-100);
+  }
+  .cta h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+  }
+  .cta p {
+    margin: 0 0 16px;
+  }
+</style>

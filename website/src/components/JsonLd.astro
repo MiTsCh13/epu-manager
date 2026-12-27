@@ -1,0 +1,10 @@
+---
+// Strukturierte Daten für Suchmaschinen (schema.org)
+interface Props {
+  graph: Record<string, unknown>[];
+}
+// „<“ maskieren, damit kein Text das script-Element beenden kann
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': Astro.props.graph }).replace(/</g, '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

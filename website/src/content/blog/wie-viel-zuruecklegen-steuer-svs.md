@@ -3,11 +3,15 @@ title: 'Wie viel soll ich für Steuer und SVS zurücklegen? (2026)'
 description: 'Wie viel Selbstständige in Österreich für SVS und Einkommensteuer zurücklegen sollten: Faustregel, Rechenbeispiele für 2026 und Tipps fürs Rücklagenkonto.'
 date: 2026-12-06
 checked: 'Dezember 2026'
+related:
+  - svs-nachzahlung-erklaert
+  - einkommensteuer-tarifstufen-oesterreich
+  - gewinnfreibetrag-grundfreibetrag
 ---
 
 Eine fixe Prozentzahl, die für alle passt, gibt es nicht. Als grobe Faustregel gilt: Für die **SVS** fällt gut **ein Viertel deines Gewinns** an, für die **Einkommensteuer** je nach Gewinn **nichts bis deutlich mehr**. Wer im Jahr 20.000 Euro Gewinn macht, sollte rund 28 % davon zur Seite legen – bei 60.000 Euro Gewinn eher knapp 40 %.
 
-Warum das so unterschiedlich ist und wie du deinen eigenen Wert findest, erklären wir hier.
+Warum das so unterschiedlich ist, erklären wir hier. Deinen eigenen Wert bekommst du mit dem [Rechner für Steuer und SVS](/rechner/steuer-svs-ruecklage).
 
 ## Erst einmal: Umsatz ist nicht Gewinn
 
@@ -33,14 +37,15 @@ Die Beiträge zur Sozialversicherung der Selbständigen (SVS) sind fast ein fixe
 
 Zusammen sind das **26,83 % plus 155,40 Euro im Jahr**. Gerechnet wird vom Gewinn *vor* Abzug der SVS-Beiträge – die bezahlten Beiträge werden also wieder dazugezählt.
 
-Zwei Grenzen gibt es:
+Drei Grenzen gibt es:
 
-- **Mindestbeitragsgrundlage:** 551,10 Euro im Monat. Auch wenn du weniger verdienst, zahlst du mindestens Beiträge von diesem Betrag – das sind 2026 knapp **1.930 Euro im Jahr** (inklusive Unfallversicherung).
+- **Mindestbeitragsgrundlage:** 551,10 Euro im Monat. Bist du versichert und verdienst weniger, zahlst du mindestens Beiträge von diesem Betrag – das sind 2026 knapp **1.930 Euro im Jahr** (inklusive Unfallversicherung).
+- **Versicherungsgrenze für Neue Selbstständige:** Liegen deine Einkünfte unter 6.613,20 Euro im Jahr, bist du nicht pflichtversichert und zahlst auch keinen Mindestbeitrag. Mit Gewerbeschein gilt diese Grenze nicht automatisch, eine Ausnahme musst du beantragen.
 - **Höchstbeitragsgrundlage:** 8.085 Euro im Monat (97.020 Euro im Jahr). Was du darüber verdienst, ist beitragsfrei.
 
 ## Die Einkommensteuer: wächst mit dem Gewinn
 
-Bei der Einkommensteuer ist es anders. Österreich hat einen **Stufentarif**: Je höher dein Einkommen, desto höher der Steuersatz – aber nur für den Teil, der in der jeweiligen Stufe liegt. Die Stufen 2026:
+Bei der Einkommensteuer ist es anders. Österreich hat einen **Stufentarif**: Je höher dein Einkommen, desto höher der Steuersatz – aber nur für den Teil, der in der jeweiligen Stufe liegt. Genauer erklären wir das im Beitrag zu den [Tarifstufen der Einkommensteuer](/blog/einkommensteuer-tarifstufen-oesterreich). Die Stufen 2026:
 
 | Einkommen im Jahr | Steuersatz für diesen Teil |
 |---|---|
@@ -76,7 +81,7 @@ Annahmen: Du bist schon länger selbstständig, hast **keine anderen Einkünfte*
 
 So rechnest du die Steuer im mittleren Beispiel nach: Die ersten 13.539 Euro sind steuerfrei. Für den Teil bis 21.992 Euro zahlst du 20 % (1.690,60 Euro), für den Rest bis 24.746 Euro 30 % (826,11 Euro). Zusammen sind das **2.516,71 Euro**.
 
-> **Bewusst vereinfacht:** Die SVS rechnen wir hier vom ganzen Gewinn vor Abzug der SVS. Tatsächlich senkt der Grundfreibetrag auch die Basis, von der die SVS ihre Beiträge berechnet. Deine echten SVS-Beiträge sind daher etwas niedriger als in der Tabelle – für die Rücklage bist du damit auf der sicheren Seite.
+> **Bewusst vereinfacht:** Die SVS rechnen wir hier vom ganzen Gewinn vor Abzug der SVS. Tatsächlich senkt der Grundfreibetrag auch die Basis, von der die SVS ihre Beiträge berechnet. Deine echten SVS-Beiträge sind daher etwas niedriger als in der Tabelle – für die Rücklage bist du damit auf der sicheren Seite. Der [Rechner](/rechner/steuer-svs-ruecklage) rechnet hier genauer und zeigt deshalb etwas andere Beträge.
 
 Du siehst: Wer doppelt so viel verdient, legt nicht doppelt so viel zurück, sondern mehr. Und trotzdem bleibt dir bei mehr Gewinn **immer mehr übrig** – die höheren Steuersätze gelten ja nur für den Teil über der Grenze.
 
@@ -92,14 +97,14 @@ Leg also das zurück, was laut Rechnung anfällt – **minus dem, was du schon b
 ## So legst du praktisch zurück
 
 - **Eigenes Konto:** Richte dir ein eigenes Konto (oder Unterkonto) nur für Steuer und SVS ein. Was dort liegt, ist nicht deins.
-- **Bei jedem Zahlungseingang:** Überweis sofort deinen Prozentsatz auf das Rücklagenkonto – nicht erst am Monatsende.
+- **Bei jedem Zahlungseingang:** Überweis sofort einen fixen Anteil auf das Rücklagenkonto – nicht erst am Monatsende. Achtung: Die Prozentsätze oben gelten für den Gewinn. Welcher Anteil vom Umsatz das bei dir ist, zeigt dir der [Rechner für Steuer und SVS](/rechner/steuer-svs-ruecklage).
 - **Lieber etwas mehr:** Runde deinen Prozentsatz auf. Was am Ende übrig bleibt, ist ein schöner Bonus – eine Nachzahlung ohne Geld dagegen nicht.
 - **Einmal im Quartal nachrechnen:** Läuft das Jahr besser oder schlechter als gedacht, passt du den Prozentsatz an.
 
 ## Kurz zusammengefasst
 
 - Die Rücklage rechnest du vom **Gewinn**, nicht vom Umsatz. Umsatzsteuer legst du zusätzlich zurück.
-- **SVS 2026:** 26,83 % vom Gewinn plus 155,40 Euro Unfallversicherung im Jahr, mindestens knapp 1.930 Euro.
+- **SVS 2026:** 26,83 % vom Gewinn plus 155,40 Euro Unfallversicherung im Jahr, mindestens knapp 1.930 Euro. Neue Selbstständige unter 6.613,20 Euro Einkünften im Jahr sind nicht pflichtversichert.
 - **Einkommensteuer:** hängt vom Gewinn ab – bis 13.539 Euro Einkommen 0 %, danach steigend.
 - **Faustregel 2026** (ohne andere Einkünfte): rund 28 % bei 20.000 Euro Gewinn, 34 % bei 40.000 Euro, 39 % bei 60.000 Euro.
 - In den **ersten Jahren** kommt ein großer Teil erst später – die Rücklage ist dann besonders wichtig.
@@ -113,7 +118,7 @@ Genau diese Rechnung macht Klaro laufend für dich: Aus deinen Rechnungen und Au
 
 - [USP – Tarifstufen der Einkommensteuer](https://www.usp.gv.at/themen/steuern-finanzen/einkommensteuer-ueberblick/weitere-informationen-est/tarifstufen.html)
 - [USP – Gewinnfreibetrag](https://www.usp.gv.at/themen/steuern-finanzen/steuerliche-gewinnermittlung/weitere-informationen-zur-steuerlichen-gewinnermittlung/betriebseinnahmen-und-ausgaben/gewinnfreibetrag.html)
-- [SVS – Beitragstabelle 2026 (PDF)](https://www.svs.at/cdscontent/load?contentid=10008.800041&version=1765272415)
+- [SVS – Aktuelle Werte](https://www.svs.at/cdscontent/?contentid=10007.816718&portal=svsportal)
 - [SVS – Vorläufige Beitragsberechnung in den ersten drei Jahren](https://www.svs.at/cdscontent/?contentid=10007.816638&portal=svsportal)
 - [SVS – Vorläufige Beitragsberechnung ab dem vierten Jahr](https://www.svs.at/cdscontent/?contentid=10007.816634&portal=svsportal)
 - [WKO – Beitragswesen Selbständige 2026](https://www.wko.at/entlohnung/beitragswesen-selbstaendige-2026)

@@ -1,0 +1,130 @@
+---
+import Seite from '../../layouts/Seite.astro';
+import Tabelle from '../../components/Tabelle.astro';
+import { RECHNER_PATH } from '../../consts';
+import { Q } from '../../lib/quellen';
+import { euro } from '../../rechner/anzeige';
+import { berechne, type Eingabe } from '../../rechner/berechnung';
+import { freigegebeneJahre } from '../../rechner/werte';
+
+const jahr = freigegebeneJahre[freigegebeneJahre.length - 1]!;
+const basis = { jahr, umsatz: 40000, ausgaben: 12000, taetigkeit: 'gewerbe', gehalt: 0 } as const;
+const erstes: Eingabe = { ...basis, gruendungsjahr: jahr };
+const drittes: Eingabe = { ...basis, gruendungsjahr: jahr - 2 };
+const e = berechne(erstes);
+const d = berechne(drittes);
+const zeilen = [
+  ['Umsatz', euro(basis.umsatz), euro(basis.umsatz)],
+  ['Ausgaben', euro(basis.ausgaben), euro(basis.ausgaben)],
+  ['laufende SVS-Vorschreibung', euro(e.laufend.gesamt), euro(d.laufend.gesamt)],
+  ['SVS-Nachzahlung für dieses Jahr', euro(e.nachzahlung), euro(d.nachzahlung)],
+  ['Einkommensteuer', euro(e.einkommensteuer), euro(d.einkommensteuer)],
+  ['SVS und Steuer pro Monat, alles zusammen', euro(e.ruecklageMonat), euro(d.ruecklageMonat)],
+];
+---
+
+<Seite
+  title="Buchhaltung für Fotografen in Österreich"
+  description="Gewerbe, Kameras absetzen, Anzahlungen bei Hochzeiten und Nutzungsrechte auf der Rechnung: Buchhaltung für Fotograf:innen in Österreich mit Rechenbeispiel."
+  pfad="/fuer/fotografen"
+  name="Klaro für Fotograf:innen"
+  eyebrow="Klaro für Fotograf:innen"
+  h1="Buchhaltung für Fotografen in Österreich"
+  image="/og/fuer-fotografen.png"
+  geprueft="2026-12-26"
+  quellen={[Q.fotografie, Q.ausnahmeGsvg, Q.betriebsausgaben, Q.einnahmenAusgaben, Q.urheberrecht]}
+  weiterlesen={[
+    ['Kleinunternehmerregelung: Wann du keine Umsatzsteuer verrechnest', '/blog/kleinunternehmerregelung-55000-euro'],
+    ['SVS-Nachzahlung: Warum sie kommt und wie du vorsorgst', '/blog/svs-nachzahlung-erklaert'],
+    ['Rechnungsvorlage für Kleinunternehmer', '/vorlagen/rechnung-kleinunternehmer'],
+  ]}
+  ctaTitel="Mehr Zeit hinter der Kamera"
+  ctaText="Trag deine Ausrüstung und die ersten Aufträge ein und schau, was dir bleibt. Kostenlos in der Testphase."
+>
+  <p slot="einleitung">
+    Teure Kameras, Anzahlungen für die Hochzeit im nächsten Sommer, im Winter kaum Aufträge: So behältst du als Fotograf:in den
+    Überblick über Ausgaben, SVS und Steuer.
+  </p>
+
+  <h2>Du brauchst ein Gewerbe, aber keine Prüfung</h2>
+  <p>
+    Berufsfotografie ist ein <strong>freies Gewerbe</strong>. Du musst es anmelden, brauchst aber keinen Befähigungsnachweis. Für die
+    Buchhaltung heißt das:
+  </p>
+  <ul>
+    <li><strong>SVS ab dem ersten Euro:</strong> Du zahlst mindestens den Mindestbeitrag, auch in einem schwachen Jahr.</li>
+    <li>
+      <strong>Ausnahme bei wenig Umsatz:</strong> Bist du neu oder verdienst du wenig, kannst du dich vielleicht von der Pensions-
+      und Krankenversicherung ausnehmen lassen. Das geht nur auf Antrag bei der SVS und nur unter bestimmten Voraussetzungen.
+    </li>
+    <li><strong>Kammerbeitrag:</strong> Die Grundumlage der Wirtschaftskammer ist eine Betriebsausgabe.</li>
+  </ul>
+
+  <h2>Kamera, Objektive, Blitz: sofort absetzen oder verteilen?</h2>
+  <p>Entscheidend ist der Preis des einzelnen Geräts. Die Grenze liegt bei 1.000 Euro.</p>
+  <Tabelle
+    titel="Ausrüstung absetzen"
+    kopf={['Beispiel', 'So setzt du es ab']}
+    zeilen={[
+      ['Blitz um 450 Euro', 'im Jahr, in dem du ihn bezahlst, zur Gänze'],
+      ['Kamera um 3.000 Euro, gekauft im März', 'auf die Nutzungsdauer verteilt, bei fünf Jahren 600 Euro pro Jahr'],
+      ['Dieselbe Kamera, ab September im Einsatz', 'im ersten Jahr nur die Hälfte, also 300 Euro'],
+    ]}
+  />
+  <p>
+    Wie lange du ein Gerät nutzt, schätzt du realistisch. Verwendest du es auch privat, zählt nur der berufliche Anteil. Die
+    1.000-Euro-Grenze gilt für Kleinunternehmer:innen für den Preis mit Umsatzsteuer, sonst für den Preis ohne.
+  </p>
+  <p>
+    Das gilt, wenn du deine echten Ausgaben absetzt. Nutzt du eine Pauschalierung, also einen fixen Prozentsatz statt einzelner
+    Belege, sind Kamera und Zubehör darin schon enthalten.
+  </p>
+
+  <h2>Anzahlungen und Saison</h2>
+  <p>
+    Bei Hochzeiten bekommst du oft Monate vorher eine Anzahlung. In der Einnahmen-Ausgaben-Rechnung zählt sie{' '}
+    <strong>an dem Tag, an dem sie bei dir ankommt</strong>. Eine Anzahlung im November für eine Hochzeit im Juni gehört also ins alte
+    Jahr, der Rest ins neue. In Klaro schreibst du für die Anzahlung eine eigene Rechnung, denn Teilzahlungen gibt es dort nicht.
+  </p>
+  <p>
+    Kommt das meiste Geld zwischen Mai und September, wirkt das Konto im Herbst voll. Ein Teil davon gehört aber schon der SVS und dem
+    Finanzamt. Leg deshalb von jeder bezahlten Rechnung gleich einen fixen Anteil zur Seite, statt jeden Monat denselben Betrag.
+  </p>
+
+  <h2>Nutzungsrechte gehören auf die Rechnung</h2>
+  <p>
+    Das Urheberrecht an deinen Bildern bleibt bei dir. Du erlaubst deinen Kund:innen nur, sie zu verwenden, entweder einfach oder
+    exklusiv. Schreib deshalb ins Angebot und auf die Rechnung, <strong>wofür, wo und wie lange</strong> die Bilder genutzt werden
+    dürfen. So lässt sich später klären, ob ein Plakat noch dabei ist oder extra kostet.
+  </p>
+
+  <h2>Rechenbeispiel: erstes und drittes Jahr im Vergleich</h2>
+  <p>
+    Sara fotografiert Hochzeiten und Firmen. In beiden Jahren hat sie {euro(basis.umsatz)} Umsatz und {euro(basis.ausgaben)} Ausgaben,
+    gerechnet mit den Werten für {jahr}.
+  </p>
+  <Tabelle titel="Rechenbeispiel" kopf={['Betrag', '1. Jahr', '3. Jahr']} zeilen={zeilen} />
+  <p>
+    Vorgeschrieben wird Sara beide Male nur der Mindestbeitrag. Der große Teil kommt später. Fürs dritte Jahr ist die Nachzahlung
+    höher, weil bei Gewerbetreibenden der Beitrag zur Krankenversicherung nur in den ersten zwei Jahren fix ist. Dazu kommt im dritten Jahr meist schon die Nachzahlung fürs erste, sie ist hier nicht eingerechnet. Sara ist erfunden,
+    gerechnet hat unser <a href={RECHNER_PATH}>Rechner für Steuer und SVS</a>. Dort steht auch,{' '}
+    <a href={`${RECHNER_PATH}#grenzen`}>was er nicht berücksichtigt</a>.
+  </p>
+
+  <h2>Häufige Fehler</h2>
+  <ul>
+    <li><strong>Teure Kamera auf einmal abgesetzt:</strong> Über 1.000 Euro musst du verteilen.</li>
+    <li><strong>Anzahlung vergessen:</strong> Sie zählt schon beim Eingang, nicht erst mit der Schlussrechnung.</li>
+    <li><strong>Mindestbeitrag übersehen:</strong> Auch ohne Aufträge im Winter schreibt die SVS Beiträge vor.</li>
+  </ul>
+
+  <h2>So hilft dir Klaro dabei</h2>
+  <ul>
+    <li><strong>Ausrüstung:</strong> Du gibst Preis und Nutzungsdauer ein, Klaro verteilt den Betrag und beachtet die Halbjahresregel. Trag als Datum den Tag ein, ab dem du das Gerät beruflich nutzt.</li>
+    <li><strong>Pakete:</strong> Leg „Hochzeitsreportage“ oder „Porträt-Shooting“ einmal mit Preis an und übernimm sie in jede Rechnung.</li>
+    <li><strong>Nutzungsrechte:</strong> Schreib sie in die Beschreibung der Leistung oder in den Text der Rechnung.</li>
+    <li><strong>Dein Look:</strong> Rechnungen mit eigenem Logo, eigener Farbe und Schrift.</li>
+    <li><strong>SVS für Gewerbe:</strong> Klaro kennt die Sonderregel der ersten zwei Jahre und zeigt dir die erwartete Nachzahlung.</li>
+  </ul>
+  <p>Angebote kannst du mit Klaro derzeit nicht schreiben.</p>
+</Seite>

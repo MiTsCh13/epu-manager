@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { formatDate } from '../../lib/dates';
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const fmt = new Intl.DateTimeFormat('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 
 <Base title="Blog" description="Verständlich erklärt: SVS, Steuern, Rechnungen und Buchhaltung für Ein-Personen-Unternehmen in Österreich.">
@@ -18,7 +18,7 @@ const fmt = new Intl.DateTimeFormat('de-AT', { day: 'numeric', month: 'long', ye
         {
           posts.map((p) => (
             <a href={`/blog/${p.id}`} class="card post">
-              <p class="note">{fmt.format(p.data.date)}</p>
+              <p class="note">{formatDate(p.data.date)}</p>
               <h2>{p.data.title}</h2>
               <p>{p.data.description}</p>
               <span class="more">Weiterlesen →</span>

@@ -1,0 +1,44 @@
+---
+// Vergleichstabelle: erste Spalte ist die Zeilenüberschrift
+interface Props {
+  titel: string;
+  kopf: string[];
+  zeilen: string[][];
+}
+const { titel, kopf, zeilen } = Astro.props;
+---
+
+<div class="tabelle" role="region" aria-label={titel} tabindex="0">
+  <table>
+    <thead><tr>{kopf.map((k) => <th scope="col">{k}</th>)}</tr></thead>
+    <tbody>
+      {zeilen.map(([name, ...rest]) => (<tr><th scope="row">{name}</th>{rest.map((z) => <td>{z}</td>)}</tr>))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .tabelle {
+    overflow-x: auto;
+  }
+  td {
+    font-variant-numeric: tabular-nums;
+    vertical-align: top;
+  }
+  @media (max-width: 560px) {
+    table {
+      font-size: 0.85rem;
+    }
+    th,
+    td {
+      hyphens: auto;
+      overflow-wrap: break-word;
+    }
+    tbody th {
+      min-width: 104px;
+    }
+  }
+  th {
+    vertical-align: top;
+  }
+</style>

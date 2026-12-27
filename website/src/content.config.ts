@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -9,8 +9,12 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    // Nur setzen, wenn sich der Inhalt geändert hat (nicht bei Tippfehlern oder neuen Links)
+    updated: z.coerce.date().optional(),
     // Stand der rechtlichen/steuerlichen Angaben – wird im Beitrag angezeigt
     checked: z.string(),
+    // „Weiterlesen“: passende Beiträge (Dateiname ohne .md); fehlende Plätze füllen die neuesten Beiträge
+    related: z.array(reference('blog')).max(3).default([]),
   }),
 });
 
