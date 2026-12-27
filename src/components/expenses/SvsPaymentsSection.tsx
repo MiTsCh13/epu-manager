@@ -16,7 +16,10 @@ const QUARTERS: Quarter[] = ['Q1', 'Q2', 'Q3', 'Q4'];
 const savedMessage = (text: string, paymentDate: string, year: number) =>
   Number(paymentDate.slice(0, 4)) === year ? text : `${text} – zählt für ${paymentDate.slice(0, 4)} und steht dort`;
 
-const label = (p: SvsPayment) => `${p.quarter ?? 'SVS'} ${p.year} über ${formatEuro(Number(p.amount))}`;
+/** Ohne Quartal und erst in einem späteren Jahr bezahlt = Nachzahlung nach dem Steuerbescheid. */
+const periodLabel = (p: SvsPayment) => `${p.quarter ?? (Number(p.payment_date.slice(0, 4)) > p.year ? 'Nachzahlung' : 'SVS')} ${p.year}`;
+
+const label = (p: SvsPayment) => `${periodLabel(p)} über ${formatEuro(Number(p.amount))}`;
 
 type Values = Pick<SvsPaymentInsert, 'amount' | 'quarter' | 'year' | 'payment_date' | 'notes'>;
 
@@ -107,11 +110,11 @@ export function SvsPaymentsSection({
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium text-slate-900">
-                      {p.quarter ?? 'SVS'} {p.year}
+                      {periodLabel(p)}
                     </span>
                     <span className="block truncate text-xs text-slate-500">
                       bezahlt am {formatDate(p.payment_date)}
-                      {Number(p.payment_date.slice(0, 4)) !== p.year && ` · zählt für ${p.payment_date.slice(0, 4)}`}
+                      {Number(p.payment_date.slice(0, 4)) !== p.year && ` · steuerlich ${p.payment_date.slice(0, 4)}`}
                       {p.notes && ` · ${p.notes}`}
                     </span>
                   </span>
@@ -162,7 +165,7 @@ export function SvsPaymentsSection({
       >
         {deleting && (
           <p className="text-sm text-slate-700">
-            {deleting.quarter ?? 'SVS'} {deleting.year} über {formatEuro(Number(deleting.amount))}, bezahlt am {formatDate(deleting.payment_date)}.
+            {periodLabel(deleting)} über {formatEuro(Number(deleting.amount))}, bezahlt am {formatDate(deleting.payment_date)}.
           </p>
         )}
       </Modal>
@@ -173,6 +176,7 @@ export function SvsPaymentsSection({
 /** Quartale des Vorjahres und des Jahres („Q4 2025“ kann im Jänner 2026 bezahlt werden), plus der bisherige Wert. */
 function periodOptions(year: number, payment: SvsPayment | null) {
   const options = [year - 1, year].flatMap((y) => QUARTERS.map((q) => ({ value: `${q}|${y}`, label: `${q} ${y}` })));
+  options.push(...[year - 1, year - 2, year - 3].map((y) => ({ value: `|${y}`, label: `Nachzahlung ${y}` })));
   if (payment && !options.some((o) => o.value === `${payment.quarter ?? ''}|${payment.year}`)) {
     options.push({ value: `${payment.quarter ?? ''}|${payment.year}`, label: payment.quarter ? `${payment.quarter} ${payment.year}` : `${payment.year} (ohne Quartal)` });
   }
@@ -194,7 +198,7 @@ function SvsForm({
   const today = toISODate(new Date());
   const currentQuarter = QUARTERS[Math.floor(new Date().getMonth() / 3)]!;
   const [amount, setAmount] = useState(payment ? formatDecimalInput(Number(payment.amount)) : '');
-  // Wofür der Beitrag ist: Quartal + Jahr (gezählt wird nach dem Zahlungsdatum). Ohne Quartal z. B. Nachzahlung aus dem Import.
+  // Wofür der Beitrag ist: Quartal + Jahr (gezählt wird nach dem Zahlungsdatum). Ohne Quartal = Nachzahlung für ein früheres Jahr.
   const [period, setPeriod] = useState(payment ? `${payment.quarter ?? ''}|${payment.year}` : `${currentQuarter}|${year}`);
   // Neuer Beitrag in einem früheren Jahr: Datum selbst eingeben (heute läge im falschen Jahr)
   const [date, setDate] = useState(payment?.payment_date ?? (today.startsWith(String(year)) ? today : ''));
@@ -233,7 +237,7 @@ function SvsForm({
         onChange={(e) => setPeriod(e.target.value)}
       />
       <Field label="Bezahlt am" type="date" max={date > today ? date : today} value={date} error={errors.date} onChange={(e) => setDate(e.target.value)} />
-      <Field className="sm:col-span-2" label="Notiz" optional placeholder="z. B. Nachzahlung 2025" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      <Field className="sm:col-span-2" label="Notiz" optional placeholder="z. B. laut SVS-Brief vom Mai" value={notes} onChange={(e) => setNotes(e.target.value)} />
       <div className="flex gap-2 sm:pt-6">
         <Button type="submit" loading={saving} className="flex-1">
           Speichern

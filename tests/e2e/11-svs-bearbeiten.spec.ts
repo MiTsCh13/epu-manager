@@ -42,8 +42,16 @@ test('SVS-Beitrag erfassen, bearbeiten und löschen', async ({ page, cleanup }) 
   await neu.getByLabel('Bezahlt am').fill(`${year}-01-01`);
   await neu.getByRole('button', { name: 'Speichern' }).click();
   await expect(list).toContainText(`Q4 ${year - 1}`);
-  await expect(list).toContainText(`zählt für ${year}`);
+  await expect(list).toContainText(`steuerlich ${year}`);
   await expect(page.getByText('Bezahlt: € 600,00')).toBeVisible();
+
+  // Nachzahlung fürs Vorjahr: eigener Eintrag in der Auswahl
+  await page.getByRole('button', { name: 'SVS-Beitrag erfassen' }).click();
+  await neu.getByLabel('Betrag (€)').fill('1000');
+  await neu.getByLabel('Beitrag für').selectOption({ label: `Nachzahlung ${year - 1}` });
+  await neu.getByLabel('Bezahlt am').fill(`${year}-01-01`);
+  await neu.getByRole('button', { name: 'Speichern' }).click();
+  await expect(list).toContainText(`Nachzahlung ${year - 1}`);
 
   // Im Vorjahr bezahlt, obwohl für dieses Jahr: steht beim Vorjahr
   await client.from('svs_payments').insert({ amount: 99, quarter: 'Q1', year, payment_date: `${year - 1}-12-20` });

@@ -100,7 +100,7 @@ Die UVA-Termine gelten nur, wenn du vierteljährlich meldest.
 
 ## So hilft dir Klaro
 
-Klaro zeigt dir auf dem Dashboard, **wann die nächste SVS-Zahlung fällig ist und wie hoch sie ist**, und weist dich rechtzeitig vorher darauf hin. Trägst du deine Einkommensteuer-Vorauszahlung aus dem Bescheid ein, rechnet Klaro sie in deine Steuerschätzung ein und zeigt dir, wie viel du fürs Jahr noch zurücklegen solltest. [Klaro ausprobieren](https://app.alles-klaro.at)
+Sobald dir die SVS Beiträge vorschreibt, zeigt dir Klaro auf dem Dashboard, **wann die nächste SVS-Zahlung fällig ist und wie hoch sie ist**, und weist dich rechtzeitig vorher darauf hin. Trägst du deine Einkommensteuer-Vorauszahlung aus dem Bescheid ein, rechnet Klaro sie in deine Steuerschätzung ein und zeigt dir, wie viel du fürs Jahr noch zurücklegen solltest. [Klaro ausprobieren](https://app.alles-klaro.at)
 
 **Offizielle Quellen:**
 

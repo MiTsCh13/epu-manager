@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfilePatch } from '@/hooks/useProfilePatch';
 import { formatEuro } from '@/lib/money';
@@ -80,6 +81,15 @@ export function ReserveSection({ model }: { model: SvsTrackerModel }) {
         <div className="flex flex-col gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700 sm:flex-row sm:items-center sm:justify-between">
           <span>
             Ist dein Steuerbescheid {prevYear} schon da und sind Steuer und SVS-Nachzahlung für {prevYear} bezahlt?
+            {previous.svsOpen >= 1 && (
+              <span className="mt-1 block text-xs text-slate-500">
+                Schon SVS für {prevYear} nachgezahlt? Erfasse die Zahlung bei den{' '}
+                <Link to="/ausgaben" className="font-medium text-primary hover:underline">
+                  SVS-Beiträgen
+                </Link>{' '}
+                als „Nachzahlung {prevYear}“, dann zieht Klaro sie hier ab.
+              </span>
+            )}
           </span>
           <Button variant="secondary" loading={busy} onClick={() => void markAssessed(prevYear)}>
             Ja, {prevYear} ist erledigt
