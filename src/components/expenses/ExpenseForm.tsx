@@ -1,3 +1,5 @@
+import { BUEROMOEBEL_LIMIT } from '@/constants/tax2026';
+import { taxValues } from '@/constants/yearValues';
 import { VEHICLE_LABELS } from '@/constants/vehicles';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import toast from 'react-hot-toast';
@@ -152,7 +154,7 @@ export function ExpenseFormModal({
   const initialForm = () => (scan && !entry ? { ...toForm(null, startKU), ...scan.prefill.form } : toForm(entry, startKU));
   const [form, setForm] = useState<ExpenseFormInput>(initialForm);
   const isKU = kuIn(form.date);
-  const context = categoryContextFor(profileFor(yearOfDate(form.date)));
+  const context = categoryContextFor(profileFor(yearOfDate(form.date)), yearOfDate(form.date));
   const pauschal = context.profitMethod === 'pauschal';
   const [customLife, setCustomLife] = useState(() => !!form.usefulLife && !USEFUL_LIFE_PRESETS.some((p) => String(p.years) === form.usefulLife));
   const [errors, setErrors] = useState<ExpenseFormErrors>({});
@@ -192,6 +194,12 @@ export function ExpenseFormModal({
   // Bei Pauschalierung zählen Reisekosten nur, wenn sie weiterverrechnet werden
   const reimbursedOnly = pauschal && !!category?.pauschalOnlyReimbursed;
   const notCounted = pauschal && !!category && !countsUnder(category, 'pauschal', context.pauschType);
+  // Büromöbel sind nicht in jedem Jahr absetzbar (z. B. Datum ins Vorjahr geändert). Unverändert gespeicherte bleiben erlaubt.
+  const original = entry?.kind === 'expense' ? entry.expense : null;
+  const furnitureBlocked =
+    !!category?.officeFurniture &&
+    !context.officeFurniture &&
+    !(original?.category_label === category.label && yearOfDate(original.expense_date) === yearOfDate(form.date));
   const kind = entryKind(form, isKU);
   // Die Frage bleibt sichtbar, solange der Betrag über der Grenze liegt – so kann man die Antwort ändern
   const askSpread = category?.asset === 'ask' && entryKind({ ...form, spread: null }, isKU) === 'ask';
@@ -212,6 +220,7 @@ export function ExpenseFormModal({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const errs = validateExpenseForm(form, today, isKU);
+    if (furnitureBlocked) errs.categoryId = `Büromöbel kannst du ${yearOfDate(form.date)} nicht absetzen. Bitte wähle eine andere Kategorie oder prüfe das Datum.`;
     setErrors(errs);
     const makeSeries = canRecur && recurring.on;
     const recurringErr = makeSeries ? validateRecurringChoice(recurring, form.date) : null;
@@ -344,6 +353,14 @@ export function ExpenseFormModal({
               { value: false, title: 'Nein', description: 'Dann sind sie im Pauschalsatz schon enthalten und zählen nicht extra.' },
             ]}
           />
+        )}
+        {furnitureBlocked && (
+          <Alert type="warning">
+            Mit deinen Steuer-Einstellungen für {yearOfDate(form.date)} sind Büromöbel nicht absetzbar.{' '}
+            {taxValues(yearOfDate(form.date)).arbeitsplatzpauschale
+              ? 'Bis 2026 zählen sie nur neben der kleinen Arbeitsplatzpauschale.'
+              : 'Sie zählen nur, wenn du von zu Hause arbeitest.'}
+          </Alert>
         )}
         {(notCounted || (reimbursedOnly && !form.reimbursed)) && (
           <Alert type="warning">Das zählt bei Pauschalierung nicht extra – es ist im Pauschalsatz schon enthalten.</Alert>
@@ -522,6 +539,9 @@ export function ExpenseFormModal({
           <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700" data-testid="deductible-preview">
             Absetzbar: <strong className="tabular-nums">{formatEuro(preview.deductible_amount)}</strong>
             {preview.deductible_amount !== preview.amount && <span className="text-slate-500"> von {formatEuro(preview.amount)}</span>}
+            {category?.officeFurniture && (
+              <span className="text-slate-500"> · alle Büromöbel zusammen höchstens {formatEuro(BUEROMOEBEL_LIMIT, true)} im Jahr</span>
+            )}
           </p>
         )}
 

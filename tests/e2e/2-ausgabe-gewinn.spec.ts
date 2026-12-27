@@ -52,10 +52,10 @@ test('Gerät über 1.000 € wird zur Anlage und auf mehrere Jahre verteilt', as
   await login(page, email);
   const year = new Date().getFullYear();
 
-  // Laptop 1.500 € im März (Kleinunternehmer: brutto zählt) → 3 Jahre à 500 €
+  // Laptop 1.500 € am 1. Jänner (nie in der Zukunft) (Kleinunternehmer: brutto zählt) → 3 Jahre à 500 €
   await page.goto('/ausgaben');
   const dialog = await addExpense(page, 'Geräte & Ausrüstung', '1500');
-  await dialog.getByLabel('Datum').fill(`${year}-03-10`);
+  await dialog.getByLabel('Datum').fill(`${year}-01-01`);
   await dialog.getByLabel('Beschreibung').fill('Laptop');
   await dialog.getByRole('button', { name: 'Speichern' }).click();
   await expect(dialog.getByText('Bitte gib die Nutzungsdauer in ganzen Jahren ein.')).toBeVisible();

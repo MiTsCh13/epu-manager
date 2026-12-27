@@ -34,7 +34,7 @@ und löschen sie danach über `delete-account`. Voraussetzung: „Confirm email�
 **vor dem Launch wieder einschalten** (dann ein eigenes Test-Projekt verwenden).
 
 ## Jährliches Update
-SVS-Werte liegen ausschließlich in `src/constants/svs2026.ts`. Für ein neues Jahr eine neue Datei anlegen – nie Werte im Code hardcoden.
+SVS- und Steuerwerte liegen je Kalenderjahr in `src/constants/svsJJJJ.ts` und `taxJJJJ.ts` (abrufbar über `svsValues(jahr)` und `taxValues(jahr)`). Für ein neues Jahr neue Dateien anlegen und in `src/constants/yearValues.ts` eintragen – nie Werte im Code hardcoden.
 
 ## Kostenlos-Modus
 Klaro ist vorerst **kostenlos und unbegrenzt** nutzbar: keine Testphase, kein Abo-Hinweis, keine Paywall.

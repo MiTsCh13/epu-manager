@@ -3,7 +3,8 @@ import { Alert } from '@/components/ui/Alert';
 import { ChoiceCards } from '@/components/ui/ChoiceCards';
 import { Field } from '@/components/ui/Field';
 import { NumberFormatField } from '@/components/invoices/NumberFormatField';
-import { SVS_2026 } from '@/constants/svs2026';
+import { BUEROMOEBEL_LIMIT } from '@/constants/tax2026';
+import { svsValues, taxValues } from '@/constants/yearValues';
 import { formatEuro, parseDecimal } from '@/lib/money';
 import { calculateArbeitsplatzpauschale } from '@/lib/profit';
 import { formatIban, type OnboardingData, type OnboardingErrors } from '@/lib/validation';
@@ -136,7 +137,7 @@ export function StepAccounting({ data, errors, update }: StepProps) {
             })
           }
           options={[
-            { value: true, title: 'Ja', description: `Bis ${formatEuro(SVS_2026.kleinunternehmerThreshold, true)} Umsatz, keine USt` },
+            { value: true, title: 'Ja', description: `Bis ${formatEuro(svsValues(new Date().getFullYear()).kleinunternehmerThreshold, true)} Umsatz, keine USt` },
             { value: false, title: 'Nein', description: 'Ich verrechne Umsatzsteuer' },
           ]}
         />
@@ -147,7 +148,7 @@ export function StepAccounting({ data, errors, update }: StepProps) {
             <br />
             <br />
             Gut zu wissen: Klaro rechnet den Kleinunternehmer-Status immer für das ganze Kalenderjahr. Steigt dein
-            Umsatz über {formatEuro(SVS_2026.kleinunternehmerToleranceLimit, true)} (Grenze plus 10 % Toleranz), musst
+            Umsatz über {formatEuro(svsValues(new Date().getFullYear()).kleinunternehmerToleranceLimit, true)} (Grenze plus 10 % Toleranz), musst
             du schon ab der Rechnung, mit der du darüber kommst, Umsatzsteuer verrechnen. Diesen Wechsel mitten im Jahr
             bildet Klaro nicht ab – sprich dann mit deiner Steuerberatung.
           </Alert>
@@ -226,9 +227,10 @@ export function StepAccounting({ data, errors, update }: StepProps) {
   );
 }
 
-/** Arbeitsplatzpauschale und andere Einkünfte – beides beeinflusst Gewinn bzw. Einkommensteuer. */
+/** Arbeitsplatz zu Hause und andere Einkünfte – beides beeinflusst Gewinn bzw. Einkommensteuer. */
 function HomeOfficeAndOtherIncome({ data, errors, update }: StepProps) {
   const year = new Date().getFullYear();
+  const appValues = taxValues(year).arbeitsplatzpauschale;
   const registration = data.svs_registration_date ? new Date(data.svs_registration_date) : null;
   const amount = parseDecimal(data.other_income_amount);
   const app = calculateArbeitsplatzpauschale({
@@ -287,12 +289,19 @@ function HomeOfficeAndOtherIncome({ data, errors, update }: StepProps) {
         )}
       </div>
 
-      {data.home_office && data.other_income_kind && (
+      {data.home_office && !appValues && data.profit_method !== 'pauschal' && (
         <Alert type="info">
-          Klaro zieht automatisch eine <Term k="arbeitsplatzpauschale" /> von{' '}
-          <strong>{formatEuro(app.size === 'klein' ? 300 : 1200, true)} pro Jahr</strong> ab, auch bei Pauschalierung.
+          Die <Term k="arbeitsplatzpauschale" year={year} /> gibt es seit 2027 nicht mehr. Ergonomische Büromöbel, z. B. Schreibtisch oder
+          Drehstuhl, kannst du bis {formatEuro(BUEROMOEBEL_LIMIT, true)} im Jahr als Ausgabe erfassen.
+        </Alert>
+      )}
+      {data.home_office && appValues && data.other_income_kind && (
+        <Alert type="info">
+          Klaro zieht automatisch eine <Term k="arbeitsplatzpauschale" year={year} /> von{' '}
+          <strong>{formatEuro(app.size === 'klein' ? appValues.klein : appValues.gross, true)} pro Jahr</strong> ab, auch bei Pauschalierung.
+          {!taxValues(year + 1).arbeitsplatzpauschale && <> {year} gibt es sie zum letzten Mal.</>}
           {app.months > 0 && app.months < 12 && <> Im ersten Jahr anteilig: {formatEuro(app.amount, true)} für {year}.</>}
-          {app.size === 'klein' && <> Dazu kannst du ergonomische Büromöbel bis 300 € im Jahr als Ausgabe erfassen.</>}
+          {app.size === 'klein' && data.profit_method !== 'pauschal' && <> Dazu kannst du ergonomische Büromöbel bis {formatEuro(BUEROMOEBEL_LIMIT, true)} im Jahr als Ausgabe erfassen.</>}
         </Alert>
       )}
     </div>

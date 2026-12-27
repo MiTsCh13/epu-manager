@@ -25,7 +25,7 @@ export function SVSDashboardCard({ model }: { model: SvsTrackerModel }) {
       </div>
       <p className="mt-1 text-sm text-slate-700" data-testid="svs-card-text">
         Du bist im <strong>{model.svsYear}. Jahr</strong> bei der SVS ({PHASE_INFO[model.phase].title}). Nächste <Term k="vorschreibung" />:{' '}
-        <strong className="tabular-nums">{formatEuro(svs.quarterlyAmount)}</strong> am <strong>{formatDate(toISODate(svs.nextDue))}</strong>.
+        <strong className="tabular-nums">{formatEuro(svs.nextDueAmount)}</strong> am <strong>{formatDate(toISODate(svs.nextDue))}</strong>.
       </p>
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">

@@ -70,7 +70,7 @@ describe('calculateBeitragsgrundlage', () => {
 
 describe('calculateSVSContributions – Testfälle svs-validator', () => {
   it('Gewinn 0 €: Mindestbeitrag ~147 €/Monat + UV 12,95 €/Monat', () => {
-    const c = calculateSVSContributions(0);
+    const c = calculateSVSContributions(0, { year: 2026 });
     expect(c.basisGrundlage).toBe(6613.2);
     expect(c.health).toBe(449.7);
     expect(c.pension).toBe(1223.44);
@@ -81,26 +81,26 @@ describe('calculateSVSContributions – Testfälle svs-validator', () => {
   });
 
   it('Gewinn 20.000 €: ~5.366 €/Jahr (ohne UV)', () => {
-    const c = calculateSVSContributions(20000);
+    const c = calculateSVSContributions(20000, { year: 2026 });
     within2Percent(withoutAccident(c), 5366);
     expect(c.total).toBe(5521.4);
   });
 
   it('Gewinn 40.000 €: ~10.731 €/Jahr (ohne UV)', () => {
-    const c = calculateSVSContributions(40000);
+    const c = calculateSVSContributions(40000, { year: 2026 });
     within2Percent(withoutAccident(c), 10731);
     expect(c.total).toBe(10887.4);
   });
 
   it('Gewinn 55.000 €: ~14.755 €/Jahr (ohne UV)', () => {
-    const c = calculateSVSContributions(55000);
+    const c = calculateSVSContributions(55000, { year: 2026 });
     within2Percent(withoutAccident(c), 14755);
     expect(c.total).toBe(14911.9);
   });
 
   it('Gewinn ab 97.020 €: Höchstbeitrag gedeckelt (~26.030 € ohne UV)', () => {
-    const atMax = calculateSVSContributions(97020);
-    const above = calculateSVSContributions(250000);
+    const atMax = calculateSVSContributions(97020, { year: 2026 });
+    const above = calculateSVSContributions(250000, { year: 2026 });
     expect(atMax.basisGrundlage).toBe(97020);
     expect(above).toEqual(atMax);
     within2Percent(withoutAccident(atMax), 26030);
@@ -108,19 +108,19 @@ describe('calculateSVSContributions – Testfälle svs-validator', () => {
   });
 
   it('Neue Selbstständige unter der Versicherungsgrenze zahlen nichts', () => {
-    expect(calculateSVSContributions(6000, { businessType: 'neue_selbstaendige' }).total).toBe(0);
+    expect(calculateSVSContributions(6000, { year: 2026, businessType: 'neue_selbstaendige' }).total).toBe(0);
   });
 
   it('Neue Selbstständige ab der Versicherungsgrenze zahlen regulär', () => {
-    expect(calculateSVSContributions(20000, { businessType: 'neue_selbstaendige' }).total).toBe(5521.4);
+    expect(calculateSVSContributions(20000, { year: 2026, businessType: 'neue_selbstaendige' }).total).toBe(5521.4);
   });
 
   it('Gewerbetreibende unter der Grenze zahlen den Mindestbeitrag', () => {
-    expect(calculateSVSContributions(3000, { businessType: 'gewerbetreibend' }).total).toBe(1929.72);
+    expect(calculateSVSContributions(3000, { year: 2026, businessType: 'gewerbetreibend' }).total).toBe(1929.72);
   });
 
   it('Kleinstunternehmer-Ausnahme: nur Unfallversicherung', () => {
-    const c = calculateSVSContributions(4000, { exempt: true });
+    const c = calculateSVSContributions(4000, { year: 2026, exempt: true });
     expect(c).toEqual({ health: 0, pension: 0, provision: 0, accident: 155.4, total: 155.4, basisGrundlage: 0 });
   });
 });
@@ -150,7 +150,7 @@ describe('projectAnnualProfit', () => {
 
 describe('calculateReserveRecommendation', () => {
   it('40.000 € Gewinn: SVS + vereinfachte ESt', () => {
-    const r = calculateReserveRecommendation(40000);
+    const r = calculateReserveRecommendation(40000, { year: 2026 });
     expect(r.svsAmount).toBe(10887.4);
     // 40.000 − 10.887,40 = 29.112,60; GFB 4.366,89 → 24.745,71 zu versteuern
     expect(r.incomeTaxAmount).toBe(2516.71);
@@ -160,54 +160,54 @@ describe('calculateReserveRecommendation', () => {
 
   it('andere Einkünfte: nur die zusätzliche Steuer durch die Selbstständigkeit', () => {
     // 24.745,71 € zu versteuern; Steuer(42.745,71) − Steuer(18.000) = 8.545,48 − 892,20
-    const r = calculateReserveRecommendation(40000, { otherIncome: 18000 });
+    const r = calculateReserveRecommendation(40000, { year: 2026, otherIncome: 18000 });
     expect(r.svsAmount).toBe(10887.4);
-    expect(r.incomeTaxAmount).toBeGreaterThan(calculateReserveRecommendation(40000).incomeTaxAmount);
+    expect(r.incomeTaxAmount).toBeGreaterThan(calculateReserveRecommendation(40000, { year: 2026 }).incomeTaxAmount);
     expect(r.incomeTaxAmount).toBe(7653.28);
   });
 
   it('bezieht den Prozentsatz auf die Einnahmen, wenn bekannt', () => {
-    const r = calculateReserveRecommendation(40000, { projectedRevenue: 50000 });
+    const r = calculateReserveRecommendation(40000, { year: 2026, projectedRevenue: 50000 });
     expect(r.perInvoiceRate).toBe(0.27);
   });
 
   it('geringer Gewinn: nur SVS-Mindestbeitrag, keine ESt', () => {
-    const r = calculateReserveRecommendation(5000);
+    const r = calculateReserveRecommendation(5000, { year: 2026 });
     expect(r.svsAmount).toBe(1929.72);
     expect(r.incomeTaxAmount).toBe(0);
   });
 
   it('kein Gewinn: Rate 0', () => {
-    expect(calculateReserveRecommendation(0).perInvoiceRate).toBe(0);
+    expect(calculateReserveRecommendation(0, { year: 2026 }).perInvoiceRate).toBe(0);
   });
 
   it('Rate ist höchstens 100 %', () => {
-    expect(calculateReserveRecommendation(1000).perInvoiceRate).toBe(1);
+    expect(calculateReserveRecommendation(1000, { year: 2026 }).perInvoiceRate).toBe(1);
   });
 });
 
 describe('getVorlaeufigeBeitragsgrundlage / calculateQuarterlyPrescription', () => {
   it('Neugründer: Mindestbasis', () => {
-    expect(getVorlaeufigeBeitragsgrundlage('year1_2', 50000)).toBe(6613.2);
-    expect(getVorlaeufigeBeitragsgrundlage('year3', 50000)).toBe(6613.2);
+    expect(getVorlaeufigeBeitragsgrundlage('year1_2', 50000, 2026)).toBe(6613.2);
+    expect(getVorlaeufigeBeitragsgrundlage('year3', 50000, 2026)).toBe(6613.2);
   });
 
   it('ab Jahr 4: Vorjahresgewinn (gedeckelt), sonst Mindestbasis', () => {
-    expect(getVorlaeufigeBeitragsgrundlage('year4plus', 30000)).toBe(30000);
-    expect(getVorlaeufigeBeitragsgrundlage('year4plus', 200000)).toBe(97020);
-    expect(getVorlaeufigeBeitragsgrundlage('year4plus')).toBe(6613.2);
+    expect(getVorlaeufigeBeitragsgrundlage('year4plus', 30000, 2026)).toBe(30000);
+    expect(getVorlaeufigeBeitragsgrundlage('year4plus', 200000, 2026)).toBe(97020);
+    expect(getVorlaeufigeBeitragsgrundlage('year4plus', undefined, 2026)).toBe(6613.2);
   });
 
   it('Quartalsvorschreibung = Jahresbeitrag / 4', () => {
-    expect(calculateQuarterlyPrescription('year3')).toBe(482.43);
-    expect(calculateQuarterlyPrescription('year4plus', 40000)).toBe(2721.85);
-    expect(calculateQuarterlyPrescription('year1_2', undefined, { exempt: true })).toBe(38.85);
+    expect(calculateQuarterlyPrescription('year3', undefined, { year: 2026 })).toBe(482.43);
+    expect(calculateQuarterlyPrescription('year4plus', 40000, { year: 2026 })).toBe(2721.85);
+    expect(calculateQuarterlyPrescription('year1_2', undefined, { year: 2026, exempt: true })).toBe(38.85);
   });
 });
 
 describe('getNachzahlungsWarning', () => {
   it('Neugründer Jahr 3, 40.000 €: PV + KV nachbemessen (ohne Selbständigenvorsorge), kritisch', () => {
-    const w = getNachzahlungsWarning({ phase: 'year3', projectedProfit: 40000 });
+    const w = getNachzahlungsWarning({ year: 2026, phase: 'year3', projectedProfit: 40000 });
     // (40.000 − 6.613,20) × (18,5 % + 6,8 %). Der Prompt nannte ~9.036 € inkl. Selbständigenvorsorge –
     // die wird laut WKO aber nicht nachverrechnet.
     expect(w.estimatedNachzahlung).toBe(8446.86);
@@ -217,13 +217,13 @@ describe('getNachzahlungsWarning', () => {
   });
 
   it('Neue Selbstständige Jahr 1–2: auch die KV wird nachbemessen', () => {
-    const w = getNachzahlungsWarning({ phase: 'year1_2', projectedProfit: 20000, businessType: 'neue_selbstaendige' });
+    const w = getNachzahlungsWarning({ year: 2026, phase: 'year1_2', projectedProfit: 20000, businessType: 'neue_selbstaendige' });
     // (20.000 − 6.613,20) × (18,5 % + 6,8 %)
     expect(w.estimatedNachzahlung).toBe(3386.86);
   });
 
   it('Jahr 1–2: nur PV (KV bleibt Mindestbeitrag), Hinweis auf späteren Zeitpunkt', () => {
-    const w = getNachzahlungsWarning({ phase: 'year1_2', projectedProfit: 20000 });
+    const w = getNachzahlungsWarning({ year: 2026, phase: 'year1_2', projectedProfit: 20000 });
     // (20.000 − 6.613,20) × 18,5 %
     expect(w.estimatedNachzahlung).toBe(2476.56);
     expect(w.urgency).toBe('info');
@@ -231,24 +231,24 @@ describe('getNachzahlungsWarning', () => {
   });
 
   it('Jahr 4+: Differenz zur Vorjahresbasis, Warnung', () => {
-    const w = getNachzahlungsWarning({ phase: 'year4plus', projectedProfit: 35000, previousYearProfit: 30000 });
+    const w = getNachzahlungsWarning({ year: 2026, phase: 'year4plus', projectedProfit: 35000, previousYearProfit: 30000 });
     expect(w.estimatedNachzahlung).toBe(1265);
     expect(w.urgency).toBe('warning');
   });
 
   it('keine Nachzahlung bei gleichbleibendem oder sinkendem Gewinn', () => {
-    const w = getNachzahlungsWarning({ phase: 'year4plus', projectedProfit: 25000, previousYearProfit: 30000 });
+    const w = getNachzahlungsWarning({ year: 2026, phase: 'year4plus', projectedProfit: 25000, previousYearProfit: 30000 });
     expect(w).toMatchObject({ hasWarning: false, estimatedNachzahlung: 0, urgency: 'info' });
   });
 
   it('keine Nachzahlung bei Gewinn unter Mindestbasis', () => {
-    expect(getNachzahlungsWarning({ phase: 'year3', projectedProfit: 5000 }).hasWarning).toBe(false);
+    expect(getNachzahlungsWarning({ year: 2026, phase: 'year3', projectedProfit: 5000 }).hasWarning).toBe(false);
   });
 });
 
 describe('calculateSvsYear', () => {
   it('Neugründer Jahr 2: PV nachbemessen, KV und Selbständigenvorsorge bleiben vorläufig', () => {
-    const r = calculateSvsYear({ einkuenfte: 28640.23, provisionalBasis: 6613.2, svsYear: 2 });
+    const r = calculateSvsYear({ year: 2026, einkuenfte: 28640.23, provisionalBasis: 6613.2, svsYear: 2 });
     expect(r.provisional).toEqual({ pv: 1223.44, kv: 449.7, sv: 101.18, uv: 155.4, total: 1929.72 });
     // Hinzurechnung PV + KV
     expect(r.hinzurechnung).toBe(1673.14);
@@ -258,52 +258,52 @@ describe('calculateSvsYear', () => {
   });
 
   it('Neue Selbstständige: KV wird schon in Jahr 1–2 nachbemessen', () => {
-    const r = calculateSvsYear({ einkuenfte: 20000, provisionalBasis: 6613.2, svsYear: 1, options: { businessType: 'neue_selbstaendige' } });
+    const r = calculateSvsYear({ year: 2026, einkuenfte: 20000, provisionalBasis: 6613.2, svsYear: 1, options: { businessType: 'neue_selbstaendige' } });
     expect(r.kvFixed).toBe(false);
     expect(r.basis).toBe(21673.14);
     expect(r.final).toEqual({ pv: 4009.53, kv: 1473.77, sv: 101.18, uv: 155.4, total: 5739.88 });
     expect(r.difference).toBe(3810.16);
-    expect(calculateSvsYear({ einkuenfte: 20000, provisionalBasis: 6613.2, svsYear: 2, options: { businessType: 'neue_selbstaendige' } }).final.kv).toBe(1473.77);
+    expect(calculateSvsYear({ year: 2026, einkuenfte: 20000, provisionalBasis: 6613.2, svsYear: 2, options: { businessType: 'neue_selbstaendige' } }).final.kv).toBe(1473.77);
   });
 
   it('Gewerbetreibende Jahr 1: KV bleibt beim Mindestbeitrag', () => {
-    const r = calculateSvsYear({ einkuenfte: 20000, provisionalBasis: 6613.2, svsYear: 1, options: { businessType: 'gewerbetreibend' } });
+    const r = calculateSvsYear({ year: 2026, einkuenfte: 20000, provisionalBasis: 6613.2, svsYear: 1, options: { businessType: 'gewerbetreibend' } });
     expect(r.kvFixed).toBe(true);
     expect(r.final).toEqual({ pv: 4009.53, kv: 449.7, sv: 101.18, uv: 155.4, total: 4715.81 });
     expect(r.difference).toBe(2786.09);
   });
 
   it('ab Jahr 3 wird auch die KV nachbemessen', () => {
-    const r = calculateSvsYear({ einkuenfte: 28640.23, provisionalBasis: 6613.2, svsYear: 3 });
+    const r = calculateSvsYear({ year: 2026, einkuenfte: 28640.23, provisionalBasis: 6613.2, svsYear: 3 });
     expect(r.final.kv).toBe(2061.31);
     expect(r.final.sv).toBe(101.18);
   });
 
   it('Nachzahlungen für Vorjahre zählen zur Hinzurechnung', () => {
-    const r = calculateSvsYear({ einkuenfte: 20000, provisionalBasis: 6613.2, extraPrescribed: 500, svsYear: 4 });
+    const r = calculateSvsYear({ year: 2026, einkuenfte: 20000, provisionalBasis: 6613.2, extraPrescribed: 500, svsYear: 4 });
     expect(r.hinzurechnung).toBe(2173.14);
   });
 
   it('Höchstbeitragsgrundlage deckelt, Gutschrift bei niedrigeren Einkünften', () => {
-    expect(calculateSvsYear({ einkuenfte: 200000, provisionalBasis: 50000, svsYear: 6 }).basis).toBe(97020);
-    expect(calculateSvsYear({ einkuenfte: 10000, provisionalBasis: 40000, svsYear: 6 }).difference).toBeLessThan(0);
+    expect(calculateSvsYear({ year: 2026, einkuenfte: 200000, provisionalBasis: 50000, svsYear: 6 }).basis).toBe(97020);
+    expect(calculateSvsYear({ year: 2026, einkuenfte: 10000, provisionalBasis: 40000, svsYear: 6 }).difference).toBeLessThan(0);
   });
 
   it('Anmeldejahr: Grenzen und Unfallversicherung anteilig', () => {
-    const r = calculateSvsYear({ einkuenfte: 0, provisionalBasis: 5511, months: 10, svsYear: 1 });
+    const r = calculateSvsYear({ year: 2026, einkuenfte: 0, provisionalBasis: 5511, months: 10, svsYear: 1 });
     expect(r.minBasis).toBe(5511);
     expect(r.provisional.uv).toBe(129.5);
   });
 
   it('Neue Selbstständige unter der Versicherungsgrenze: nicht versichert', () => {
-    const r = calculateSvsYear({ einkuenfte: 3000, provisionalBasis: 6613.2, svsYear: 2, options: { businessType: 'neue_selbstaendige' } });
+    const r = calculateSvsYear({ year: 2026, einkuenfte: 3000, provisionalBasis: 6613.2, svsYear: 2, options: { businessType: 'neue_selbstaendige' } });
     expect(r.notInsured).toBe(true);
     expect(r.final.total).toBe(0);
     expect(r.difference).toBe(-1929.72);
   });
 
   it('Ausnahme (Kleinstunternehmer): nur Unfallversicherung, keine Nachzahlung', () => {
-    const r = calculateSvsYear({ einkuenfte: 3000, provisionalBasis: 6613.2, svsYear: 2, options: { exempt: true } });
+    const r = calculateSvsYear({ year: 2026, einkuenfte: 3000, provisionalBasis: 6613.2, svsYear: 2, options: { exempt: true } });
     expect(r.provisional.total).toBe(155.4);
     expect(r.difference).toBe(0);
   });
@@ -320,15 +320,15 @@ describe('isKvFixed', () => {
 
 describe('basisFromQuarterlyPrescription', () => {
   it('rechnet die Vorschreibung exakt auf die Basis zurück', () => {
-    expect(basisFromQuarterlyPrescription(calculateQuarterlyPrescription('year4plus', 40000))).toBeCloseTo(40000, 0);
-    expect(basisFromQuarterlyPrescription(482.43)).toBe(6613.2);
+    expect(basisFromQuarterlyPrescription(calculateQuarterlyPrescription('year4plus', 40000, { year: 2026 }), 2026)).toBeCloseTo(40000, 0);
+    expect(basisFromQuarterlyPrescription(482.43, 2026)).toBe(6613.2);
   });
   it('begrenzt auf Mindest-/Höchstbasis', () => {
-    expect(basisFromQuarterlyPrescription(0)).toBe(6613.2);
-    expect(basisFromQuarterlyPrescription(100000)).toBe(97020);
+    expect(basisFromQuarterlyPrescription(0, 2026)).toBe(6613.2);
+    expect(basisFromQuarterlyPrescription(100000, 2026)).toBe(97020);
   });
   it('Nachzahlung mit bekannter vorläufiger Basis', () => {
-    const w = getNachzahlungsWarning({ phase: 'year4plus', projectedProfit: 50000, provisionalBasis: 40000 });
+    const w = getNachzahlungsWarning({ year: 2026, phase: 'year4plus', projectedProfit: 50000, provisionalBasis: 40000 });
     expect(w.estimatedNachzahlung).toBe(2530);
   });
 });

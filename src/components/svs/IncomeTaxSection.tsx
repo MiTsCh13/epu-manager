@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { useProfileFor } from '@/contexts/AuthContext';
-import { INCOME_TAX_BRACKETS_2026 } from '@/constants/tax2026';
+import { taxValues } from '@/constants/yearValues';
 import { useProfilePatch } from '@/hooks/useProfilePatch';
 import { formatEuro } from '@/lib/money';
 import type { SvsTrackerModel } from '@/lib/svsTracker';
@@ -16,7 +16,7 @@ export function IncomeTaxSection({ model }: { model: SvsTrackerModel }) {
   const { incomeTax: t, year, previous } = model;
   const profile = useProfileFor(year);
   const hasPrepayments = t.prepaymentQuarterly > 0;
-  const taxFree = formatEuro(INCOME_TAX_BRACKETS_2026[0].upTo, true);
+  const taxFree = formatEuro(taxValues(year).incomeTaxBrackets[0]!.upTo, true);
   const otherKind = profile?.other_income_kind;
   const otherIncome = otherKind && otherKind !== 'none' ? Number(profile?.other_income_amount ?? 0) : 0;
 
@@ -28,7 +28,7 @@ export function IncomeTaxSection({ model }: { model: SvsTrackerModel }) {
             <span className="inline-flex items-center">
               Einkommensteuer {year}
               <InfoTip
-                content={`Tarif ${year}: bis ${taxFree} steuerfrei, darüber 20 %, 30 %, 40 % … für jeden weiteren Euro. Vereinfacht, ohne Absetzbeträge.`}
+                content={`Tarif ${taxValues(year).year}: bis ${taxFree} steuerfrei, darüber 20 %, 30 %, 40 % … für jeden weiteren Euro. Vereinfacht, ohne Absetzbeträge.`}
               />
             </span>
           }

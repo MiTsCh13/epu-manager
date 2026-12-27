@@ -22,20 +22,20 @@ describe('calculateIncomeTax (Tarif 2026)', () => {
     [36458, 6030.4],
     [1200000, 593720.82],
   ])('%f € → %f €', (income, tax) => {
-    expect(calculateIncomeTax(income)).toBe(tax);
+    expect(calculateIncomeTax(income, 2026)).toBe(tax);
   });
 });
 
 describe('calculateAdditionalIncomeTax', () => {
   it('ohne andere Einkünfte = normale Einkommensteuer', () => {
-    expect(calculateAdditionalIncomeTax(30000, 0)).toBe(calculateIncomeTax(30000));
+    expect(calculateAdditionalIncomeTax(30000, 0, 2026)).toBe(calculateIncomeTax(30000, 2026));
   });
   it('mit Gehalt: Steuer auf alles minus Steuer aufs Gehalt', () => {
     // Steuer(26.000) − Steuer(18.000) = 2.893,00 − 892,20
-    expect(calculateAdditionalIncomeTax(8000, 18000)).toBe(2000.8);
+    expect(calculateAdditionalIncomeTax(8000, 18000, 2026)).toBe(2000.8);
   });
   it('Verlust senkt nicht unter 0', () => {
-    expect(calculateAdditionalIncomeTax(-5000, 18000)).toBe(0);
+    expect(calculateAdditionalIncomeTax(-5000, 18000, 2026)).toBe(0);
   });
 });
 
@@ -86,7 +86,7 @@ describe('getKleinunternehmerStatus', () => {
     [60500, 'tolerance'],
     [60501, 'exceeded'],
   ] as const)('%f € → %s', (revenue, status) => {
-    expect(getKleinunternehmerStatus(revenue)).toBe(status);
+    expect(getKleinunternehmerStatus(revenue, 2026)).toBe(status);
   });
 });
 

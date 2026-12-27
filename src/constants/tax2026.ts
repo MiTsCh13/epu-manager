@@ -1,19 +1,39 @@
 // Steuerwerte 2026 (Einkommensteuer, Pauschalierung, USt)
-// WICHTIG: Diese Datei jedes Jahr updaten.
+// WICHTIG: Jedes Jahr prüfen. Was sich ändert, kommt in eine eigene Datei (tax2027.ts, …).
 // Quellen: usp.gv.at „Tarifstufen“, BMF Progressionsabgeltungsgesetz 2025
 
-// Einkommensteuertarif 2026 (§ 33 EStG): Obergrenze der Stufe + Grenzsteuersatz
-export const INCOME_TAX_BRACKETS_2026 = [
-  { upTo: 13539, rate: 0 },
-  { upTo: 21992, rate: 0.2 },
-  { upTo: 36458, rate: 0.3 },
-  { upTo: 70365, rate: 0.4 },
-  { upTo: 104859, rate: 0.48 },
-  { upTo: 1000000, rate: 0.5 },
-  { upTo: Infinity, rate: 0.55 },
-] as const;
+// Werte, die sich von Jahr zu Jahr ändern – abrufbar über taxValues(jahr) in yearValues.ts
+export interface TaxYearValues {
+  year: number;
+  incomeTaxBrackets: readonly { upTo: number; rate: number }[]; // Obergrenze der Stufe + Grenzsteuersatz
+  arbeitsplatzpauschale: { gross: number; klein: number; otherIncomeLimit: number } | null; // null = gibt es nicht mehr
+}
 
-// Pauschalsätze 2026
+export const TAX_2026: TaxYearValues = {
+  year: 2026,
+  // Einkommensteuertarif 2026 (§ 33 EStG)
+  incomeTaxBrackets: [
+    { upTo: 13539, rate: 0 },
+    { upTo: 21992, rate: 0.2 },
+    { upTo: 36458, rate: 0.3 },
+    { upTo: 70365, rate: 0.4 },
+    { upTo: 104859, rate: 0.48 },
+    { upTo: 1000000, rate: 0.5 },
+    { upTo: Infinity, rate: 0.55 },
+  ],
+  // Arbeitsplatzpauschale (§ 4 Abs. 4 Z 8 EStG, letztmals 2026) – auch zusätzlich zur Basis- und Kleinunternehmerpauschalierung
+  // absetzbar. Groß: keine anderen aktiven Einkünfte mit Arbeitsplatz außer Haus über dem Grenzwert, sonst klein.
+  // Bei Betriebsbeginn: 1/12 pro angefangenem Monat.
+  arbeitsplatzpauschale: {
+    gross: 1200, // E1a KZ 9217
+    klein: 300, // E1a KZ 9215
+    otherIncomeLimit: 13539, // Wert 2026 (= Grenze der ersten Tarifstufe)
+  },
+};
+
+// ─── Gilt für 2026 und 2027 gleich (für 2027 geprüft am 26.12.2026) ───
+
+// Pauschalsätze
 export const PAUSCH_RATES = {
   ku: {
     // Kleinunternehmerpauschalierung (bis 55.000 € Umsatz), § 17 Abs. 3a EStG
@@ -35,14 +55,8 @@ export const PAUSCH_REVENUE_LIMITS = {
 export const GRUNDFREIBETRAG_RATE = 0.15;
 export const GRUNDFREIBETRAG_MAX = 4950;
 
-// Arbeitsplatzpauschale (§ 4 Abs. 4 Z 8 EStG) – auch zusätzlich zur Basis- und Kleinunternehmerpauschalierung absetzbar.
-// Groß: keine anderen aktiven Einkünfte mit Arbeitsplatz außer Haus über dem Grenzwert, sonst klein.
-// Bei Betriebsbeginn: 1/12 pro angefangenem Monat.
-export const ARBEITSPLATZPAUSCHALE = {
-  gross: 1200, // E1a KZ 9217
-  klein: 300, // E1a KZ 9215
-  otherIncomeLimit: 13539, // Wert 2026 (= Grenze der ersten Tarifstufe)
-} as const;
+// Ergonomische Büromöbel für den Arbeitsplatz zu Hause (§ 4 Abs. 4 Z 8 EStG): Höchstbetrag pro Kalenderjahr
+export const BUEROMOEBEL_LIMIT = 300;
 
 // Einkommensteuer-Vorauszahlungen: fällig am 15. Februar, Mai, August, November (Monat 1–12)
 export const EST_PREPAYMENT_DUE_MONTHS = [2, 5, 8, 11] as const;

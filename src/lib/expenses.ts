@@ -1,13 +1,14 @@
 // Ausgaben erfassen: Beträge berechnen (Kilometergeld, Diäten, Netto, Bewirtung 50 %) und Eingaben prüfen.
 // Über 1.000 € wird aus einem Gerät eine Anlage, die über mehrere Jahre abgeschrieben wird.
 import { countsUnder, findCategoryById, findCategoryByLabel, type CategoryContext, type ExpenseCategory } from '@/constants/expenseCategories';
-import { TAGESGELD_INPUT_HOURS } from '@/constants/tax2026';
+import { BUEROMOEBEL_LIMIT, TAGESGELD_INPUT_HOURS } from '@/constants/tax2026';
+import { taxValues } from '@/constants/yearValues';
 import type { BusinessType, OtherIncomeKind, PauschType, Profile, ProfitMethod, VatRate, Vehicle } from '@/types';
 import { exceedsGwgLimit, validateUsefulLife } from './assets';
 import {
-  calculateArbeitsplatzpauschale,
   calculateDeductibleAmount,
   calculateKilometergeld,
+  isOfficeFurnitureDeductible,
   calculateNaechtigung,
   calculateTagesgeld,
   otherIncomeAmount,
@@ -207,6 +208,8 @@ export interface ExpenseTotals {
   // Pauschalierung: was § 17 EStG zusätzlich zum Pauschalsatz erlaubt
   pauschalExtras: { ku: number; basis: number };
   reimbursedTravel: number; // weiterverrechnete Reisekosten (mindern bei Pauschalierung die Basis)
+  /** Ab 2027, nur wenn vorhanden: Büromöbel – in `deductible` enthalten (höchstens 300 € pro Jahr) und was darüber liegt */
+  officeFurniture?: { counted: number; excess: number };
 }
 
 type TotalsRow = { category_label: string; amount: number; deductible_amount: number | null; is_bewirtung: boolean; reimbursed: boolean };
@@ -218,17 +221,26 @@ export function countsAlongsidePauschal(row: Pick<TotalsRow, 'category_label' | 
   return !cat.pauschalOnlyReimbursed || row.reimbursed;
 }
 
-export function expenseTotals(rows: readonly TotalsRow[]): ExpenseTotals {
+/**
+ * Summen der Ausgaben eines Kalenderjahres. Ab 2027 zählen Büromöbel zusammen höchstens 300 € (§ 4 Abs. 4 Z 8 EStG).
+ * 2026 bleibt wie bisher: Dort weist nur der Hinweis bei der Kategorie auf die Grenze hin.
+ */
+export function expenseTotals(rows: readonly TotalsRow[], year: number): ExpenseTotals {
+  const capFurniture = !taxValues(year).arbeitsplatzpauschale;
+  let furniture = 0;
   const t: ExpenseTotals = { deductible: 0, pauschalExtras: { ku: 0, basis: 0 }, reimbursedTravel: 0 };
   for (const r of rows) {
     const d = r.deductible_amount ?? calculateDeductibleAmount({ amount: r.amount, isBewirtung: r.is_bewirtung });
-    t.deductible += d;
+    if (capFurniture && findCategoryByLabel(r.category_label)?.officeFurniture) furniture += d;
+    else t.deductible += d;
     if (countsAlongsidePauschal(r, 'ku')) t.pauschalExtras.ku += d;
     if (countsAlongsidePauschal(r, 'basis_15')) t.pauschalExtras.basis += d;
     if (r.reimbursed && findCategoryByLabel(r.category_label)?.pauschalOnlyReimbursed) t.reimbursedTravel += d;
   }
+  const counted = Math.min(furniture, BUEROMOEBEL_LIMIT);
   return {
-    deductible: round2(t.deductible),
+    ...(furniture > 0 && { officeFurniture: { counted: round2(counted), excess: round2(furniture - counted) } }),
+    deductible: round2(t.deductible + counted),
     pauschalExtras: { ku: round2(t.pauschalExtras.ku), basis: round2(t.pauschalExtras.basis) },
     reimbursedTravel: round2(t.reimbursedTravel),
   };
@@ -303,21 +315,21 @@ export function searchAndSort<T>(
   });
 }
 
-/** Wer erfasst: Kategorien und Pauschalierungs-Regeln aus dem Profil. */
+/** Wer erfasst: Kategorien und Pauschalierungs-Regeln aus dem Profil, nach den Regeln des Jahres der Ausgabe. */
 export function categoryContextFor(
   profile: Pick<Profile, 'business_type' | 'profit_method' | 'pausch_type' | 'home_office' | 'other_income_kind' | 'other_income_amount'> | null,
+  year: number,
 ): CategoryContext {
   const otherKind = (profile?.other_income_kind ?? null) as OtherIncomeKind | null;
   return {
     businessType: (profile?.business_type as BusinessType | null) ?? null,
     profitMethod: (profile?.profit_method ?? 'euer') as ProfitMethod,
     pauschType: (profile?.pausch_type ?? null) as PauschType | null,
-    smallApp:
-      calculateArbeitsplatzpauschale({
-        homeOffice: profile?.home_office ?? null,
-        otherIncomeKind: otherKind,
-        otherIncomeAmount: otherIncomeAmount(otherKind, profile?.other_income_amount == null ? null : Number(profile.other_income_amount)),
-        year: new Date().getFullYear(),
-      }).size === 'klein',
+    officeFurniture: isOfficeFurnitureDeductible({
+      homeOffice: profile?.home_office ?? null,
+      otherIncomeKind: otherKind,
+      otherIncomeAmount: otherIncomeAmount(otherKind, profile?.other_income_amount == null ? null : Number(profile.other_income_amount)),
+      year,
+    }),
   };
 }

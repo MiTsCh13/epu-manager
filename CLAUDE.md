@@ -15,7 +15,7 @@
 
 ## Quality
 - After each build step, run the `code-reviewer` and `test-runner` agents.
-- Whenever `src/lib/svs.ts` or `src/constants/svs2026.ts` changes, run the `svs-validator` agent.
+- Whenever `src/lib/svs.ts` or `src/constants/svs20XX.ts` changes, run the `svs-validator` agent.
 - Unit tests: `npm test` · E2E: `npm run test:e2e`.
 - Vercel builds run in UTC: check date/time-related tests with `TZ=UTC` as well, and avoid tests that depend on the time zone.
 

@@ -6,6 +6,8 @@ import { useAuth, useProfileFor } from '@/contexts/AuthContext';
 import { useExpensesData } from '@/hooks/useExpensesData';
 import { useRecurring } from '@/hooks/useRecurring';
 import { countsUnder, EXPENSE_CATEGORIES } from '@/constants/expenseCategories';
+import { BUEROMOEBEL_LIMIT } from '@/constants/tax2026';
+import { taxValues } from '@/constants/yearValues';
 import { categoryContextFor, countsAlongsidePauschal, expenseTotals, pauschalExtrasFor } from '@/lib/expenses';
 import { calculateArbeitsplatzpauschale, calculatePauschaleExpenses, getPauschRate, otherIncomeAmount } from '@/lib/profit';
 import { sumDepreciation } from '@/lib/assets';
@@ -100,10 +102,11 @@ export default function Expenses() {
   const pauschType = (settings?.pausch_type ?? null) as PauschType | null;
   const industryType = (settings?.industry_code ?? null) as IndustryType | null;
   const pauschal = profitMethod === 'pauschal';
-  const context = categoryContextFor(settings);
+  const context = categoryContextFor(settings, year);
 
   const totals = expenseTotals(
     data.expenses.map((e) => ({ ...e, amount: Number(e.amount), deductible_amount: e.deductible_amount === null ? null : Number(e.deductible_amount) })),
+    year,
   );
   const deductible = totals.deductible;
   // Pauschalierung: Satz × Umsatz (ohne weiterverrechnete Reisekosten) + was zusätzlich zählt
@@ -116,6 +119,7 @@ export default function Expenses() {
     year,
   );
   const otherKind = (settings?.other_income_kind ?? null) as OtherIncomeKind | null;
+  const hasApp = taxValues(year).arbeitsplatzpauschale !== null; // ab 2027 abgeschafft
   const app = calculateArbeitsplatzpauschale({
     homeOffice: settings?.home_office ?? null,
     otherIncomeKind: otherKind,
@@ -237,27 +241,39 @@ export default function Expenses() {
               <SumTile label={<><Term k="svs">SVS-Beiträge</Term> {year}</>} value={svsPaid} />
               {app.amount > 0 && (
                 <SumTile
-                  label={<><Term k="arbeitsplatzpauschale" />{app.months < 12 && ` (${app.months} Monate)`}</>}
+                  label={<><Term k="arbeitsplatzpauschale" year={year} />{app.months < 12 && ` (${app.months} Monate)`}</>}
                   value={app.amount}
                   testId="arbeitsplatzpauschale"
                 />
               )}
               <SumTile
-                label={<><Term k="gesamtAbsetzbar" /> {year}</>}
+                label={<><Term k="gesamtAbsetzbar" year={year} /> {year}</>}
                 value={totalDeductible}
                 highlight
                 wide={partTiles % 2 === 0}
                 testId="expenses-grand-total"
               />
             </div>
+            {!pauschal && !!totals.officeFurniture?.excess && (
+              <p className="text-sm text-slate-600" data-testid="furniture-limit">
+                Büromöbel zählen höchstens {formatEuro(BUEROMOEBEL_LIMIT, true)} im Jahr. {formatEuro(totals.officeFurniture.excess)} sind darüber und{' '}
+                {year} nicht eingerechnet. Diesen Rest kannst du in den nächsten Jahren absetzen – Klaro überträgt ihn nicht automatisch.
+              </p>
+            )}
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              {settings?.home_office === null ? (
+              {settings?.home_office === null && (hasApp || !pauschal) ? (
                 <p className="text-sm text-slate-600 sm:max-w-md">
                   Arbeitest du von zu Hause?{' '}
                   <Link to="/einstellungen#steuer" className="font-semibold text-primary hover:underline">
                     In den Einstellungen angeben
                   </Link>{' '}
-                  – dann zieht Klaro die <Term k="arbeitsplatzpauschale" /> automatisch ab.
+                  {hasApp ? (
+                    <>
+                      – dann zieht Klaro die <Term k="arbeitsplatzpauschale" year={year} /> automatisch ab.
+                    </>
+                  ) : (
+                    '– dann kannst du auch ergonomische Büromöbel absetzen.'
+                  )}
                 </p>
               ) : (
                 <span />
@@ -286,8 +302,14 @@ export default function Expenses() {
                     Zusätzlich absetzbar {year}: {formatEuro(pauschalExtras)}
                   </h2>
                   <p className="text-sm text-slate-600">
-                    Neben der Pauschale zählen nur: {pauschalAllowed.join(', ')}. Dazu kommen SVS-Beiträge und die{' '}
-                    <Term k="arbeitsplatzpauschale" />.
+                    Neben der Pauschale zählen nur: {pauschalAllowed.join(', ')}. Dazu kommen SVS-Beiträge
+                    {hasApp && (
+                      <>
+                        {' '}
+                        und die <Term k="arbeitsplatzpauschale" year={year} />
+                      </>
+                    )}
+                    .
                   </p>
                 </div>
                 <ExpenseBrowser

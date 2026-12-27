@@ -7,7 +7,7 @@
 //   verschiedene Kennzahlen oder Rechenregeln (z. B. Bankgebühren 9230 / Kreditzinsen 9220), fragt Klaro nach.
 //
 // Anlagen (über 1.000 €, mehrere Jahre genutzt) liegen in der Tabelle assets; Klaro verteilt sie über die Nutzungsdauer.
-// Die Arbeitsplatzpauschale ist keine Kategorie, sondern eine Einstellung (profiles.home_office).
+// Die Arbeitsplatzpauschale (bis 2026) ist keine Kategorie, sondern eine Einstellung (profiles.home_office).
 //
 // WICHTIG: SVS-Beiträge werden NICHT in dieser Liste geführt,
 // sondern in der separaten Tabelle svs_payments — sie sind bei
@@ -25,7 +25,7 @@ export interface ExpenseCategory {
   isBewirtung?: boolean; // nur 50 % absetzbar (DB-Trigger erzwingt das zusätzlich)
   deductibleRate?: number; // abweichender absetzbarer Anteil (z. B. Öffi-Karte 50 %)
   onlyFor?: BusinessType; // nur für diese Tätigkeitsart anbieten
-  onlyWithSmallApp?: boolean; // nur mit kleiner Arbeitsplatzpauschale (300 €)
+  officeFurniture?: boolean; // Büromöbel fürs Arbeiten zu Hause – nur, wenn im Jahr absetzbar (isOfficeFurnitureDeductible)
   // Über 1.000 € auf mehrere Jahre verteilen (Anlage, KZ 9130): 'always' = Geräte, 'ask' = Klaro fragt nach
   asset?: 'always' | 'ask';
   // Auch neben der Pauschalierung absetzbar (§ 17 EStG). Fehlt der Eintrag: nur bei Einnahmen-Ausgaben-Rechnung.
@@ -71,8 +71,8 @@ export const EXPENSE_CATEGORIES: readonly ExpenseCategory[] = [
     hint: 'Laptop, Handy, Kamera, Drucker, Werkzeug, Möbel. Bis 1.000 € setzt du den Kaufpreis sofort ganz ab, teurere Geräte verteilt Klaro auf mehrere Jahre.',
   },
   {
-    id: 'bueromoebel', kz: '9216', label: 'Büromöbel (ergonomisch)', icon: 'armchair', onlyWithSmallApp: true,
-    hint: 'Schreibtisch, Drehstuhl, Schreibtischlampe fürs Arbeiten zu Hause, höchstens 300 € im Jahr. Gibt es nur zusätzlich zur kleinen Arbeitsplatzpauschale (300 €).',
+    id: 'bueromoebel', kz: '9216', label: 'Büromöbel (ergonomisch)', icon: 'armchair', officeFurniture: true,
+    hint: 'Schreibtisch, Drehstuhl, Schreibtischlampe fürs Arbeiten zu Hause, höchstens 300 € im Jahr. Bis 2026 nur zusätzlich zur kleinen Arbeitsplatzpauschale, ab 2027 auch ohne sie.',
   },
   {
     id: 'reisen', kz: '9160', label: 'Fahrten & Reisen', icon: 'car', hasKm: true, pauschal: ALL_PAUSCH, pauschalOnlyReimbursed: true,
@@ -175,7 +175,7 @@ export interface CategoryContext {
   businessType: BusinessType | null | undefined;
   profitMethod: ProfitMethod;
   pauschType: PauschType | null | undefined;
-  smallApp: boolean; // kleine Arbeitsplatzpauschale (300 €)
+  officeFurniture: boolean; // ergonomische Büromöbel in diesem Jahr absetzbar
 }
 
 /** Zählt die Kategorie bei der gewählten Gewinnermittlung? (Bei Pauschalierung nur, was § 17 EStG zusätzlich erlaubt.) */
@@ -186,7 +186,7 @@ export function countsUnder(category: ExpenseCategory, profitMethod: ProfitMetho
 
 export function isCategoryOffered(category: ExpenseCategory, ctx: CategoryContext): boolean {
   if (category.onlyFor && category.onlyFor !== ctx.businessType) return false;
-  if (category.onlyWithSmallApp && !ctx.smallApp) return false;
+  if (category.officeFurniture && !ctx.officeFurniture) return false;
   return countsUnder(category, ctx.profitMethod, ctx.pauschType);
 }
 
