@@ -226,17 +226,20 @@ export function countsAlongsidePauschal(row: Pick<TotalsRow, 'category_label' | 
   return !cat.pauschalOnlyReimbursed || row.reimbursed;
 }
 
+/** Ab 2027 zählen Büromöbel zusammen höchstens 300 € pro Kalenderjahr. */
+export const isCappedFurniture = (categoryLabel: string, year: number): boolean =>
+  !taxValues(year).arbeitsplatzpauschale && !!findCategoryByLabel(categoryLabel)?.officeFurniture;
+
 /**
  * Summen der Ausgaben eines Kalenderjahres. Ab 2027 zählen Büromöbel zusammen höchstens 300 € (§ 4 Abs. 4 Z 8 EStG).
  * 2026 bleibt wie bisher: Dort weist nur der Hinweis bei der Kategorie auf die Grenze hin.
  */
 export function expenseTotals(rows: readonly TotalsRow[], year: number): ExpenseTotals {
-  const capFurniture = !taxValues(year).arbeitsplatzpauschale;
   let furniture = 0;
   const t: ExpenseTotals = { deductible: 0, pauschalExtras: { ku: 0, basis: 0 }, reimbursedTravel: 0 };
   for (const r of rows) {
     const d = r.deductible_amount ?? calculateDeductibleAmount({ amount: r.amount, isBewirtung: r.is_bewirtung });
-    if (capFurniture && findCategoryByLabel(r.category_label)?.officeFurniture) furniture += d;
+    if (isCappedFurniture(r.category_label, year)) furniture += d;
     else t.deductible += d;
     if (countsAlongsidePauschal(r, 'ku')) t.pauschalExtras.ku += d;
     if (countsAlongsidePauschal(r, 'basis_15')) t.pauschalExtras.basis += d;

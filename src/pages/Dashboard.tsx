@@ -186,7 +186,7 @@ export default function Dashboard() {
           <section aria-label="Auswertung nach Zeitraum" className="space-y-4">
             <PeriodFilter preset={preset} range={range} custom={custom} onPreset={setPreset} onCustom={setCustom} />
             <div className={`grid gap-6 lg:grid-cols-2 ${dash.loading ? 'opacity-60 transition-opacity' : ''}`} aria-busy={dash.loading}>
-              <ExpenseDonut data={categories} periodText={periodText} pauschal={profileFor(svs.year)?.profit_method === 'pauschal'} />
+              <ExpenseDonut data={categories} furnitureCapped={dash.furnitureCapped} periodText={periodText} pauschal={profileFor(svs.year)?.profit_method === 'pauschal'} />
               <RevenueChart data={revenue.buckets} granularity={revenue.granularity} periodText={periodText} />
             </div>
           </section>
