@@ -36,6 +36,10 @@ export interface YearFigures {
   svsPaid: number; // erfasste SVS-Zahlungen im Jahr
   /** Erfasste SVS-Zahlungen für Quartale dieses Jahres, egal wann bezahlt. Ohne Angabe gilt `svsPaid`. */
   svsPaidForYear?: number;
+  /** Davon als Nachzahlung erfasst: ohne Quartal und erst in einem späteren Jahr bezahlt. */
+  svsBackPaidForYear?: number;
+  /** Von `svsPaid`: in diesem Jahr bezahlte Nachzahlungen für frühere Jahre (ohne Quartal erfasst). */
+  svsBackPaidInYear?: number;
   /** Wiederkehrende Ausgaben: zählen in der Hochrechnung genau statt hochgerechnet */
   recurring?: RecurringYear | null;
 }
@@ -302,10 +306,13 @@ export function buildSvsTracker(input: TrackerInput) {
 
   // SVS, die im Jahr bezahlt wird: erfasste Zahlungen, mindestens aber die fälligen Quartale (falls nicht erfasst)
   const dueSoFar = round2(quartersDue * quarterlyAmount);
-  const svsPaidYtd = round2(Math.max(current.svsPaid, dueSoFar));
-  const svsUnrecorded = round2(Math.max(0, dueSoFar - current.svsPaid));
+  // Erfasste Nachzahlungen für frühere Jahre kommen dazu, sie ersetzen kein Quartal
+  const backPaidNow = current.svsBackPaidInYear ?? 0;
+  const paidQuarters = round2(current.svsPaid - backPaidNow);
+  const svsPaidYtd = round2(backPaidNow + Math.max(paidQuarters, dueSoFar));
+  const svsUnrecorded = round2(Math.max(0, dueSoFar - paidQuarters));
   const svsPaidFull = round2(svsPaidYtd + quartersOpen * quarterlyAmount);
-  const extraPaid = round2(Math.max(0, current.svsPaid - dueSoFar)); // Nachzahlungen für Vorjahre
+  const extraPaid = round2(backPaidNow + Math.max(0, paidQuarters - dueSoFar)); // Nachzahlungen für Vorjahre
 
   // ─── 1 Jahresrechnung ───
   const fullBase = column(revenueExpected, expensesExpected, depreciationFull, app, svsPaidFull);
@@ -360,7 +367,10 @@ export function buildSvsTracker(input: TrackerInput) {
         const prevMonths = insuredMonths(reg, prevYear);
         // Neue Selbstständige über der Grenze ohne Hinweis, dass die SVS davon weiß: alles offen. Ist die SVS heuer bekannt,
         // fehlen die Zahlungen des Vorjahres vermutlich nur in Klaro.
-        const prevUndeclared = input.businessType === 'neue_selbstaendige' && !prevBelowThreshold && !svsKnown;
+        // Eine Nachzahlung allein heißt nicht, dass im Vorjahr Quartale vorgeschrieben waren.
+        const backPaid = input.previous!.svsBackPaidForYear ?? 0;
+        const billedKnown = prescription !== null || paidForYear(current) > 0 || round2(paidForYear(input.previous!) - backPaid) > 0;
+        const prevUndeclared = input.businessType === 'neue_selbstaendige' && !prevBelowThreshold && !billedKnown;
         // Ausnahme im Vorjahr, aber über den Grenzen: volle Beiträge, bezahlt ist meist nur die Unfallversicherung
         const prevExempt = prevSettings.exempt && input.businessType === 'gewerbetreibend';
         const prevExemptionLost =
@@ -385,7 +395,13 @@ export function buildSvsTracker(input: TrackerInput) {
             : null;
         // Wer Vorauszahlungen zahlt, hat die Vorjahressteuer meist schon großteils vorausbezahlt
         const tax = prepaymentQuarterly > 0 ? null : calculateAdditionalIncomeTax(col.einkuenfte, prevSettings.otherIncome ?? 0, prevYear);
-        return { year: prevYear, column: col, svs: svsResult, undeclared: prevUndeclared, incomeTax: tax, exemptionLost: prevExemptionLost };
+        // Schon bezahlte Nachzahlungen sind nicht mehr offen: ausdrücklich als Nachzahlung erfasst oder bei den Quartalen mehr
+        // bezahlt als vorläufig vorgeschrieben (z. B. Q4 im Jänner bezahlt zählt zu den Quartalen, nicht zur Nachzahlung)
+        const difference = svsResult?.difference ?? 0;
+        const settled = round2(backPaid + Math.max(0, paidForYear(input.previous!) - backPaid - (svsResult?.provisional.total ?? 0)));
+        const svsSettled = difference > 0 ? Math.min(difference, settled) : 0;
+        const svsOpen = round2(difference - svsSettled);
+        return { year: prevYear, column: col, svs: svsResult, svsOpen, svsSettled, undeclared: prevUndeclared, incomeTax: tax, exemptionLost: prevExemptionLost };
       })()
     : null;
 
@@ -401,13 +417,13 @@ export function buildSvsTracker(input: TrackerInput) {
       amount: round2(quartersOpen * quarterlyAmount),
     });
   }
-  if (previous?.svs && Math.abs(previous.svs.difference) >= 1) {
+  if (previous && Math.abs(previous.svsOpen) >= 1) {
     items.push({
       id: 'svs-previous',
       payee: 'svs',
-      label: previous.undeclared ? `SVS-Beiträge ${prevYear}` : previous.svs.difference > 0 ? `Nachzahlung ${prevYear}` : `Gutschrift ${prevYear}`,
-      note: previous.exemptionLost ? `SVS-Ausnahme fällt für ${prevYear} voraussichtlich weg` : `nach deinem Steuerbescheid ${prevYear}`,
-      amount: previous.svs.difference,
+      label: previous.undeclared ? `SVS-Beiträge ${prevYear}` : previous.svsOpen > 0 ? `Nachzahlung ${prevYear}` : `Gutschrift ${prevYear}`,
+      note: previous.exemptionLost ? `SVS-Ausnahme fällt für ${prevYear} voraussichtlich weg${previous.svsSettled > 0 ? ', Rest nach deinen Zahlungen' : ''}` : previous.svsSettled > 0 ? 'Rest nach deinen Zahlungen' : `nach deinem Steuerbescheid ${prevYear}`,
+      amount: previous.svsOpen,
     });
   }
   if (!svs.notInsured && Math.abs(svs.difference) >= 1) {
@@ -497,17 +513,19 @@ export function buildSvsTracker(input: TrackerInput) {
     if (previous.incomeTax && previous.incomeTax >= 1) {
       events.push({ id: 'prev-est', payee: 'finanzamt', group: gp, date: null, dateLabel: '1 Monat danach', title: `Einkommensteuer ${prevYear}`, amount: previous.incomeTax, status: 'estimate', note: 'Fällig einen Monat nach dem Bescheid.' });
     }
-    if (previous.svs && Math.abs(previous.svs.difference) >= 1) {
+    if (Math.abs(previous.svsOpen) >= 1) {
       events.push({
         id: 'prev-svs',
         payee: 'svs',
         group: gp,
         date: null,
         dateLabel: 'danach',
-        title: previous.undeclared ? `SVS-Beiträge ${prevYear}` : previous.svs.difference > 0 ? `SVS-Nachzahlung ${prevYear}` : `SVS-Gutschrift ${prevYear}`,
-        amount: previous.svs.difference,
+        title: previous.undeclared ? `SVS-Beiträge ${prevYear}${previous.svsSettled > 0 ? ' (Rest)' : ''}` : previous.svsOpen > 0 ? `SVS-Nachzahlung ${prevYear}${previous.svsSettled > 0 ? ' (Rest)' : ''}` : `SVS-Gutschrift ${prevYear}`,
+        amount: previous.svsOpen,
         status: 'estimate',
-        note: previous.undeclared
+        note: previous.undeclared && previous.svsSettled > 0
+          ? 'Rest nach deinen Zahlungen.'
+          : previous.undeclared
           ? `Der ganze Jahresbeitrag, weil für ${prevYear} keine Zahlung erfasst ist. Melde dich spätestens 8 Wochen nach dem Bescheid bei der SVS, sonst kommt ein Zuschlag dazu.`
           : `${previous.exemptionLost ? `Dein Gewinn oder Umsatz ${prevYear} lag über der Grenze für die SVS-Ausnahme. Die SVS verrechnet dann die vollen Beiträge nach. ` : ''}Kommt mit der nächsten Quartalsvorschreibung nach dem Bescheid.${prevSvsYear <= 3 ? ' In den ersten drei Jahren kannst du sie auf Antrag in Raten zahlen.' : ''}`,
       });

@@ -29,7 +29,7 @@ export function useYearFigures(year: number) {
       fetchAll((a, b) => supabase.from('incomes').select('amount, amount_net, income_date').gte('income_date', from).order('id').range(a, b)),
       fetchAll((a, b) => supabase.from('expenses').select('category_label, amount, deductible_amount, is_bewirtung, reimbursed, expense_date, recurring_id').gte('expense_date', from).order('id').range(a, b)),
       // SVS zählt im Jahr der Zahlung, nicht im Jahr des Beitragsquartals
-      fetchAll((a, b) => supabase.from('svs_payments').select('amount, payment_date, year').gte('payment_date', from).order('id').range(a, b)),
+      fetchAll((a, b) => supabase.from('svs_payments').select('amount, payment_date, year, quarter').gte('payment_date', from).order('id').range(a, b)),
       // Anlagen aus früheren Jahren werden noch abgeschrieben → alle laden
       fetchAll((a, b) => supabase.from('assets').select('cost, purchase_date, useful_life_years').lte('purchase_date', `${year}-12-31`).order('id').range(a, b)),
       fetchAll((a, b) => supabase.from('recurring_expenses').select('*').order('id').range(a, b)),
@@ -74,6 +74,10 @@ export function useYearFigures(year: number) {
         ),
         svsPaid: round2(payments.reduce((s, p) => s + Number(p.amount), 0)),
         svsPaidForYear: round2(svs.data.filter((p) => p.year === y).reduce((s, p) => s + Number(p.amount), 0)),
+        svsBackPaidForYear: round2(
+          svs.data.filter((p) => p.year === y && !p.quarter && Number(p.payment_date.slice(0, 4)) > y).reduce((s, p) => s + Number(p.amount), 0),
+        ),
+        svsBackPaidInYear: round2(payments.filter((p) => p.year < y && !p.quarter).reduce((s, p) => s + Number(p.amount), 0)),
         recurring,
         hasData: invoices.length + incomes.length + expenses.length + payments.length > 0,
       };

@@ -353,6 +353,70 @@ describe('buildSvsTracker – Einstellungen pro Jahr', () => {
   });
 });
 
+describe('buildSvsTracker – Nachzahlung fürs Vorjahr schon (teilweise) bezahlt', () => {
+  const open = buildSvsTracker(base).previous!.svs!.difference;
+  const withPrevious = (svsPaidForYear: number, svsBackPaidForYear: number) =>
+    buildSvsTracker({ ...base, previous: { ...base.previous!, svsPaidForYear, svsBackPaidForYear } });
+  const item = (m: ReturnType<typeof buildSvsTracker>) => m.reserve.items.find((i) => i.id === 'svs-previous');
+  const event = (m: ReturnType<typeof buildSvsTracker>) => m.timeline.find((e) => e.id === 'prev-svs');
+
+  it('ganz bezahlt: weder in der Rücklage noch im Zeitplan', () => {
+    for (const paid of [open, open + 50]) {
+      const m = withPrevious(1608.1 + paid, paid);
+      expect(m.previous!.svsOpen).toBe(0);
+      expect(item(m)).toBeUndefined();
+      expect(event(m)).toBeUndefined();
+    }
+  });
+
+  it('teilweise bezahlt: nur der Rest bleibt offen', () => {
+    const m = withPrevious(1608.1 + 1000, 1000);
+    expect(item(m)).toMatchObject({ label: 'Nachzahlung 2025', note: 'Rest nach deinen Zahlungen', amount: round2(open - 1000) });
+    expect(event(m)).toMatchObject({ title: 'SVS-Nachzahlung 2025 (Rest)', amount: round2(open - 1000) });
+    expect(buildSvsTracker(base).reserve.total - m.reserve.total).toBeCloseTo(1000, 2);
+  });
+
+  it('Quartale nicht erfasst, aber die Nachzahlung schon: zählt voll', () => {
+    expect(withPrevious(open, open).previous!.svsOpen).toBe(0);
+  });
+
+  it('letztes Quartal erst im Jänner bezahlt: ist keine Nachzahlung', () => {
+    expect(withPrevious(1608.1, 0).previous!.svsOpen).toBe(open);
+  });
+
+  it('Nachzahlung unter einem Quartal erfasst: zählt, soweit sie über den Mindestbeitrag hinausgeht', () => {
+    const provisional = buildSvsTracker(base).previous!.svs!.provisional.total;
+    expect(withPrevious(provisional + 500, 0).previous!.svsOpen).toBeCloseTo(open - 500, 2);
+  });
+
+  it('Gutschrift: bleibt unverändert', () => {
+    const previous = { ...base.previous!, revenueNet: 0, revenueGross: 0, deductibleExpenses: 0, svsPaidForYear: 3000, svsBackPaidForYear: 500 };
+    const m = buildSvsTracker({ ...base, previous });
+    expect(m.previous!.svsOpen).toBe(m.previous!.svs!.difference);
+  });
+
+  it('Neue Selbstständige, alles erst nach dem Bescheid bezahlt', () => {
+    const previous = { ...base.previous!, revenueNet: 30000, revenueGross: 30000, deductibleExpenses: 0, svsPaid: 0, svsPaidForYear: 6665.32, svsBackPaidForYear: 6665.32 };
+    const m = buildSvsTracker({ ...base, businessType: 'neue_selbstaendige', previous });
+    expect(m.previous!.svsOpen).toBe(0);
+  });
+
+  it('Neue Selbstständige, erst ein Teil nachgezahlt: der Rest vom ganzen Jahresbeitrag bleibt offen, auch ab dem 4. Jahr', () => {
+    const previous = { ...base.previous!, revenueNet: 30000, revenueGross: 30000, deductibleExpenses: 0, svsPaid: 0, svsPaidForYear: 1000, svsBackPaidForYear: 1000 };
+    const input: TrackerInput = { ...base, businessType: 'neue_selbstaendige', previous, current: { ...base.current, svsPaid: 1000, svsPaidForYear: 0, svsBackPaidInYear: 1000 } };
+    const m = buildSvsTracker(input);
+    expect(m.previous!.svsOpen).toBe(5665.32); // 6.665,32 − 1.000
+    expect(event(m)).toMatchObject({ title: 'SVS-Beiträge 2025 (Rest)', note: 'Rest nach deinen Zahlungen.' });
+    expect(buildSvsTracker({ ...input, registrationDate: new Date(2020, 0, 1) }).previous!.svsOpen).toBe(5708.08); // 6.708,08 − 1.000
+  });
+
+  it('Nachzahlung ersetzt kein nicht erfasstes Quartal', () => {
+    const m = buildSvsTracker({ ...base, current: { ...base.current, svsPaid: 1000, svsPaidForYear: 0, svsBackPaidInYear: 1000 } });
+    expect(m.svs).toMatchObject({ paidYtd: 2447.29, unrecorded: 1447.29, extraPaid: 1000 });
+    expect(m.full.svs).toBe(2929.72);
+  });
+});
+
 describe('buildSvsTracker – Neue Selbstständige unter der Versicherungsgrenze', () => {
   // 2. Jahr, 9.000 € Umsatz, 2.500 € Ausgaben, 28.000 € Gehalt. Einkünfte ohne SVS: 6.500 − 15 % = 5.525 € (< 6.613,20 €)
   const figures = { revenueNet: 7000, revenueGross: 7000, pauschalExtras: { ku: 0, basis: 0 }, reimbursedTravel: 0, depreciation: 0, svsPaid: 0 };
