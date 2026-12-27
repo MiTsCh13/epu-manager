@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  displayKz,
   computeAssetValues,
   countsAlongsidePauschal,
   expenseTotals,
@@ -154,6 +155,18 @@ describe('Anlagen: Ausgabe oder auf mehrere Jahre verteilen', () => {
     expect(entryKind({ ...base, categoryId: 'miete', amount: '1500' }, true)).toBe('expense');
   });
 
+  it('Kennzahl: verteilte Anschaffungen zählen zur Abschreibung (9130)', () => {
+    for (const id of ['buero', 'sonstiges']) {
+      const cat = findCategoryById(id)!;
+      const kz = (patch: object) => displayKz(cat, entryKind({ ...base, categoryId: id, amount: '1500', ...patch }, true));
+      expect(kz({ spread: true }), id).toBe('9130');
+      expect(kz({ spread: false }), id).toBe('9230');
+      expect(kz({ spread: null }), id).toBe('9230'); // Frage noch offen
+      expect(kz({ spread: true, amount: '1000' }), id).toBe('9230'); // bis 1.000 € sofort absetzbar
+    }
+    expect(displayKz(findCategoryById('geraete')!, 'expense')).toBe('9130');
+  });
+
   it('Validierung: Frage beantworten, Nutzungsdauer angeben', () => {
     expect(validateExpenseForm({ ...base, amount: '1500' }, today, true).spread).toBeDefined();
     expect(validateExpenseForm(laptop, today, true).usefulLife).toBeDefined();
@@ -215,15 +228,15 @@ describe('Summen je Gewinnermittlungsart', () => {
   ];
 
   it('EÜR: alles; KU-Pauschalierung: Öffi + weiterverrechnete Reise; Basis zusätzlich Waren und Fremdleistungen', () => {
-    const t = expenseTotals(rows);
+    const t = expenseTotals(rows, 2026);
     expect(t.deductible).toBe(2500);
     expect(t.pauschalExtras).toEqual({ ku: 700, basis: 2100 });
     expect(t.reimbursedTravel).toBe(200);
     // Ohne gespeicherten absetzbaren Betrag: nach den Regeln berechnen (Geschäftsessen 50 %)
-    expect(expenseTotals([{ category_label: 'Geschäftsessen (50 %)', amount: 80, deductible_amount: null, is_bewirtung: true, reimbursed: false }]).deductible).toBe(40);
-    expect(expenseTotals([]).deductible).toBe(0);
+    expect(expenseTotals([{ category_label: 'Geschäftsessen (50 %)', amount: 80, deductible_amount: null, is_bewirtung: true, reimbursed: false }], 2026).deductible).toBe(40);
+    expect(expenseTotals([], 2026).deductible).toBe(0);
     // „weiterverrechnet“ zählt nur bei Reisekosten
-    expect(expenseTotals([row('Büro & Software', 50, true)]).reimbursedTravel).toBe(0);
+    expect(expenseTotals([row('Büro & Software', 50, true)], 2026).reimbursedTravel).toBe(0);
     expect(pauschalExtrasFor(t, 'ku')).toBe(700);
     expect(pauschalExtrasFor(t, 'basis_6')).toBe(2100);
   });

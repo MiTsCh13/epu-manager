@@ -26,8 +26,8 @@ import {
 } from '@/lib/importMapping';
 import type { CategoryContext } from '@/constants/expenseCategories';
 
-const euer: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'euer', pauschType: null, smallApp: false };
-const pauschal: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'pauschal', pauschType: 'ku', smallApp: false };
+const euer: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'euer', pauschType: null, officeFurniture: false };
+const pauschal: CategoryContext = { businessType: 'neue_selbstaendige', profitMethod: 'pauschal', pauschType: 'ku', officeFurniture: false };
 const TODAY = '2026-10-05';
 
 function settings(table: unknown[][], patch: Partial<ReadSettings> = {}): ReadSettings {

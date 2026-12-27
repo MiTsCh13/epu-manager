@@ -30,6 +30,7 @@ import { Button } from '@/components/ui/Button';
 import { ChoiceCards } from '@/components/ui/ChoiceCards';
 import { Field, Select } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
+import { yearOfDate } from '@/lib/taxYears';
 import type { RecurringExpense, VatRate } from '@/types';
 
 // ─── Kennzeichen ────────────────────────────────────────────
@@ -346,10 +347,11 @@ const KEEP = '';
 
 /** Serie bearbeiten: gilt nur für künftige Zahlungen – bisherige bleiben, wie sie sind. */
 function SeriesFormModal({ series, onClose, onSaved }: { series: RecurringExpense | null; onClose: () => void; onSaved: () => Promise<void> }) {
-  // Steuer-Einstellungen des laufenden Jahres
-  const profile = useProfileFor(new Date().getFullYear());
+  // Steuer-Einstellungen im Jahr der nächsten Zahlung (ab dann gilt die Änderung)
+  const year = Math.max(new Date().getFullYear(), series ? yearOfDate(series.next_date) : 0);
+  const profile = useProfileFor(year);
   const isKU = profile?.is_kleinunternehmer ?? true;
-  const context = categoryContextFor(profile);
+  const context = categoryContextFor(profile, year);
   const [form, setForm] = useState(() => ({
     // '' = bisherige Kategorie unverändert lassen (auch wenn es sie so nicht mehr gibt)
     categoryId: KEEP,

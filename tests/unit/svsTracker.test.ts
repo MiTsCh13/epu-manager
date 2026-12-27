@@ -241,6 +241,85 @@ describe('buildSvsTracker – Varianten', () => {
     expect(lost.alerts.map((a) => a.id)).toContain('exemption-lost');
   });
 
+  describe('Ausnahme weggefallen: volle Beiträge, vorgeschrieben war nur die Unfallversicherung', () => {
+    const paid = (svsPaid: number) => ({ revenueNet: 40000, revenueGross: 40000, deductibleExpenses: 5000, pauschalExtras: { ku: 0, basis: 0 }, reimbursedTravel: 0, depreciation: 0, svsPaid });
+    const input: TrackerInput = { ...base, exempt: true, revenueEstimate: null, current: paid(155.4), previous: null };
+    const next = { ...input, today: new Date(2027, 0, 1), current: { ...paid(0), revenueNet: 0, revenueGross: 0, deductibleExpenses: 0 } };
+
+    it('offenes Vorjahr: Nachzahlung statt 0 €', () => {
+      const p = buildSvsTracker({ ...next, previous: paid(155.4) }).previous!;
+      // Gewinn 34.844,60 − Grundfreibetrag 4.950 = 29.894,60 €; nichts dazuzuzählen, weil nur UV vorgeschrieben war
+      // PV 5.530,50 + KV (Jahr 2: Mindestbeitrag) 449,70 + Vorsorge 101,18
+      expect(p.exemptionLost).toBe(true);
+      expect(p.svs).toMatchObject({ basis: 29894.6, hinzurechnung: 0, difference: 6081.38 });
+      expect(p.svs!.final.total).toBe(6236.78);
+    });
+
+    it('nicht erfasste Unfallversicherung gilt als bezahlt, was darüber liegt als Nachzahlung für frühere Jahre', () => {
+      expect(buildSvsTracker({ ...next, previous: paid(0) }).previous!.svs!.provisional.total).toBe(155.4);
+      const full = buildSvsTracker({ ...next, previous: paid(1929.72) }).previous!.svs!;
+      expect(full.provisional.total).toBe(155.4);
+      expect(full.hinzurechnung).toBe(1774.32);
+    });
+
+    it('Nachzahlung fürs Vorjahr im selben Jahr senkt die offene Nachzahlung nicht', () => {
+      const m = buildSvsTracker({ ...input, current: paid(3116.55) }); // 3 × 38,85 € + 3.000 €
+      expect(m.svs.extraPaid).toBe(3000);
+      expect(m.svs.provisional.total).toBe(155.4);
+      expect(m.svs.hinzurechnung).toBe(3000);
+      expect(m.reserve.items.find((i) => i.id === 'svs-current')!.amount).toBe(m.svs.difference);
+    });
+
+    it('zweites Jahr über der Grenze: 2027 mit bezahlter Nachzahlung für 2026', () => {
+      // Einkünfte 24.442,62 + 6.081,38 dazugezählt = 30.524 €; PV 5.646,94 + KV (Jahr 3) 2.075,63 + Vorsorge 101,18
+      const m = buildSvsTracker({ ...next, today: new Date(2028, 0, 1), previous: paid(6243.98) }); // bezahlt: 162,60 € + 6.081,38 €
+      expect(m.previous!.svs!.difference).toBe(7823.75);
+    });
+
+    it('SVS schreibt schon volle Beiträge vor (laut Brief): nur der Rest ist offen', () => {
+      const m = buildSvsTracker({ ...input, quarterlyPrescription: 482.43, today: new Date(2026, 11, 31, 23, 59), current: paid(1929.72) });
+      expect(m.svs.provisional.total).toBe(1929.72);
+      expect(m.svs.extraPaid).toBe(0);
+      const p = buildSvsTracker({ ...next, quarterlyPrescription: 482.43, previous: paid(1929.72) }).previous!.svs!;
+      expect(Math.abs(p.difference - m.svs.difference)).toBeLessThan(5);
+    });
+
+    it('steht in Rücklage und Zeitplan', () => {
+      const m = buildSvsTracker({ ...next, previous: paid(155.4) });
+      expect(m.reserve.items.find((i) => i.id === 'svs-previous')!.amount).toBe(6081.38);
+      expect(m.timeline.find((e) => e.id === 'prev-svs')).toMatchObject({ amount: 6081.38, note: expect.stringContaining('Ausnahme') });
+    });
+
+    it('Anmeldung erst im nächsten Jahr: keine ungültigen Zahlen', () => {
+      const m = buildSvsTracker({ ...input, registrationDate: new Date(2027, 0, 1), current: paid(0) });
+      expect(m.exemptionLost).toBe(false);
+      expect(Number.isFinite(m.svs.difference)).toBe(true);
+    });
+
+    it('auch ab dem 4. Jahr', () => {
+      const p = buildSvsTracker({ ...next, registrationDate: new Date(2020, 0, 1), previous: paid(155.4) }).previous!;
+      expect(p.svs!.final.kv).toBe(round2(29894.6 * 0.068));
+      expect(p.svs!.difference).toBeGreaterThan(7000);
+    });
+
+    it('kein Sprung zum Jahreswechsel', () => {
+      const dec = buildSvsTracker({ ...input, today: new Date(2026, 11, 31, 23, 59) });
+      expect(dec.svs.quarterlyAmount).toBe(38.85);
+      expect(dec.svs.nextDueAmount).toBe(40.65);
+      for (const registrationDate of [new Date(2025, 2, 1), new Date(2020, 0, 1)]) {
+        const d = buildSvsTracker({ ...input, registrationDate, today: new Date(2026, 11, 31, 23, 59), previous: paid(155.4) });
+        const j = buildSvsTracker({ ...next, registrationDate, previous: paid(155.4) });
+        expect(Math.abs(d.svs.difference - j.previous!.svs!.difference)).toBeLessThan(5);
+      }
+    });
+
+    it('unter den Grenzen: weiterhin keine Nachzahlung', () => {
+      const p = buildSvsTracker({ ...next, previous: { ...paid(155.4), revenueNet: 4000, revenueGross: 4000, deductibleExpenses: 0 } }).previous!;
+      expect(p.exemptionLost).toBe(false);
+      expect(p.svs!.difference).toBe(0);
+    });
+  });
+
   it('Anmeldung im laufenden Jahr: Quartale ab Anmeldung, kein Vorjahr', () => {
     const m = buildSvsTracker({ ...base, registrationDate: new Date(2026, 5, 10), previous: null });
     expect(m.insuredMonths).toBe(7);
@@ -335,6 +414,32 @@ describe('buildSvsTracker – Neue Selbstständige unter der Versicherungsgrenze
     expect(m.svs).toMatchObject({ notInsured: true, extraPaid: 700, quartersOpen: 0 });
     expect(m.full.svs).toBe(700);
     expect(svsItems(m)).toEqual([]);
+  });
+
+  it('nächste Fälligkeit im Folgejahr: Mindestbeitrag mit dessen Werten (nicht 0)', () => {
+    const m = buildSvsTracker({ ...small, today: new Date(2026, 11, 27), current: { ...small.current, svsPaid: 1929.72, svsPaidForYear: 1929.72 } });
+    expect(m.svs.nextDue).toEqual(new Date(2027, 1, 28));
+    expect(m.svs.nextDueAmount).toBe(484.23);
+    expect(buildSvsTracker(small).svs.nextDueAmount).toBeNull();
+  });
+
+  it('Jänner 2027 mit Mindestbeitrag aus dem Brief 2026: gilt nicht als freiwillige Versicherung', () => {
+    const m = buildSvsTracker({ ...small, today: new Date(2027, 0, 10), revenueEstimate: null, quarterlyPrescription: 482.43, current: { ...figures, revenueNet: 0, revenueGross: 0, deductibleExpenses: 0 } });
+    expect(m.svs).toMatchObject({ notInsured: false, belowMinimum: false });
+  });
+
+  it('Vorjahr nicht gemeldet, aber Nachzahlung für frühere Jahre bezahlt: wird wieder dazugezählt', () => {
+    const previous = { ...figures, revenueNet: 20000, revenueGross: 20000, deductibleExpenses: 0, svsPaid: 700, svsPaidForYear: 0 };
+    const m = buildSvsTracker({ ...small, previous });
+    expect(m.previous?.svs?.hinzurechnung).toBe(700);
+  });
+
+  it('2027: Beitrag mit den Werten 2027, offenes Vorjahr mit den Werten 2026', () => {
+    const year = { ...figures, revenueNet: 20000, revenueGross: 20000, deductibleExpenses: 0 };
+    const m = buildSvsTracker({ ...small, today: new Date(2027, 11, 27), revenueEstimate: 20000, current: year, previous: year });
+    // 17.000 × 25,3 % + 101,18 + Unfallversicherung 162,60 bzw. 155,40
+    expect(m.svs.final.total).toBeCloseTo(4564.78, 1);
+    expect(m.previous?.svs?.difference).toBeCloseTo(4557.58, 1);
   });
 
   it('kein Zirkelbezug: über der Grenze ohne SVS-Abzug bleibt versichert, auch wenn SVS die Einkünfte darunter drückt', () => {

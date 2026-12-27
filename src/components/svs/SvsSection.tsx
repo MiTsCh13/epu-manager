@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Lightbulb } from 'lucide-react';
 import { useProfilePatch } from '@/hooks/useProfilePatch';
-import { SVS_2026 } from '@/constants/svs2026';
+import { svsValues } from '@/constants/yearValues';
 import { formatEuro } from '@/lib/money';
 import type { SvsTrackerModel } from '@/lib/svsTracker';
 import { InfoTip, Term } from '@/components/ui/Tooltip';
@@ -10,20 +10,25 @@ import { AmountForm, Money, StepCard, SumLine } from './parts';
 /** Ab dieser Nachzahlung lohnt der Tipp, die vorläufige Basis erhöhen zu lassen. */
 const TIP_FROM = 300;
 
+const percent = (rate: number) => `${(rate * 100).toLocaleString('de-AT', { maximumFractionDigits: 2 })} %`;
+
 /** 2 · SVS: Berechnungsbasis → endgültig − vorläufig = Nachzahlung bzw. Gutschrift. */
 export function SvsSection({ model }: { model: SvsTrackerModel }) {
   const patch = useProfilePatch();
   const [editing, setEditing] = useState(false);
   const { svs, year, full } = model;
+  const values = svsValues(year);
   const quarters = svs.quartersDue + svs.quartersOpen;
   const diff = svs.difference;
 
   const provisionalSource =
     svs.provisionalReason === 'prescription'
       ? 'laut deinem SVS-Brief'
-      : svs.provisionalReason === 'previous'
-        ? 'geschätzt aus deinen Einkünften im Vorjahr'
-        : `geschätzt: Mindestbeitrag im ${model.svsYear}. Jahr`;
+      : model.exemptionLost
+        ? 'nur Unfallversicherung, solange die SVS dich als ausgenommen führt'
+        : svs.provisionalReason === 'previous'
+          ? 'geschätzt aus deinen Einkünften im Vorjahr'
+          : `geschätzt: Mindestbeitrag im ${model.svsYear}. Jahr`;
 
   const editor = editing ? (
     <AmountForm
@@ -49,7 +54,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
     return (
       <StepCard step={2} eyebrow="SVS-Beiträge" title={`Was die SVS für ${year} verlangt`}>
         <p className="text-sm text-slate-700">
-          Du bist von der Pflichtversicherung ausgenommen (<Term k="kleinstunternehmer" />). Du zahlst nur die
+          Du bist von der Pflichtversicherung ausgenommen (<Term k="kleinstunternehmer" year={year} />). Du zahlst nur die
           Unfallversicherung: <strong className="tabular-nums">{formatEuro(svs.final.total, true)}</strong> im Jahr. Eine Nachzahlung gibt es
           nicht, solange du unter den Grenzen bleibst.
         </p>
@@ -64,13 +69,13 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             <strong>Voraussichtlich keine SVS-Beiträge für {year}.</strong> Als Neue:r Selbstständige:r bist du erst versichert, wenn deine
-            Einkünfte über {formatEuro(SVS_2026.registrationThreshold)} im Jahr liegen. Klaro rechnet deshalb ohne SVS.
+            Einkünfte über {formatEuro(values.registrationThreshold)} im Jahr liegen. Klaro rechnet deshalb ohne SVS.
           </span>
         </p>
         <p className="text-sm text-slate-600">
           Das heißt auch: Über diese Tätigkeit bist du nicht kranken-, unfall- oder pensionsversichert. Steigen deine Einkünfte doch über
           die Grenze, melde das gleich der SVS. Sonst musst du die Beiträge später nachzahlen, eventuell mit{' '}
-          {(SVS_2026.lateDeclarationSurcharge * 100).toLocaleString('de-AT')} % Zuschlag.
+          {(values.lateDeclarationSurcharge * 100).toLocaleString('de-AT')} % Zuschlag.
         </p>
         <p className="text-sm text-slate-600">
           Hast du der SVS gemeldet, dass du über der Grenze liegen wirst, oder bist du freiwillig versichert? Dann zahlst du trotzdem
@@ -98,14 +103,14 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
     <>
       Was die SVS nach deinem Steuerbescheid endgültig für {year} festlegt: <strong>{formatEuro(svs.final.total)}</strong>
       <br />
-      Pensionsversicherung 18,5 % von {formatEuro(svs.basis, true)}: {formatEuro(svs.final.pv)}
+      Pensionsversicherung {percent(values.rates.pension)} von {formatEuro(svs.basis, true)}: {formatEuro(svs.final.pv)}
       <br />
-      Krankenversicherung 6,8 %: {formatEuro(svs.final.kv)}
+      Krankenversicherung {percent(values.rates.health)}: {formatEuro(svs.final.kv)}
       {svs.kvFixed
         ? ' (als Gewerbetreibende:r bleibt es in Jahr 1 und 2 beim Mindestbeitrag)'
         : model.svsYear <= 2 && ' (als Neue:r Selbstständige:r wird sie schon ab dem 1. Jahr nachberechnet)'}
       <br />
-      Selbständigenvorsorge 1,53 %: {formatEuro(svs.final.sv)} (wird nie nachverrechnet)
+      Selbständigenvorsorge {percent(values.rates.provision)}: {formatEuro(svs.final.sv)} {model.exemptionLost ? '(fällt an, weil die Ausnahme wegfällt)' : '(wird nie nachverrechnet)'}
       <br />
       Unfallversicherung: {formatEuro(svs.final.uv)}
     </>
@@ -138,7 +143,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         <span className="self-center text-center font-semibold text-slate-400" aria-hidden="true">=</span>
         <div className="rounded-xl bg-primary-50 p-3 ring-1 ring-primary-100">
           <p className="text-xs text-primary-900">
-            <Term k="berechnungsbasis">Berechnungsbasis für die SVS</Term>
+            <Term k="berechnungsbasis" year={year}>Berechnungsbasis für die SVS</Term>
           </p>
           <p className="text-lg font-semibold tabular-nums text-primary-800" data-testid="svs-basis">
             {formatEuro(svs.basis, true)}
@@ -183,10 +188,10 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
               Ganzer Jahresbeitrag offen: ca. <Money value={diff} />
             </strong>
             <br />
-            Deine Einkünfte liegen voraussichtlich über der Versicherungsgrenze von {formatEuro(SVS_2026.registrationThreshold)}. Bekommst du
+            Deine Einkünfte liegen voraussichtlich über der Versicherungsgrenze von {formatEuro(values.registrationThreshold)}. Bekommst du
             schon Post von der SVS, trag deine Vorschreibung ein oder erfasse deine Zahlungen bei den Ausgaben. Wenn nicht, melde der SVS,
             dass du über der Grenze liegst. Sonst kommt alles auf einmal nach dem Steuerbescheid. Meldest du es später als 8 Wochen nach dem
-            Bescheid, kommen {(SVS_2026.lateDeclarationSurcharge * 100).toLocaleString('de-AT')} % Zuschlag dazu.
+            Bescheid, kommen {(values.lateDeclarationSurcharge * 100).toLocaleString('de-AT')} % Zuschlag dazu.
           </span>
         </p>
       ) : diff >= 1 ? (
@@ -237,7 +242,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         </ol>
       </details>
 
-      {diff > TIP_FROM && !svs.undeclared && (
+      {diff > TIP_FROM && !svs.undeclared && !model.exemptionLost && (
         <p className="flex gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>

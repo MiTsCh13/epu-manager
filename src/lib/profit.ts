@@ -1,6 +1,5 @@
 // Gewinnermittlung: Einnahmen-Ausgaben-Rechnung (EÜR) und Pauschalierung
 import {
-  ARBEITSPLATZPAUSCHALE,
   BEWIRTUNG_DEDUCTIBLE_RATE,
   GRUNDFREIBETRAG_MAX,
   GRUNDFREIBETRAG_RATE,
@@ -10,6 +9,7 @@ import {
   PAUSCH_REVENUE_LIMITS,
   TAGESGELD,
 } from '@/constants/tax2026';
+import { taxValues } from '@/constants/yearValues';
 import type { IndustryType, OtherIncomeKind, PauschType, ProfitMethod, Vehicle } from '@/types';
 import { round2 } from './money';
 
@@ -90,7 +90,7 @@ export interface ArbeitsplatzpauschaleResult {
 /**
  * Arbeitsplatzpauschale für ein Kalenderjahr. Nur wer von zu Hause arbeitet (kein anderer Raum außer Haus).
  * Groß (1.200 €), außer es gibt ein Gehalt über dem Grenzwert – dann klein (300 €). Pensionen zählen nicht.
- * Im Jahr der Anmeldung: 1/12 pro angefangenem Monat.
+ * Im Jahr der Anmeldung: 1/12 pro angefangenem Monat. Ab 2027 abgeschafft → 0.
  */
 export function calculateArbeitsplatzpauschale(params: {
   homeOffice: boolean | null;
@@ -99,13 +99,24 @@ export function calculateArbeitsplatzpauschale(params: {
   year: number;
   registrationDate?: Date | null;
 }): ArbeitsplatzpauschaleResult {
-  if (!params.homeOffice) return { amount: 0, size: null, kz: null, months: 0 };
+  const values = taxValues(params.year).arbeitsplatzpauschale;
+  if (!values || !params.homeOffice) return { amount: 0, size: null, kz: null, months: 0 };
   const reg = params.registrationDate;
   if (reg && reg.getFullYear() > params.year) return { amount: 0, size: null, kz: null, months: 0 };
   const months = reg && reg.getFullYear() === params.year ? 12 - reg.getMonth() : 12;
-  const klein = params.otherIncomeKind === 'employment' && (params.otherIncomeAmount ?? 0) > ARBEITSPLATZPAUSCHALE.otherIncomeLimit;
-  const annual = klein ? ARBEITSPLATZPAUSCHALE.klein : ARBEITSPLATZPAUSCHALE.gross;
+  const klein = params.otherIncomeKind === 'employment' && (params.otherIncomeAmount ?? 0) > values.otherIncomeLimit;
+  const annual = klein ? values.klein : values.gross;
   return { amount: round2((annual * months) / 12), size: klein ? 'klein' : 'gross', kz: klein ? '9215' : '9217', months };
+}
+
+/**
+ * Darf man ergonomische Büromöbel (KZ 9216) in diesem Jahr absetzen? Solange es die Arbeitsplatzpauschale gibt nur neben
+ * der kleinen, seit ihrer Abschaffung (2027) bei jedem Arbeitsplatz zu Hause.
+ * Ob die Gewinnermittlung passt (nicht bei Pauschalierung), prüft `countsUnder`.
+ */
+export function isOfficeFurnitureDeductible(params: Parameters<typeof calculateArbeitsplatzpauschale>[0]): boolean {
+  if (!taxValues(params.year).arbeitsplatzpauschale) return params.homeOffice === true;
+  return calculateArbeitsplatzpauschale(params).size === 'klein';
 }
 
 /** Zu versteuerndes Jahreseinkommen aus Gehalt bzw. Pension (0, wenn keine oder unbeantwortet). */

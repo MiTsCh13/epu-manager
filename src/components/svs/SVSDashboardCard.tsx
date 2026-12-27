@@ -24,10 +24,10 @@ export function SVSDashboardCard({ model }: { model: SvsTrackerModel }) {
         </Link>
       </div>
       <p className="mt-1 text-sm text-slate-700" data-testid="svs-card-text">
-        {svs.nextDue ? (
+        {svs.nextDue && svs.nextDueAmount !== null ? (
           <>
             Du bist im <strong>{model.svsYear}. Jahr</strong> bei der SVS ({PHASE_INFO[model.phase].title}). Nächste <Term k="vorschreibung" />:{' '}
-            <strong className="tabular-nums">{formatEuro(svs.quarterlyAmount)}</strong> am <strong>{formatDate(toISODate(svs.nextDue))}</strong>.
+            <strong className="tabular-nums">{formatEuro(svs.nextDueAmount)}</strong> am <strong>{formatDate(toISODate(svs.nextDue))}</strong>.
           </>
         ) : svs.undeclared ? (
           <>

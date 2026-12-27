@@ -1,6 +1,7 @@
 // Wiederkehrende Ausgaben: Termine einer Serie, fällige Zahlungen und was bis Jahresende noch kommt.
 // Reine Logik ohne Supabase. Datumswerte sind ISO-Strings (YYYY-MM-DD) – die lassen sich direkt vergleichen.
 import type { RecurringExpense, RecurringExpenseInsert } from '@/types';
+import { BUEROMOEBEL_LIMIT } from '@/constants/tax2026';
 import { expenseTotals, type ExpenseTotals, type ExpenseValues } from './expenses';
 import { round2 } from './money';
 
@@ -180,20 +181,25 @@ export function recurringYear(
       reimbursed: s.reimbursed,
     })),
   );
-  const upcoming = expenseTotals(upcomingRows);
-  return { booked: expenseTotals(bookedRows), upcoming, upcomingCount: upcomingRows.length, upcomingAmount: upcoming.deductible };
+  const upcoming = expenseTotals(upcomingRows, year);
+  return { booked: expenseTotals(bookedRows, year), upcoming, upcomingCount: upcomingRows.length, upcomingAmount: upcoming.deductible };
 }
 
 /**
  * Ausgaben fürs ganze Jahr: Einmaliges wird hochgerechnet (× factor), Serien zählen genau (gebucht + noch kommend).
+ * Büromöbel (ab 2027) sind einzelne Käufe mit Jahresgrenze: nicht hochrechnen, zusammen höchstens 300 €.
  * Ohne Serien entspricht das der bisherigen Hochrechnung.
  */
 export function projectExpenseTotals(total: ExpenseTotals, recurring: RecurringYear | null | undefined, factor: number): ExpenseTotals {
   const b = recurring?.booked;
   const u = recurring?.upcoming;
   const part = (t: number, booked = 0, upcoming = 0) => round2((t - booked) * factor + booked + upcoming);
+  const furniture = (t?: ExpenseTotals) => t?.officeFurniture?.counted ?? 0;
+  const [f, fb, fu] = [furniture(total), furniture(b), furniture(u)];
   return {
-    deductible: part(total.deductible, b?.deductible, u?.deductible),
+    deductible: round2(
+      part(total.deductible - f, (b?.deductible ?? 0) - fb, (u?.deductible ?? 0) - fu) + Math.min(f + fu, BUEROMOEBEL_LIMIT),
+    ),
     pauschalExtras: {
       ku: part(total.pauschalExtras.ku, b?.pauschalExtras.ku, u?.pauschalExtras.ku),
       basis: part(total.pauschalExtras.basis, b?.pauschalExtras.basis, u?.pauschalExtras.basis),

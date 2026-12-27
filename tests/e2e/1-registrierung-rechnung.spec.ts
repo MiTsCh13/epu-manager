@@ -60,7 +60,8 @@ test('neue:r Nutzer:in stellt die erste Rechnung aus und lädt das PDF herunter'
   await page.getByText('Du erfasst jede Ausgabe einzeln.').click();
   await page.getByText('Ich habe kein Büro, Atelier und keine Praxis außer Haus.').click();
   await page.getByText('Nur meine Selbstständigkeit').click();
-  await expect(page.getByText(/1\.200 pro Jahr/)).toBeVisible();
+  // Arbeitsplatzpauschale: letztmals 2026
+  await expect(page.getByText(new Date().getFullYear() <= 2026 ? /1\.200 pro Jahr/ : /gibt es seit 2027 nicht mehr/)).toBeVisible();
   await page.getByRole('button', { name: 'Weiter' }).click();
 
   // Schritt 3 – Bankdaten & Rechnungen

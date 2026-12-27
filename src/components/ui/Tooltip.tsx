@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { HelpCircle } from 'lucide-react';
-import { GLOSSARY, type GlossaryKey } from '@/constants/glossary';
+import { GLOSSARY, glossaryText, type GlossaryKey } from '@/constants/glossary';
 
 /**
  * Info-Icon mit Erklärung. Funktioniert per Hover, Fokus (Tastatur) und Tippen (Mobile).
@@ -62,13 +62,13 @@ export function InfoTip({ content, label = 'Erklärung anzeigen' }: { content: R
   );
 }
 
-/** Fachbegriff aus dem Glossar mit Tooltip: <Term k="svs" /> oder <Term k="svs">SVS-Beiträge</Term> */
-export function Term({ k, children }: { k: GlossaryKey; children?: ReactNode }) {
+/** Fachbegriff aus dem Glossar mit Tooltip: <Term k="svs" /> oder <Term k="svs">SVS-Beiträge</Term>. `year`: Werte welchen Jahres (Standard: heuer) */
+export function Term({ k, year, children }: { k: GlossaryKey; year?: number; children?: ReactNode }) {
   const entry = GLOSSARY[k];
   return (
     <span className="inline-flex items-center">
       {children ?? entry.term}
-      <InfoTip content={entry.text} label={`Was bedeutet ${entry.term}?`} />
+      <InfoTip content={glossaryText(k, year ?? new Date().getFullYear())} label={`Was bedeutet ${entry.term}?`} />
     </span>
   );
 }
