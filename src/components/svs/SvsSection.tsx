@@ -62,6 +62,43 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
     );
   }
 
+  if (svs.notInsured) {
+    return (
+      <StepCard step={2} eyebrow="SVS-Beiträge" title={`Was die SVS für ${year} verlangt`}>
+        <p className="flex gap-2 rounded-lg bg-primary-50 p-3 text-sm text-primary-900">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            <strong>Voraussichtlich keine SVS-Beiträge für {year}.</strong> Als Neue:r Selbstständige:r bist du erst versichert, wenn deine
+            Einkünfte über {formatEuro(values.registrationThreshold)} im Jahr liegen. Klaro rechnet deshalb ohne SVS.
+          </span>
+        </p>
+        <p className="text-sm text-slate-600">
+          Das heißt auch: Über diese Tätigkeit bist du nicht kranken-, unfall- oder pensionsversichert. Steigen deine Einkünfte doch über
+          die Grenze, melde das gleich der SVS. Sonst musst du die Beiträge später nachzahlen, eventuell mit{' '}
+          {(values.lateDeclarationSurcharge * 100).toLocaleString('de-AT')} % Zuschlag.
+        </p>
+        <p className="text-sm text-slate-600">
+          Hast du der SVS gemeldet, dass du über der Grenze liegen wirst, oder bist du freiwillig versichert? Dann zahlst du trotzdem
+          Beiträge. Trag dafür deine Vorschreibung ein.
+        </p>
+        {editor}
+      </StepCard>
+    );
+  }
+
+  if (svs.belowMinimum) {
+    return (
+      <StepCard step={2} eyebrow="SVS-Beiträge" title={`Was die SVS für ${year} verlangt`}>
+        <p className="text-sm text-slate-700">
+          Deine Einkünfte liegen voraussichtlich unter der Versicherungsgrenze und deine Vorschreibung ist niedriger als der volle
+          Mindestbeitrag – zum Beispiel, weil du freiwillig nur kranken- und unfallversichert bist. Klaro rechnet genau mit deiner
+          Vorschreibung: <strong className="tabular-nums">{formatEuro(svs.final.total, true)}</strong> für {year}, ohne Nachzahlung.
+        </p>
+        {editor}
+      </StepCard>
+    );
+  }
+
   const finalBreakdown = (
     <>
       Was die SVS nach deinem Steuerbescheid endgültig für {year} festlegt: <strong>{formatEuro(svs.final.total)}</strong>
@@ -109,12 +146,12 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
             <Term k="berechnungsbasis" year={year}>Berechnungsbasis für die SVS</Term>
           </p>
           <p className="text-lg font-semibold tabular-nums text-primary-800" data-testid="svs-basis">
-            {formatEuro(svs.notInsured ? svs.basisRaw : svs.basis, true)}
+            {formatEuro(svs.basis, true)}
           </p>
           <p className="text-xs text-primary-900/80">
             {svs.basisRaw > svs.maxBasis
               ? `Gedeckelt: mehr als ${formatEuro(svs.maxBasis, true)} zählt nicht.`
-              : svs.basisRaw < svs.minBasis && !svs.notInsured
+              : svs.basisRaw < svs.minBasis
                 ? `Angehoben auf den Mindestbetrag von ${formatEuro(svs.minBasis, true)}.`
                 : `mind. ${formatEuro(svs.minBasis, true)}, höchstens ${formatEuro(svs.maxBasis, true)}`}
           </p>
@@ -136,19 +173,25 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         <SumLine
           op="−"
           label={<Term k="vorlaeufig">Vorläufig verrechnet</Term>}
-          sub={`${quarters} Quartale à ${formatEuro(svs.quarterlyAmount)} · ${provisionalSource}`}
+          sub={svs.undeclared ? 'nichts eingetragen oder bezahlt' : `${quarters} Quartale à ${formatEuro(svs.quarterlyAmount)} · ${provisionalSource}`}
           amount={formatEuro(svs.provisional.total, true)}
         />
-        <SumLine op="=" total label={diff >= 0 ? 'Nachzahlung' : 'Gutschrift'} amount={formatEuro(Math.abs(diff), true)} testId="nachzahlung" />
+        <SumLine op="=" total label={svs.undeclared ? 'Noch offen' : diff >= 0 ? 'Nachzahlung' : 'Gutschrift'} amount={formatEuro(Math.abs(diff), true)} testId="nachzahlung" />
       </div>
       {editor}
 
-      {svs.notInsured ? (
-        <p className="flex gap-2 rounded-lg bg-primary-50 p-3 text-sm text-primary-900">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      {svs.undeclared ? (
+        <p className="flex gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-200" role="status">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            <strong>Unter der Versicherungsgrenze.</strong> Als Neue:r Selbstständige:r bist du erst ab{' '}
-            {formatEuro(values.registrationThreshold)} Berechnungsbasis im Jahr versichert. Bereits bezahlte Beiträge bekommst du zurück.
+            <strong>
+              Ganzer Jahresbeitrag offen: ca. <Money value={diff} />
+            </strong>
+            <br />
+            Deine Einkünfte liegen voraussichtlich über der Versicherungsgrenze von {formatEuro(values.registrationThreshold)}. Bekommst du
+            schon Post von der SVS, trag deine Vorschreibung ein oder erfasse deine Zahlungen bei den Ausgaben. Wenn nicht, melde der SVS,
+            dass du über der Grenze liegst. Sonst kommt alles auf einmal nach dem Steuerbescheid. Meldest du es später als 8 Wochen nach dem
+            Bescheid, kommen {(values.lateDeclarationSurcharge * 100).toLocaleString('de-AT')} % Zuschlag dazu.
           </span>
         </p>
       ) : diff >= 1 ? (
@@ -199,7 +242,7 @@ export function SvsSection({ model }: { model: SvsTrackerModel }) {
         </ol>
       </details>
 
-      {diff > TIP_FROM && !svs.notInsured && !model.exemptionLost && (
+      {diff > TIP_FROM && !svs.undeclared && !model.exemptionLost && (
         <p className="flex gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>

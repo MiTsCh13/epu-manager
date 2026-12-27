@@ -111,6 +111,10 @@ describe('calculateSVSContributions – Testfälle svs-validator', () => {
     expect(calculateSVSContributions(6000, { year: 2026, businessType: 'neue_selbstaendige' }).total).toBe(0);
   });
 
+  it('genau an der Versicherungsgrenze: noch nicht versichert (§ 4 Abs 1 Z 5 GSVG: „nicht übersteigen“)', () => {
+    expect(calculateSVSContributions(6613.2, { businessType: 'neue_selbstaendige', year: 2026 }).total).toBe(0);
+  });
+
   it('Neue Selbstständige ab der Versicherungsgrenze zahlen regulär', () => {
     expect(calculateSVSContributions(20000, { year: 2026, businessType: 'neue_selbstaendige' }).total).toBe(5521.4);
   });

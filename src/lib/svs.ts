@@ -82,7 +82,7 @@ export function calculateSVSContributions(
   const values = svsValues(options.year);
   const { health, pension, provision } = values.rates;
   // Neue Selbstständige unter der Versicherungsgrenze sind nicht pflichtversichert
-  if (options.businessType === 'neue_selbstaendige' && annualProfit < values.registrationThreshold) {
+  if (isBelowInsuranceThreshold(annualProfit, options.year, options.businessType)) {
     return { health: 0, pension: 0, provision: 0, accident: 0, total: 0, basisGrundlage: 0 };
   }
   // Kleinstunternehmer-Ausnahme: nur Unfallversicherung
@@ -236,6 +236,16 @@ export function getNachzahlungsWarning(params: {
 
 // ─── Vorläufig vs. endgültig (ein Kalenderjahr) ─────────────
 
+/**
+ * Neue Selbstständige: Liegen die Einkünfte unter der Versicherungsgrenze?
+ * Dann besteht keine Pflichtversicherung – außer mit Überschreitungserklärung (§ 4 Abs 1 Z 5 GSVG).
+ * Die Grenze ist ein Jahresbetrag und wird im Anmeldejahr nicht gekürzt.
+ * `einkuenfteBeforeSvs`: Einkünfte ohne SVS-Abzug – sonst hinge das Ergebnis von sich selbst ab.
+ */
+export function isBelowInsuranceThreshold(einkuenfteBeforeSvs: number, year: number, businessType?: BusinessType | null): boolean {
+  return businessType === 'neue_selbstaendige' && einkuenfteBeforeSvs <= svsValues(year).registrationThreshold;
+}
+
 export interface SvsAmounts {
   pv: number;
   kv: number;
@@ -253,7 +263,7 @@ export interface SvsYearResult {
   minBasis: number;
   maxBasis: number;
   difference: number; // > 0 Nachzahlung, < 0 Gutschrift
-  notInsured: boolean; // Neue Selbstständige unter der Versicherungsgrenze bzw. Ausnahme
+  notInsured: boolean; // nicht pflichtversichert: Neue Selbstständige unter der Versicherungsgrenze bzw. Ausnahme
   kvFixed: boolean; // KV bleibt beim Mindestbeitrag (Gewerbetreibende Jahr 1–2)
 }
 
@@ -272,9 +282,12 @@ const amounts = (pv: number, kv: number, sv: number, uv: number): SvsAmounts => 
  * - `provisionalBasis`: vorläufige Beitragsgrundlage fürs ganze Jahr (bzw. die versicherten Monate)
  * - `extraPrescribed`: im Jahr zusätzlich vorgeschriebene Nachzahlungen für Vorjahre (zählen zur Hinzurechnung)
  * - `prescribed`: tatsächlich vorgeschrieben, wenn weniger als die vollen vorläufigen Beiträge – z. B. nur die
- *   Unfallversicherung, wenn die Kleinstunternehmer-Ausnahme im Nachhinein wegfällt (§ 4 Abs. 1 Z 7 GSVG)
+ *   Unfallversicherung, wenn die Kleinstunternehmer-Ausnahme im Nachhinein wegfällt (§ 4 Abs. 1 Z 7 GSVG).
+ *   0 = gar nichts vorgeschrieben (Versicherung erst im Nachhinein festgestellt): Der ganze Beitrag ist offen.
  * - `months`: versicherte Monate im Jahr (Anmeldejahr anteilig)
  * - `svsYear`: Kalenderjahr der Versicherung (Anmeldejahr = 1) – Gewerbetreibende: in Jahr 1–2 bleibt die KV beim Mindestbeitrag
+ * - `insured`: nur Neue Selbstständige – steht schon fest, ob die Person versichert ist (siehe `isBelowInsuranceThreshold`)?
+ *   Bei `false` schreibt die SVS nichts vor. Ohne Angabe entscheidet die Basis inkl. Hinzurechnung.
  */
 export function calculateSvsYear(params: {
   year: number;
@@ -284,6 +297,7 @@ export function calculateSvsYear(params: {
   prescribed?: number;
   months?: number;
   svsYear: number;
+  insured?: boolean;
   options?: SVSOptions;
 }): SvsYearResult {
   const values = svsValues(params.year);
@@ -300,19 +314,24 @@ export function calculateSvsYear(params: {
     return { provisional: onlyUv, final: onlyUv, hinzurechnung: 0, basisRaw: 0, basis: 0, minBasis, maxBasis, difference: 0, notInsured: true, kvFixed };
   }
 
+  const none = amounts(0, 0, 0, 0);
+  const isNs = params.options?.businessType === 'neue_selbstaendige';
+  if (isNs && params.insured === false) {
+    const extra = round2(params.extraPrescribed ?? 0);
+    return { provisional: none, final: none, hinzurechnung: extra, basisRaw: round2(params.einkuenfte + extra), basis: 0, minBasis, maxBasis, difference: 0, notInsured: true, kvFixed };
+  }
+
   const regular = amounts(B0 * pension, B0 * health, B0 * provision, uv);
   // Anteil der Beiträge über der Unfallversicherung, der schon vorgeschrieben ist (1 = alles)
   const aboveUv = regular.total - regular.uv;
   const share = params.prescribed === undefined || aboveUv <= 0 ? 1 : Math.min(Math.max((params.prescribed - regular.uv) / aboveUv, 0), 1);
-  const provisional = share === 1 ? regular : amounts(B0 * pension * share, B0 * health * share, B0 * provision * share, uv);
+  const provisional =
+    params.prescribed === 0 ? none : share === 1 ? regular : amounts(B0 * pension * share, B0 * health * share, B0 * provision * share, uv);
   const hinzurechnung = round2(provisional.pv + provisional.kv + (params.extraPrescribed ?? 0));
   const basisRaw = round2(params.einkuenfte + hinzurechnung);
-  const notInsured =
-    params.options?.businessType === 'neue_selbstaendige' && basisRaw < (values.registrationThreshold * months) / 12;
+  const notInsured = isNs && !(params.insured ?? basisRaw > values.registrationThreshold);
   const basis = round2(Math.min(Math.max(basisRaw, minBasis), maxBasis));
-  const final = notInsured
-    ? amounts(0, 0, 0, 0)
-    : amounts(basis * pension, kvFixed ? regular.kv : basis * health, regular.sv, uv);
+  const final = notInsured ? none : amounts(basis * pension, kvFixed ? regular.kv : basis * health, regular.sv, uv);
 
   return {
     provisional,
