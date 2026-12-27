@@ -17,12 +17,6 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 
 ## Offen
 
-### 5. Rechnung schreiben in Österreich: Diese Angaben müssen drauf
-- **Suchbegriffe:** Rechnungsmerkmale Österreich, Pflichtangaben Rechnung, Kleinbetragsrechnung
-- **Inhalt:** Pflichtangaben je nach Rechnungsbetrag, Kleinunternehmer-Hinweis, häufige Fehler, Rechnungsnummer.
-- **Quellen:** RIS (§ 11 UStG), USP, WKO
-- **Klaro-Bezug:** Klaro setzt die Pflichtangaben automatisch.
-
 ### 6. Kilometergeld und Fahrtenbuch: So setzt du Fahrten richtig ab
 - **Suchbegriffe:** Kilometergeld 2026, Fahrtenbuch Selbstständige, Fahrtkosten absetzen
 - **Inhalt:** Wann Kilometergeld statt echter Kosten, was ins Fahrtenbuch gehört, Höchstgrenzen, Beispiele.
@@ -113,11 +107,17 @@ merken nebenbei, dass Klaro ihnen genau dabei hilft.
 - **Quellen:** SVS, RIS (GSVG)
 - **Klaro-Bezug:** Klaro-Hinweis, wenn du knapp an der Grenze bist.
 
+### 21. Barzahlung: Beleg und Registrierkasse
+- **Suchbegriffe:** Registrierkassenpflicht Österreich, Belegerteilungspflicht, Barumsatz Selbstständige
+- **Inhalt:** Ab wann eine Registrierkasse nötig ist, was auf dem Beleg stehen muss, was als Barzahlung zählt.
+- **Quellen:** USP, BMF, RIS (§§ 131b, 132a BAO)
+- **Klaro-Bezug:** Vor dem Schreiben prüfen, was Klaro bei Barzahlungen kann – keine Registrierkasse versprechen.
+
 ---
 
 ## In Prüfung
 
-(derzeit nichts)
+- `rechnung-pflichtangaben-oesterreich` – Rechnung schreiben: Pflichtangaben (27. Dezember 2026, [Pull Request #17](https://github.com/MiTsCh13/epu-manager/pull/17))
 
 ---
 
