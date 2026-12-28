@@ -640,3 +640,31 @@ describe('buildSvsTracker – Ausnahme mit alter Vorschreibung', () => {
     expect(alert(482.43)).toMatchObject([{ urgency: 'warning', message: expect.stringContaining('Hat die SVS die Ausnahme beendet, stell das in den Einstellungen') }]);
   });
 });
+
+describe('Zeitplan: wann die Nachzahlung fällig ist (§ 35 Abs. 3 und 4a GSVG)', () => {
+  const event = (input: TrackerInput, id: string) => buildSvsTracker(input).timeline.find((e) => e.id === id)!;
+  const seitLangem = { ...base, registrationDate: new Date(2015, 0, 1) };
+
+  it('erste drei Jahre: vier Teilbeträge, auf Antrag über drei Jahre', () => {
+    for (const id of ['prev-svs', 'svs-current']) {
+      const e = event(base, id);
+      expect(e.amount).toBeGreaterThan(0);
+      expect(e.note).toContain('vier Teilbeträgen');
+      expect(e.note).toContain('31. März');
+    }
+  });
+
+  it('ab dem vierten Jahr: vier Teilbeträge ohne Hinweis auf den Antrag', () => {
+    const e = event({ ...seitLangem, quarterlyPrescription: 482.43 }, 'svs-current');
+    expect(e.amount).toBeGreaterThan(0);
+    expect(e.note).toContain('vier Teilbeträgen');
+    expect(e.note).not.toContain('Antrag');
+  });
+
+  it('Gutschrift: wird mit den nächsten Beiträgen verrechnet', () => {
+    const e = event({ ...seitLangem, quarterlyPrescription: 4000 }, 'svs-current');
+    expect(e.title).toContain('Gutschrift');
+    expect(e.note).toContain('von deinen nächsten Beiträgen');
+    expect(e.note).not.toContain('Teilbeträgen');
+  });
+});

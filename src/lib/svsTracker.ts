@@ -175,6 +175,19 @@ function asPrescribed(svs: SvsYearResult, total: number): SvsYearResult {
   return { ...svs, provisional: prescribed, final: prescribed, difference: 0 };
 }
 
+/**
+ * Wann eine Nachzahlung fällig ist bzw. was mit einer Gutschrift passiert (§ 35 Abs. 3 und 4a GSVG):
+ * vier Teilbeträge im Kalenderjahr nach der Nachberechnung. Für die ersten drei Kalenderjahre auf Antrag zwölf
+ * Teilbeträge in drei Jahren, Antrag bis 31. März des ersten dieser Jahre.
+ */
+function settlementNote(amount: number, svsYear: number): string {
+  if (amount < 0) return 'Das Guthaben zieht die SVS von deinen nächsten Beiträgen ab. Bleibt etwas übrig, zahlt sie es dir auf Antrag aus.';
+  const installments = 'Die Nachzahlung zahlst du in vier Teilbeträgen, und zwar im Jahr, nachdem die SVS nachgerechnet hat.';
+  return svsYear <= 3
+    ? `${installments} Auf Antrag kannst du sie auf drei Jahre verteilen. Den Antrag stellst du bis 31. März des ersten Zahlungsjahres.`
+    : installments;
+}
+
 export function buildSvsTracker(input: TrackerInput) {
   const { today, current } = input;
   const year = today.getFullYear();
@@ -529,7 +542,7 @@ export function buildSvsTracker(input: TrackerInput) {
           ? 'Rest nach deinen Zahlungen.'
           : previous.undeclared
           ? `Der ganze Jahresbeitrag, weil für ${prevYear} keine Zahlung erfasst ist. Melde dich spätestens 8 Wochen nach dem Bescheid bei der SVS, sonst kommt ein Zuschlag dazu.`
-          : `${previous.exemptionLost ? `Dein Gewinn oder Umsatz ${prevYear} lag über der Grenze für die SVS-Ausnahme. Die SVS verrechnet dann die vollen Beiträge nach. ` : ''}Kommt mit der nächsten Quartalsvorschreibung nach dem Bescheid.${prevSvsYear <= 3 ? ' In den ersten drei Jahren kannst du sie auf Antrag in Raten zahlen.' : ''}`,
+          : `${previous.exemptionLost ? `Dein Gewinn oder Umsatz ${prevYear} lag über der Grenze für die SVS-Ausnahme. Die SVS verrechnet dann die vollen Beiträge nach. ` : ''}${settlementNote(previous.svsOpen, prevSvsYear)}`,
       });
     }
   }
@@ -569,7 +582,7 @@ export function buildSvsTracker(input: TrackerInput) {
       status: 'estimate',
       note: undeclared
         ? 'Der ganze Jahresbeitrag, weil noch nichts eingetragen oder bezahlt ist. Meldest du dich vorher bei der SVS, zahlst du in Quartalen.'
-        : `Die SVS rechnet ${year} mit deinen echten Einkünften nach und verrechnet die Differenz mit der nächsten Quartalsvorschreibung.`,
+        : `Die SVS rechnet ${year} mit deinen echten Einkünften nach. ${settlementNote(svs.difference, svsYear)}`,
     });
   }
   const nextSvsYear = svsYear + 1;
