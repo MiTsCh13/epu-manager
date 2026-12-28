@@ -1,4 +1,5 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { APP_URL, AUTHOR_PATH, RECHNER_PATH, REGISTER_URL, SITE_NAME } from '../consts';
@@ -64,6 +65,15 @@ const usps = [
     text: 'Jede Ausgabe landet in einer verständlichen Kategorie – und Klaro zeigt dir, zu welcher Kennzahl im Formular E1a sie gehört. Das erleichtert dir die Einkommensteuererklärung in FinanzOnline.',
   },
 ] as const;
+
+// Beiträge auf der Startseite: die häufigsten Fragen, nicht die neuesten Beiträge
+const beitraege = await Promise.all(
+  ['wie-viel-zuruecklegen-steuer-svs', 'steuer-fristen-selbststaendige', 'rechnung-pflichtangaben-oesterreich'].map(async (id) => {
+    const beitrag = await getEntry('blog', id);
+    if (!beitrag) throw new Error(`Startseite: Blogbeitrag „${id}“ fehlt`);
+    return beitrag;
+  })
+);
 
 const features = [
   'Rechnungen und Honorarnoten mit fortlaufender Nummer',
@@ -335,6 +345,30 @@ const faqs = [
     </div>
   </section>
 
+  <!-- Blogbeiträge -->
+  <section class="soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Aus dem Blog</p>
+        <h2>Verständlich erklärt</h2>
+        <p>Antworten auf Fragen, die am Anfang fast alle haben – mit Rechenbeispielen und offiziellen Quellen.</p>
+      </div>
+      <div class="grid grid-3">
+        {
+          beitraege.map((b) => (
+            <div class="card">
+              <h3>
+                <a href={`/blog/${b.id}`}>{b.data.title}</a>
+              </h3>
+              <p>{b.data.description}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="alle"><a href="/blog">Alle Beiträge ansehen</a></p>
+    </div>
+  </section>
+
   <!-- Fragen -->
   <section id="fragen">
     <div class="container narrow">
@@ -367,6 +401,9 @@ const faqs = [
 </Base>
 
 <style>
+  .alle {
+    margin: 24px 0 0;
+  }
   .hero {
     padding: 64px 0 80px;
     background: linear-gradient(180deg, var(--primary-50), #fff);
