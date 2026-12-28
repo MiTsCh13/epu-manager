@@ -3,10 +3,18 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { SITE_URL } from './src/consts.ts';
+import { blogLastmod } from './src/lib/lastmod.ts';
+
+const lastmod = blogLastmod(new URL('./src/content/blog/', import.meta.url));
 
 export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'never',
   build: { format: 'file' },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // Nur Blogbeiträge haben ein verlässliches Änderungsdatum, andere Seiten bleiben ohne
+      serialize: (item) => ({ ...item, lastmod: lastmod.get(new URL(item.url).pathname) }),
+    }),
+  ],
 });
