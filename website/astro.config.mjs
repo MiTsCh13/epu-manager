@@ -3,7 +3,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { SITE_URL } from './src/consts.ts';
-import { blogLastmod } from './src/lib/lastmod.ts';
+import { blogLastmod } from './src/sitemap/lastmod.ts';
 
 const lastmod = blogLastmod(new URL('./src/content/blog/', import.meta.url));
 

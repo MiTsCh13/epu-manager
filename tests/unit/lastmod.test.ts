@@ -1,10 +1,10 @@
-// Änderungsdatum der Blogbeiträge in der Sitemap (website/src/lib/lastmod.ts)
+// Änderungsdatum der Blogbeiträge in der Sitemap (website/src/sitemap/lastmod.ts)
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { blogLastmod } from '../../website/src/lib/lastmod';
+import { blogLastmod } from '../../website/src/sitemap/lastmod';
 
 function ordner(dateien: Record<string, string>): URL {
   const dir = mkdtempSync(join(tmpdir(), 'blog-'));
