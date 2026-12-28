@@ -199,6 +199,32 @@ describe('Ergebnis und Hinweise', () => {
   });
 });
 
+describe('Beispiele im Blogbeitrag „SVS-Nachzahlung“', () => {
+  const erstesJahr = (gewinn: number, taetigkeit: Eingabe['taetigkeit']) =>
+    fall({ jahr: 2027, umsatz: gewinn, gruendungsjahr: 2027, taetigkeit });
+
+  it('Lena: 40.000 € Gewinn, Neue Selbstständige, 1. Jahr', () => {
+    const r = erstesJahr(40000, 'neu');
+    const gerundet = (b: typeof r.laufend) => [b.pv, b.kv, b.vorsorge, b.uv, b.gesamt].map(Math.round);
+    expect(gerundet(r.laufend)).toEqual([1223, 450, 101, 163, 1937]);
+    expect(gerundet(r.endgueltig)).toEqual([6435, 2365, 101, 163, 9065]);
+    expect([r.einkuenfte, r.hinzurechnung, r.basis].map(Math.round)).toEqual([33113, 1673, 34786]);
+    expect([r.nachzahlung / 4, r.nachzahlung / 12].map((n) => Math.round(n / 10) * 10)).toEqual([1780, 590]);
+  });
+
+  it.each([
+    [20000, 2630, 1930],
+    [40000, 7130, 5210],
+    [60000, 12190, 8910],
+  ])('Nachzahlung bei %i € Gewinn', (gewinn, neu, gewerbe) => {
+    const auf10 = (n: number) => Math.round(n / 10) * 10;
+    expect(auf10(erstesJahr(gewinn, 'neu').nachzahlung)).toBe(neu);
+    expect(auf10(erstesJahr(gewinn, 'gewerbe').nachzahlung)).toBe(gewerbe);
+    // Im dritten Jahr wird auch mit Gewerbeschein die Krankenversicherung nachbemessen
+    expect(auf10(fall({ jahr: 2027, umsatz: gewinn, gruendungsjahr: 2025 }).nachzahlung)).toBe(neu);
+  });
+});
+
 describe('Werte', () => {
   it('2026 und 2027 sind freigegeben (Mindestbeiträge 1.936,80 € laut WKO)', () => {
     expect(freigegebeneJahre).toEqual([2026, 2027]);
